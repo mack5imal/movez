@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Movez.Core.History;
+using Movez.Core.Library;
 using Movez.Core.Notice;
 using Movez.Core.Scheduler;
 
@@ -66,6 +67,43 @@ public static class Launch
         {
             MovezLog.StoreError($"the data folder could not be opened, running from memory: {error.Message}");
             return new LaunchStores(new HistoryStore(), null, StoreProblem);
+        }
+    }
+
+    /// <summary>
+    /// The movement library is the app's content: without it there is nothing to serve, so a
+    /// failure here is fatal and loud rather than an app that quietly offers no movements.
+    /// </summary>
+    public static MovementLibrary? LoadLibrary(IFatalPresenter presenter, Func<MovementLibrary>? load = null)
+    {
+        ArgumentNullException.ThrowIfNull(presenter);
+        try
+        {
+            return (load ?? LibraryLoader.LoadBundled)();
+        }
+        catch (Exception error) when (error is LibraryException or DecodingException or IOException or JsonException)
+        {
+            presenter.PresentFatal(error);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The strength library is Strength mode's content, checked against the movement library its
+    /// overlaps name. A file that will not load is as loud as a missing movement library: a mode
+    /// that quietly served nothing would be worse than an app that says it cannot start.
+    /// </summary>
+    public static StrengthLibrary? LoadStrengthLibrary(MovementLibrary movementLibrary, IFatalPresenter presenter)
+    {
+        ArgumentNullException.ThrowIfNull(presenter);
+        try
+        {
+            return StrengthLibraryLoader.LoadBundled(movementLibrary);
+        }
+        catch (Exception error) when (error is LibraryException or DecodingException or IOException or JsonException)
+        {
+            presenter.PresentFatal(error);
+            return null;
         }
     }
 

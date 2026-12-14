@@ -1,3 +1,6 @@
+using Movez.Core.Scheduler;
+using Movez.Core.Tests.App;
+
 namespace Movez.Core.Tests.Scheduler;
 
 /// <summary>
@@ -5,24 +8,37 @@ namespace Movez.Core.Tests.Scheduler;
 /// was measured only when it ended, so a morning of skips read "0 m" on exactly the day the number
 /// mattered most (APP-5).
 /// </summary>
-/// <remarks>
-/// Both tests drive the Swift <c>CoordinatorHarness</c> (history stats and the menu's view model),
-/// which the port gains with the coordinator. Until then each is here under its Swift name and
-/// skipped, so the map ties it to the place its port goes; the coordinator phase ports the bodies
-/// and removes the skips. The scheduler's own share, the bout a skip leaves running, is replayed
-/// by <see cref="TimelineReplayTests"/>.
-/// </remarks>
 public sealed class LongestBoutTests
 {
-    private const string NeedsTheCoordinator =
-        "Drives CoordinatorHarness, which the port gains with the coordinator; ported there.";
-
-    [Fact(Skip = NeedsTheCoordinator)]
-    public void testADayOfSkipsRecordsTheBoutThatIsStillRunning()
+    /// <summary>Sits from 9:00, skipping every heads-up, for three hours.</summary>
+    private static void SkipAllMorning(CoordinatorHarness harness)
     {
+        var end = harness.Now.AddSeconds(3 * 3600);
+        while (harness.Now < end)
+        {
+            if (!harness.Run(state => state is SchedulerState.HeadsUp, limit: (end - harness.Now).TotalSeconds))
+            {
+                return;
+            }
+            harness.Run(4);
+            harness.Coordinator.Inject(new SchedulerEvent.UserSkip());
+        }
     }
 
-    [Fact(Skip = NeedsTheCoordinator)]
+    [Fact]
+    public void testADayOfSkipsRecordsTheBoutThatIsStillRunning()
+    {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        var start = harness.Now;
+        SkipAllMorning(harness);
+
+        var longest = harness.History.Stats(harness.Now).LongestBoutSeconds;
+        Assert.True(longest >= 2 * 3600, "three skips into a bout that began at 9:00");
+        Assert.True(longest <= (int)(harness.Now - start).TotalSeconds);
+    }
+
+    /// <summary>The menu counts the bout in progress, so it is right between skips as well.</summary>
+    [Fact(Skip = "MenuBarViewModel is not ported yet; the UI phase that ports it ports this test.")]
     public void testTheMenuIncludesTheBoutInProgress()
     {
     }

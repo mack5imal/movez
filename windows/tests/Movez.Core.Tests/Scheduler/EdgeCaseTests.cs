@@ -1,18 +1,194 @@
+using Movez.Core.App;
 using Movez.Core.Scheduler;
+using Movez.Core.Signals;
+using Movez.Core.Tests.App;
+using Movez.Core.Tests.Signals;
 
 namespace Movez.Core.Tests.Scheduler;
+
+/// <summary>
+/// What the debug panel's injector buttons do (Swift's <c>DebugViewModel.fire</c>): hold the
+/// signal, then either re-anchor the micro-break and tick, or send the injector's event. A
+/// stand-in until the debug panel's view model is ported with the UI; the panel's own refresh only
+/// redraws its rows.
+/// </summary>
+internal static class DebugFireExtensions
+{
+    public static void Fire(this AppCoordinator coordinator, SignalInjector injector)
+    {
+        injector.Hold()?.Apply(coordinator.SignalOverrides);
+
+        if (injector == SignalInjector.FireMicro)
+        {
+            coordinator.Scheduler.Snapshot.NextMicroDueAt = coordinator.Clock.Now;
+            coordinator.Tick();
+        }
+        else if (injector.Event(coordinator.Clock.Now, coordinator.SignalOverrides) is { } schedulerEvent)
+        {
+            coordinator.Inject(schedulerEvent);
+        }
+    }
+}
 
 /// <summary>
 /// The corners: the ends of the ranges, the ends of the day, and the moments two things happen at
 /// once.
 /// </summary>
 /// <remarks>
-/// Only the tests that drive the scheduler alone are here so far. The rest of the Swift class
-/// drives <c>CoordinatorHarness</c> (settings, menu, debug and overlay view models, the signal
-/// aggregator), and the coordinator phase ports them into this class and maps them.
+/// Three tests are skipped until the UI phase ports the view models they drive:
+/// <c>SettingsViewModel</c> for the custom preset and the working-hours editor, and
+/// <c>OverlayViewModel</c> for the countdown across a scale change. The menu's "rest of day" is
+/// <c>MenuBarViewModel.pause</c>, which is the coordinator's pause with no length, and the debug
+/// panel's buttons go through <see cref="DebugFireExtensions.Fire"/>.
 /// </remarks>
 public sealed class EdgeCaseTests
 {
+    /// <summary>Swift's <c>EdgeCaseTests.date(month:day:hour:minute:)</c>: a local time in 2026.</summary>
+    private static DateTimeOffset Date(int month, int day, int hour, int minute = 0) =>
+        SchedulerHarness.LocalTime(new DateTime(2026, month, day, hour, minute, 0, DateTimeKind.Unspecified));
+
+    // The ends of the custom range
+
+    [Fact(Skip = "SettingsViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    public void testTheCustomPresetAtBothEnds()
+    {
+    }
+
+    // Working hours
+
+    [Fact(Skip = "SettingsViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    public void testWorkingHoursCannotCrossMidnight()
+    {
+    }
+
+    /// <summary>
+    /// "Pause for the rest of the day" a minute before the day ends is a one-minute pause, not a
+    /// pause that outlives the working day.
+    /// </summary>
+    [Fact]
+    public void testRestOfDayAtOneMinuteToSix()
+    {
+        var start = Date(month: 9, day: 11, hour: 17, minute: 59);
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.Standard, startAt: start);
+        harness.Run(4);
+
+        // MenuBarViewModel.pause(.restOfDay) is coordinator.pause(forSeconds: nil) and a row collapse.
+        harness.Coordinator.Pause(forSeconds: null);
+
+        var paused = Assert.IsType<SchedulerState.Paused>(harness.State);
+        Assert.NotNull(paused.Until);
+        var end = paused.Until.Value;
+        Assert.True(Math.Abs((end - start).TotalSeconds - 60) <= 1, "it runs to six o'clock and stops");
+    }
+
+    /// <summary>
+    /// A break that comes due inside the working day fires; one that comes due after it has
+    /// closed does not, because by then movez is off hours.
+    /// </summary>
+    [Fact]
+    public void testABreakDueAtTheEndOfTheDayFiresAndOneDueAfterDoesNot()
+    {
+        var inside = new CoordinatorHarness(workingHours: WorkingHours.Standard, startAt: Date(month: 9, day: 11, hour: 17, minute: 50));
+        inside.Run(4);
+        inside.Coordinator.MakeDue(inSeconds: 120);
+        _ = inside.Run(state => state.Name != "sitting", limit: 300);
+        Assert.True(inside.State.Name == "pending_full", "17:52 is still the working day");
+
+        var outside = new CoordinatorHarness(workingHours: WorkingHours.Standard, startAt: Date(month: 9, day: 11, hour: 17, minute: 59));
+        outside.Run(4);
+        outside.Coordinator.MakeDue(inSeconds: 120);
+        outside.Run(180);
+        Assert.True(outside.State.Name == "off_hours", "18:01 is not");
+    }
+
+    // Interruptions landing on each other
+
+    [Fact]
+    public void testSleepDuringAMicroCountInTakesItDownAndGoesAway()
+    {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        harness.Coordinator.Fire(SignalInjector.FireMicro);
+        Assert.Equal("micro_count_in", harness.State.Name);
+
+        harness.Sink.Clear();
+        harness.Coordinator.Fire(SignalInjector.Sleep);
+
+        Assert.Equal("away", harness.State.Name);
+        Assert.Contains("hideMicro", harness.Sink.Names);
+        Assert.Null(harness.Coordinator.CurrentMicro);
+    }
+
+    [Fact]
+    public void testMakeDueInFiveWhileAMicroIsRunningKeepsThemApart()
+    {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        harness.Coordinator.Fire(SignalInjector.FireMicro);
+        Assert.Equal("micro_count_in", harness.State.Name);
+
+        // Make due in only applies while sitting; the micro-break is left to finish.
+        harness.Coordinator.MakeDue(inSeconds: 5 * 60);
+        Assert.Equal("micro_count_in", harness.State.Name);
+
+        harness.Coordinator.MicroSkip();
+        harness.Coordinator.MakeDue(inSeconds: 5 * 60);
+        var due = harness.Scheduler.Snapshot.NextFullDueAt ?? DateTimeOffset.MinValue;
+        Assert.Equal(300, (due - harness.Now).TotalSeconds, tolerance: 2);
+        Assert.True(
+            harness.Scheduler.Snapshot.NextMicroDueAt is null,
+            "a micro-break ten minutes from a full break is not worth having");
+    }
+
+    [Fact(Skip = "OverlayViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    public void testTheOverlayCountdownNeverGoesBackwardsAcrossAScaleChange()
+    {
+    }
+
+    // Doing nothing while there is nothing to do
+
+    /// <summary>
+    /// The idle CPU story is this: while movez cannot act on what a poll would tell it, it does
+    /// not poll.
+    /// </summary>
+    [Fact]
+    public void testNothingIsPolledWhilePausedOrOffHours()
+    {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        var aggregator = new SignalAggregator(
+            idle: new FakeIdleSource(),
+            mic: new FakeMicSource(),
+            capture: new FakeCaptureSource(),
+            fullscreen: new FakeFullscreenSource(),
+            clock: harness.Clock,
+            settings: harness.Settings,
+            dispatch: _ => { },
+            timers: harness.Timers);
+        harness.Coordinator.Aggregator = aggregator;
+        aggregator.SetPolling(true);
+        Assert.True(aggregator.IsRunning);
+
+        harness.Coordinator.Pause(forSeconds: 30 * 60);
+        Assert.False(harness.Scheduler.PollingRequired);
+        Assert.False(aggregator.IsRunning, "a paused movez samples nothing");
+
+        harness.Coordinator.Resume();
+        Assert.True(aggregator.IsRunning, "and starts again when there is something to notice");
+    }
+
+    // The weekend
+
+    [Fact]
+    public void testASaturdayIsOffHoursAndASessionStartedByHandIsNot()
+    {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.Standard, startAt: Date(month: 9, day: 12, hour: 10));
+        harness.Run(4);
+        Assert.Equal("off_hours", harness.State.Name);
+        Assert.False(harness.Scheduler.PollingRequired, "nothing is polled at the weekend");
+
+        harness.Coordinator.StartSession();
+        Assert.Equal("sitting", harness.State.Name);
+        Assert.True(harness.Scheduler.PollingRequired);
+    }
+
     // Total handling
 
     /// <summary>

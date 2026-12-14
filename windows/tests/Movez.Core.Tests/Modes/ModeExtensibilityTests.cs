@@ -4,9 +4,9 @@ using Movez.Core.Library;
 using Movez.Core.Modes;
 using Movez.Core.Routine;
 using Movez.Core.Strength;
+using Movez.Core.Tests.App;
 using Movez.Core.Tests.Library;
 using Movez.Core.Tests.Routine;
-using Movez.Core.Tests.Scheduler;
 
 namespace Movez.Core.Tests.Modes;
 
@@ -54,15 +54,6 @@ public sealed partial class ModeExtensibilityTests
         Assert.Null(ModeDefinitionTable.Standard.Definition("hundreds"));
     }
 
-    /// <summary>
-    /// Swift's <c>AppCoordinator.plannedBreak(modeId:at:)</c>: the coordinator's one build path,
-    /// the mode's builder looked up in its table. The Swift test drives it through
-    /// <c>CoordinatorHarness</c>; until the coordinator is ported, <see cref="FakeModeCoordinator"/>
-    /// stands in for it.
-    /// </summary>
-    private static PlannedBreak PlannedBreak(ModeBuilderTable table, IModeBuildingCoordinator coordinator, string modeId, DateTimeOffset now) =>
-        table.Builder(modeId).FullBreak(coordinator, now);
-
     [Fact]
     public void testAThirdModeBuildsABreakThroughTheCoordinatorsBuildPath()
     {
@@ -70,20 +61,19 @@ public sealed partial class ModeExtensibilityTests
         var table = ModeBuilderTable
             .Standard(TestLibraries.BundledStrength, RoutineTestSupport.Library)
             .Adding(new HundredsBuilder(fixture), Hundreds.Id);
-        var coordinator = new FakeModeCoordinator(RoutineTestSupport.Library);
-        var now = SchedulerHarness.MondayMorning;
+        var harness = new CoordinatorHarness(modeBuilders: table);
 
-        var planned = PlannedBreak(table, coordinator, Hundreds.Id, now);
+        var planned = harness.Coordinator.PlannedBreakFor(Hundreds.Id, harness.Now);
         Assert.Equal(fixture.Select(movement => movement.Id), planned.MovementIds);
         Assert.Equal([100, 100, 100], planned.Parts.Select(part => part.Seconds));
         Assert.Equal(3 * (100 + Routine.LeadInSeconds), planned.PlannedSeconds);
-        Assert.Equal(planned, PlannedBreak(table, coordinator, Hundreds.Id, now));
+        Assert.Equal(planned, harness.Coordinator.PlannedBreakFor(Hundreds.Id, harness.Now));
 
         // The two real modes come out of the same path, and a mode with no builder is served by
         // the fallback mode's rather than not at all.
-        Assert.Equal(BreakKind.Movement, PlannedBreak(table, coordinator, BreakMode.Movement.RawValue(), now).Kind);
-        Assert.Equal(BreakKind.StrengthA, PlannedBreak(table, coordinator, BreakMode.Strength.RawValue(), now).Kind);
-        Assert.NotNull(PlannedBreak(table, coordinator, "unknown", now).Routine);
+        Assert.Equal(BreakKind.Movement, harness.Coordinator.PlannedBreakFor(BreakMode.Movement.RawValue(), harness.Now).Kind);
+        Assert.Equal(BreakKind.StrengthA, harness.Coordinator.PlannedBreakFor(BreakMode.Strength.RawValue(), harness.Now).Kind);
+        Assert.NotNull(harness.Coordinator.PlannedBreakFor("unknown", harness.Now).Routine);
     }
 
     /// <summary>

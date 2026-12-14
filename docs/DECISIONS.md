@@ -954,3 +954,17 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     scale, the real-time tick-gap rule, the minute's microphone sustain and the debug holds are the
     Mac's unchanged. `FullscreenReading.BundleId` keeps its Swift name and holds whatever
     identifies the app in the exceptions list on Windows; the readers themselves come later.
+
+97. **The Windows coordinator is the Mac's, with no window system in it (Windows only).**
+    `AppCoordinator` lives in `Movez.Core` with its two partials (effects, intents), builds each
+    break through `ModeBuilderTable` and `routineContext(at:breakIndex:)` exactly as Swift does, and
+    hands every effect on through `IEffectSink`s, so the core tests replay whole working days on the
+    Mac: the simulated Monday serves the same 45 movements at the same times as the Mac's
+    `CoordinatorSimulatedDayTests`. Its tick and wake-check timers come from the `IRepeatingTimers`
+    the aggregator already takes (96); view state is published through `INotifyPropertyChanged`
+    instead of `@Published`. The Focus filter's intents are left out with the Focus filter (94).
+    The platform hands in its signal readers through `AttachSignals` and its power and session
+    events through `PowerEvent`, which notes a real wake as the Mac's `PowerMonitor` callback does.
+    `plannedBreak(modeId:at:)` is `PlannedBreakFor`, because C# will not let a method share its
+    return type's name. Tests that need a view model the port has not reached yet are kept under
+    their Swift names and skipped until the UI phase that ports the view model.

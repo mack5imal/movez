@@ -14,12 +14,13 @@ internal static class Program
     [STAThread]
     internal static int Main(string[] args)
     {
-        if (args.Contains("--smoke"))
+        var arguments = new LaunchArguments(args);
+        if (arguments.Smoke)
         {
             return Smoke();
         }
 
-        if (args.Contains("--ci-probe"))
+        if (arguments.CiProbe)
         {
             return Debug.CiProbe.Run(args);
         }

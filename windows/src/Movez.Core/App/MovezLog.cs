@@ -11,4 +11,7 @@ public static class MovezLog
 {
     /// <summary>A problem reading or writing one of the data files.</summary>
     public static void StoreError(string message) => Trace.TraceError($"store: {message}");
+
+    /// <summary>A scheduler transition, so an overnight sleep bug can be read back days later.</summary>
+    public static void SchedulerNotice(string message) => Trace.TraceInformation($"scheduler: {message}");
 }

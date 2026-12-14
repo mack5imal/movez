@@ -1,5 +1,8 @@
+using Movez.Core.Audio;
+using Movez.Core.History;
 using Movez.Core.Library;
 using Movez.Core.Scheduler;
+using Movez.Core.Tests.App;
 
 namespace Movez.Core.Tests.Scheduler;
 
@@ -519,12 +522,57 @@ public sealed class AwayReturnTests
 /// The coordinator's half: what reaches history, and what reaches the speaker.
 /// </summary>
 /// <remarks>
-/// Only the test that drives the scheduler alone is here so far. The other three need the
-/// coordinator's history and sink, the gated chime player and the bundled chimes, and the
-/// coordinator phase ports them into this class and maps them.
+/// <c>testTheToastChimeShipsWithTheApp</c> is skipped: the chime files are not yet embedded in
+/// Movez.Core or shipped by Movez.App, so there is nothing for it to find.
 /// </remarks>
 public sealed class AwayReturnCoordinatorTests
 {
+    [Fact]
+    public void testPollingThroughAnAbsenceWritesOneHistoryRecord()
+    {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        harness.Run(10 * 60);
+
+        var idle = 0;
+        while (idle < 20 * 60)
+        {
+            harness.Clock.Advance(2);
+            idle += 2;
+            harness.Coordinator.Inject(new SchedulerEvent.Input(idle));
+            harness.Coordinator.Inject(new SchedulerEvent.Idle(idle));
+            harness.Coordinator.Tick();
+        }
+        Assert.True(harness.History.Data.BreakRecords.Count == 0, "nothing is recorded while the user is gone");
+
+        harness.Clock.Advance(2);
+        harness.Coordinator.Inject(new SchedulerEvent.Input(0));
+
+        Assert.Equal<BreakResult>([BreakResult.AwayReset], harness.History.Data.BreakRecords.Select(record => record.Outcome).ToList());
+        Assert.Equal(0, harness.History.Stats(harness.Now).Done);
+        Assert.Equal(1, harness.Sink.Names.Count(name => name == "showToast"));
+        Assert.Equal(1, harness.Sink.Names.Count(name => name == "chime(toast)"));
+    }
+
+    [Fact]
+    public void testTheToastChimeIsSilentWithSoundsOff()
+    {
+        var recorder = new RecordingChimePlayer();
+        var soundsOn = false;
+        var player = new GatedChimePlayer(recorder, isEnabled: () => soundsOn);
+
+        player.Play(Chime.Toast);
+        Assert.Empty(recorder.Played);
+
+        soundsOn = true;
+        player.Play(Chime.Toast);
+        Assert.Equal<Chime>([Chime.Toast], recorder.Played);
+    }
+
+    [Fact(Skip = "The chimes (Sources/movez/Resources/Chimes/*.wav) are not yet embedded in Movez.Core or shipped by Movez.App, so there is no Windows counterpart of MovezBundle.resources' Chimes/toast.wav to find; the phase that ships the chimes ports this test.")]
+    public void testTheToastChimeShipsWithTheApp()
+    {
+    }
+
     /// <summary>A thirty-second lock one minute into a five-minute snooze must not end the snooze.</summary>
     [Fact]
     public void testAShortLockDuringASnoozeKeepsTheSnooze()
