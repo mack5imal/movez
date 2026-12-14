@@ -99,6 +99,33 @@ public sealed class AtomicWriteTests : IDisposable
         Assert.False(File.Exists(path));
         Assert.Single(Directory.GetFiles(directory, "settings.json.unreadable-*"));
     }
+
+    [Fact]
+    public void testASettingsFileWithADuplicateKeyIsMovedAsideAndTheDefaultsStand()
+    {
+        var path = Path.Combine(directory, "settings.json");
+        File.WriteAllText(path, "{ \"difficultyCap\": 3, \"difficultyCap\": 1 }");
+
+        var settings = new SettingsStore(new JsonFileSettingsBackend(path));
+        Assert.Equal(2, settings.DifficultyCap);
+        Assert.False(File.Exists(path));
+        Assert.Single(Directory.GetFiles(directory, "settings.json.unreadable-*"));
+    }
+
+    [Theory]
+    [InlineData("{ \"breakRecords\": [], \"collapsedInstructions\": [], \"completions\": [], \"completions\": [], \"days\": {} }")]
+    [InlineData("{ \"breakRecords\": [], \"collapsedInstructions\": [], \"completions\": [], \"days\": { \"2026-09-07\": {}, \"2026-09-07\": {} } }")]
+    public void testAHistoryFileWithADuplicateKeyIsMovedAsideAndTheRecordStartsFresh(string contents)
+    {
+        var path = Path.Combine(directory, "history.json");
+        File.WriteAllText(path, contents);
+
+        var history = new HistoryStore(new FileHistoryStore(path));
+        Assert.Empty(history.Completions);
+        Assert.Empty(history.BreakRecords);
+        Assert.False(File.Exists(path));
+        Assert.Single(Directory.GetFiles(directory, "history.json.unreadable-*"));
+    }
 }
 
 /// <summary>Stands in for the process dying between writing the temp file and swapping it in.</summary>

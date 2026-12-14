@@ -102,9 +102,14 @@ public sealed class InMemoryHistoryStore : IHistoryPersisting
 /// </summary>
 internal static class HistoryJson
 {
-    /// <summary>The exceptions a corrupt or unexpected file raises on the way in.</summary>
+    /// <summary>
+    /// The exceptions a corrupt or unexpected file raises on the way in. A duplicate property name
+    /// parses, and only throws <see cref="ArgumentException"/> when the object is first read, so it
+    /// is a read failure too: the Mac starts fresh on any read error (APP-4).
+    /// </summary>
     public static bool IsReadFailure(Exception error) =>
-        error is JsonException or InvalidOperationException or FormatException or IOException or UnauthorizedAccessException;
+        error is JsonException or InvalidOperationException or FormatException or ArgumentException
+            or IOException or UnauthorizedAccessException;
 
     public static JsonObject Encode(HistoryData data) => new()
     {

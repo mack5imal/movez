@@ -91,9 +91,13 @@ public sealed class JsonFileSettingsBackend : ISettingsBackend
         }
         try
         {
-            return JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? throw new JsonException("the settings file is not an object");
+            var json = JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? throw new JsonException("the settings file is not an object");
+            // A JsonObject builds its dictionary on first use, and only then throws on a duplicate
+            // key. Reading the count here makes that happen inside this catch, not later in a read.
+            _ = json.Count;
+            return json;
         }
-        catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception error) when (error is JsonException or ArgumentException or IOException or UnauthorizedAccessException)
         {
             MovezLog.StoreError($"settings could not be read, using the defaults: {error.Message}");
             try
