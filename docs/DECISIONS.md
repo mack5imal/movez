@@ -1076,3 +1076,16 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     `TokenBrushes.Shadow` therefore points the drop shadow up; in the app on screen it falls down,
     as the Mac's does on screen. The panel surfaces are what made it visible: their light desktop
     shows a shadow that the overlay's dim hides. The scores are in `windows/parity/calibration.md`.
+
+105. **The tray icon is drawn white on a dark taskbar and dark on a light one (Windows only).** The
+    Mac's menu-bar icon is a template image, which the menu bar recolours for its own appearance.
+    A Windows notification-area icon is a plain bitmap that the shell shows as drawn, so the app
+    picks the ink itself: it reads `SystemUsesLightTheme` under
+    `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` (1 is a light taskbar;
+    0 or a missing value is dark, Windows' default) and draws the same circle, arc and glyph, with
+    the same alphas, in white on a dark taskbar or in the template's black on a light one.
+    `MenuBarIconImage` draws it from the vectors at 16, 20, 24 and 32 px (100%, 125%, 150% and
+    200% scaling) rather than scaling one bitmap, so the strokes stay sharp at every scale, and
+    hands each over as a `System.Drawing.Icon` for the tray. The flyout itself is the Mac's
+    dropdown, row for row; its snapshots keep the Mac's light menu bar as their framing so they
+    can be compared with the Mac's.

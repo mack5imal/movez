@@ -33,6 +33,8 @@ public static class SnapshotRenderer
         SnapshotFamily.Gallery => Gallery.Build(new GalleryInputs()),
         SnapshotFamily.Overlay or SnapshotFamily.StrengthOverlay => OverlaySnapshot.For(surface),
         SnapshotFamily.Panel or SnapshotFamily.Micro or SnapshotFamily.StrengthPanel => PanelSnapshotView.For(surface),
+        SnapshotFamily.Menu => MenuSnapshotView.For(surface),
+        SnapshotFamily.ModeSheet => ModeSheetSnapshot.For(surface),
         _ => null,
     };
 
