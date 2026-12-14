@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using Movez.Core.UI.DesignSystem;
 
 namespace Movez.App.DesignSystem;
@@ -99,17 +100,22 @@ public sealed class MovezText : FrameworkElement
     {
         get
         {
-            var style = ScaledStyle;
-            var typeface = MovezFonts.Typeface(style);
-            return typeface.TryGetGlyphTypeface(out var glyphs)
-                ? glyphs.Baseline * style.Size
-                : style.Size * MovezFonts.NaturalLineRatio * 0.8;
+            return MovezFonts.LineAscent(ScaledStyle);
         }
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? Unbounded : Math.Max(0, availableSize.Width);
+        if (TextTuning.Current.Blur > 0 && Effect is null)
+        {
+            Effect = new BlurEffect
+            {
+                Radius = TextTuning.Current.Blur / PixelsPerDip,
+                KernelType = KernelType.Gaussian,
+                RenderingBias = RenderingBias.Quality,
+            };
+        }
         scale = 1;
         var size = Layout(width);
         if (MinimumScaleFactor < 1 && LineLimit is { } limit)
@@ -262,6 +268,25 @@ public sealed class MovezText : FrameworkElement
         return lines;
     }
 
+    /// <summary>The calibrated shift of every glyph below its line's baseline, in points.</summary>
+    private double GlyphOffset => TextTuning.Current.BaselineOffset / PixelsPerDip;
+
+    /// <summary>
+    /// Draws formatted text, outlined in its own colour when the calibration emboldens it, which
+    /// stands in for the dilation macOS's font smoothing gives every glyph. Text of several colours
+    /// is never outlined, since its outline could only take one.
+    /// </summary>
+    private void Draw(DrawingContext drawingContext, FormattedText text, Point origin, Brush? brush)
+    {
+        var embolden = TextTuning.Current.Embolden;
+        if (embolden <= 0 || brush is null)
+        {
+            drawingContext.DrawText(text, origin);
+            return;
+        }
+        drawingContext.DrawGeometry(brush, new Pen(brush, embolden / PixelsPerDip) { LineJoin = PenLineJoin.Round }, text.BuildGeometry(origin));
+    }
+
     /// <summary>Text that overhangs its frame is drawn whole, as SwiftUI draws it.</summary>
     protected override Geometry? GetLayoutClip(Size layoutSlotSize) => null;
 
@@ -281,7 +306,8 @@ public sealed class MovezText : FrameworkElement
             {
                 block.MaxTextWidth = ActualWidth;
             }
-            drawingContext.DrawText(block, new Point(x, 0));
+            var top = MovezFonts.LineAscent(ScaledStyle) - block.Baseline + GlyphOffset;
+            Draw(drawingContext, block, new Point(x, top), spans.Count == 1 ? TokenBrushes.Brush(spans[0].Color) : null);
             return;
         }
 
@@ -311,7 +337,8 @@ public sealed class MovezText : FrameworkElement
                 var left = bounds.IsEmpty ? 0 : bounds.Left;
                 var glyph = new FormattedText(character, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                     MovezFonts.Typeface(style), style.Size, brush, null, TextFormattingMode.Ideal, PixelsPerDip);
-                drawingContext.DrawText(glyph, new Point(originX + left + index * style.Tracking, y));
+                var glyphTop = y + MovezFonts.LineAscent(style) - glyph.Baseline + GlyphOffset;
+                Draw(drawingContext, glyph, new Point(originX + left + index * style.Tracking, glyphTop), brush);
             }
             if (Underline || Strikethrough is not null)
             {

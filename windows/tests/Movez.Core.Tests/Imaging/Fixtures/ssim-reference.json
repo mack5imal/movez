@@ -1,0 +1,61 @@
+{
+  "comment": "Written by windows/scripts/ssim_reference.py with scikit-image structural_similarity(gaussian_weights=True, sigma=1.5, use_sample_covariance=False, data_range=255) on BT.601 luma.",
+  "pairs": [
+    {
+      "a": "identical-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "identical-b.png",
+      "bRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "name": "identical",
+      "ssim": 1.0
+    },
+    {
+      "a": "blurred-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "blurred-b.png",
+      "bRgbaSha256": "c406ad9f538a412a208c5957652e22de29eed3d1ebdd5da8ccfe8ebc7f037e9b",
+      "name": "blurred",
+      "ssim": 0.7671262807
+    },
+    {
+      "a": "shifted-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "shifted-b.png",
+      "bRgbaSha256": "fb4f08b767238c6e3e76c8562187e64a78e20d201d866c4c5f57a245f9bb8c30",
+      "name": "shifted",
+      "ssim": 0.6184499175
+    },
+    {
+      "a": "toned-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "toned-b.png",
+      "bRgbaSha256": "1fdbdb89285b0e024ab1fd67f6879b6e418fdb43b228acedc792a649ce462e6b",
+      "name": "toned",
+      "ssim": 0.9819715009
+    },
+    {
+      "a": "jitter-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "jitter-b.png",
+      "bRgbaSha256": "7b268e2c3112501a4362643dbdc1067908d0c2bdb639b947ebfa189b46619e47",
+      "name": "jitter",
+      "ssim": 0.9890214775
+    },
+    {
+      "a": "alpha-ignored-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "alpha-ignored-b.png",
+      "bRgbaSha256": "71c1c49fbbd4fb7ee0277c850a3fcbf03694b3e8d26711a0ed96dedda200256a",
+      "name": "alpha-ignored",
+      "ssim": 1.0
+    },
+    {
+      "a": "noise-a.png",
+      "aRgbaSha256": "13d6bf074da3c20f33d7e5722f28be8f9ed814bea61de52ee821f42207299718",
+      "b": "noise-b.png",
+      "bRgbaSha256": "1762fd3f8ce391fca460000969a10fc086c6a0cddc30a7a64ccad57e7b2219d0",
+      "name": "noise",
+      "ssim": 0.0041719372
+    }
+  ]
+}

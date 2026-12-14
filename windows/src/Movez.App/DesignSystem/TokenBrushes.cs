@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using Movez.Core.Imaging;
 using Movez.Core.UI.DesignSystem;
 
 namespace Movez.App.DesignSystem;
@@ -16,26 +17,63 @@ namespace Movez.App.DesignSystem;
 /// </remarks>
 public static class TokenBrushes
 {
-    private static readonly Dictionary<MovezColor, SolidColorBrush> Cache = [];
+    private static readonly Dictionary<(MovezColor, PaintSpace), SolidColorBrush> Cache = [];
     private static readonly object CacheLock = new();
 
-    /// <summary>The WPF colour for a token, in sRGB, rounded to 8 bits a channel as any bitmap is.</summary>
-    public static Color ColorOf(MovezColor color) => Color.FromArgb(
-        Byte(color.Alpha), Byte(color.Red), Byte(color.Green), Byte(color.Blue));
+    /// <summary>
+    /// The colour space the tokens are painted in. The app paints sRGB, which is what the tokens
+    /// are written in; a snapshot paints Generic RGB, the space the Mac's snapshots are stored in,
+    /// for the duration of <see cref="Painting"/> (DECISIONS 101).
+    /// </summary>
+    public enum PaintSpace
+    {
+        Srgb,
+        GenericRgb,
+    }
+
+    [ThreadStatic]
+    private static PaintSpace space;
+
+    /// <summary>The space tokens are being painted in on this thread.</summary>
+    public static PaintSpace Space => space;
+
+    /// <summary>Paints every token in <paramref name="paintSpace"/> on this thread until disposed.</summary>
+    public static IDisposable Painting(PaintSpace paintSpace)
+    {
+        var previous = space;
+        space = paintSpace;
+        return new Restore(previous);
+    }
+
+    /// <summary>The WPF colour for a token, in the current space, rounded to 8 bits a channel as any bitmap is.</summary>
+    public static Color ColorOf(MovezColor color)
+    {
+        if (space == PaintSpace.GenericRgb)
+        {
+            var (red, green, blue) = GenericRgb.FromSrgb(color.Red, color.Green, color.Blue);
+            return Color.FromArgb(Byte(color.Alpha), Byte(red), Byte(green), Byte(blue));
+        }
+        return Color.FromArgb(Byte(color.Alpha), Byte(color.Red), Byte(color.Green), Byte(color.Blue));
+    }
 
     /// <summary>A frozen brush for a token colour, shared between every element that paints it.</summary>
     public static SolidColorBrush Brush(MovezColor color)
     {
         lock (CacheLock)
         {
-            if (!Cache.TryGetValue(color, out var brush))
+            if (!Cache.TryGetValue((color, space), out var brush))
             {
                 brush = new SolidColorBrush(ColorOf(color));
                 brush.Freeze();
-                Cache[color] = brush;
+                Cache[(color, space)] = brush;
             }
             return brush;
         }
+    }
+
+    private sealed class Restore(PaintSpace previous) : IDisposable
+    {
+        public void Dispose() => space = previous;
     }
 
     /// <summary>

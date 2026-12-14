@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Movez.App.DesignSystem;
 using Movez.Core.Debug.Fixtures;
+using Movez.Core.Imaging;
 
 namespace Movez.App.Debug;
 
@@ -49,6 +50,10 @@ public static class SnapshotRenderer
             UseLayoutRounding = true,
             SnapsToDevicePixels = false,
         };
+        // An element outside any window reports 96 DPI, so layout rounding would snap every edge
+        // to a whole point and text would be shaped for 1x. The root is told it is at the
+        // snapshot's scale, so edges land on whole pixels (half points) as SwiftUI's do at 2x.
+        VisualTreeHelper.SetRootDpi(root, new DpiScale(Scale, Scale));
         TextOptions.SetTextFormattingMode(root, TextFormattingMode.Ideal);
         TextOptions.SetTextRenderingMode(root, TextRenderingMode.Grayscale);
         RenderOptions.SetBitmapScalingMode(root, BitmapScalingMode.HighQuality);
@@ -60,8 +65,14 @@ public static class SnapshotRenderer
     }
 
     /// <summary>Renders one surface to a bitmap, or null when its view is not built yet.</summary>
+    /// <remarks>
+    /// The surface is built and drawn with its tokens in Generic RGB, the space the Mac's snapshots
+    /// are stored in, so translucent colours blend as they do there and the pixels come out as the
+    /// Mac's bytes rather than as the same colours encoded differently (DECISIONS 101).
+    /// </remarks>
     public static BitmapSource? Render(SnapshotSurface surface)
     {
+        using var painting = TokenBrushes.Painting(TokenBrushes.PaintSpace.GenericRgb);
         if (Canvas(surface) is not { } root)
         {
             return null;
@@ -78,7 +89,10 @@ public static class SnapshotRenderer
         return bitmap;
     }
 
-    /// <summary>Writes a bitmap as a PNG, making its folder first.</summary>
+    /// <summary>
+    /// Writes a bitmap as a PNG, making its folder first. The core's encoder writes it untagged:
+    /// WPF's would label Generic RGB pixels as sRGB, and the comparison reads the bytes either way.
+    /// </summary>
     public static void WritePng(BitmapSource bitmap, string path)
     {
         ArgumentNullException.ThrowIfNull(bitmap);
@@ -87,10 +101,16 @@ public static class SnapshotRenderer
         {
             Directory.CreateDirectory(folder);
         }
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = File.Create(path);
-        encoder.Save(stream);
+        var straight = new FormatConvertedBitmap(bitmap, PixelFormats.Bgra32, null, 0);
+        var width = straight.PixelWidth;
+        var height = straight.PixelHeight;
+        var pixels = new byte[width * height * 4];
+        straight.CopyPixels(pixels, width * 4, 0);
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            (pixels[i], pixels[i + 2]) = (pixels[i + 2], pixels[i]);
+        }
+        Png.Write(path, new RgbaImage(width, height, pixels));
     }
 
     /// <summary>

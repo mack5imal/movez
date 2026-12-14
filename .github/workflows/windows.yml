@@ -91,7 +91,11 @@ jobs:
           name: step-results-mac-snapshots
           path: step-results.json
 
+  # It waits for the Mac's snapshots so its compare step can hold each Windows render against its
+  # Mac twin, and still runs when the Mac job failed, so a Mac problem never hides a Windows one.
   windows:
+    needs: mac-snapshots
+    if: ${{ !cancelled() }}
     runs-on: windows-2025
     timeout-minutes: 60
     defaults:
@@ -173,6 +177,14 @@ jobs:
         continue-on-error: true
         run: ./windows/scripts/ci/render.ps1
 
+      - name: download-mac-snapshots
+        id: download-mac-snapshots
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-snapshots
+          path: mac-snapshots
+
       - name: compare
         id: compare
         if: hashFiles('windows/scripts/ci/compare.ps1') != ''
@@ -224,6 +236,15 @@ jobs:
         with:
           name: win-snapshots
           path: win-snapshots/
+          if-no-files-found: warn
+
+      # The compare step's report.json, sheet.png and per-surface heatmaps.
+      - name: upload-compare
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compare
+          path: build/compare/
           if-no-files-found: warn
 
       - name: upload-movez-win-x64

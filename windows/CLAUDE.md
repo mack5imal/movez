@@ -15,6 +15,7 @@ windows/src/Movez.Core/          net10.0: everything platform-neutral, folders m
 windows/src/Movez.App/           net10.0-windows WPF shell, assembly Movez, produces Movez.exe
 windows/tests/Movez.Core.Tests/  net10.0 xUnit, runs on the Mac
 windows/tests/Movez.App.Tests/   net10.0-windows xUnit, builds on the Mac, runs only on Windows
+windows/tools/Movez.Compare/     net10.0 console: S5's screen comparer (SSIM against the Mac's snapshots)
 windows/scripts/                 every command below
 windows/parity/                  swift-test-map.json and other parity records
 ```
@@ -39,6 +40,8 @@ python3 -I windows/scripts/gen-icon.py windows/src/Movez.App/Movez.ico
 python3 -I -m unittest discover -s windows/scripts/tests       # the scripts' own tests
 bash windows/scripts/ci-wait.sh          # push a snapshot of the working tree to the CI branch, wait for Windows CI, results in build/windows-ci/latest/
 bash windows/scripts/tests/test_ci_wait.sh   # ci-wait.sh's own tests (dry run and guards; pushes nothing)
+dotnet windows/tools/Movez.Compare/bin/Release/net10.0/Movez.Compare.dll --mac <dir> --win <dir> --out <dir>   # S5's comparison, after build.sh
+python -I windows/scripts/ssim_reference.py [--check | --pair a.png b.png]   # scikit-image's SSIM for the comparer's test pairs (needs numpy + scikit-image; a 3.12 venv works)
 ```
 
 Windows CI (`.github/workflows/windows.yml`) runs only on pushes to `ci/**`, which `ci-wait.sh` makes
@@ -50,6 +53,13 @@ check plugs in by adding `windows/scripts/ci/<step>.ps1` for its placeholder ste
 The `render` step (`scripts/ci/render.ps1`) runs `Movez.exe --font-check` from the published exe
 and `Movez.exe --snapshot all --out win-snapshots`, uploaded as the `win-snapshots` artifact beside
 the Mac's `mac-snapshots`; surfaces whose WPF view is not built yet are skipped with a line.
+The `compare` step (`scripts/ci/compare.ps1`) runs `Movez.Compare` on the two folders and uploads
+`report.json`, `sheet.png` and `heatmaps/` as the `compare` artifact; it prints
+`compare: <pass>/66 pass, <missing> missing` and fails unless all 66 are present, the Mac's size and
+at SSIM ≥ the bar in `Movez.Core/Imaging/Ssim.cs` (S5 defines the metric exactly; never change it
+or the bar). The `windows` job waits for `mac-snapshots` for that reason. Snapshots paint their
+tokens in Generic RGB, the space the Mac's snapshots are stored in (DECISIONS 101); text calibration
+is recorded in `parity/calibration.md`.
 `Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
 WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
 classic Notepad is present and the render tier is 2.

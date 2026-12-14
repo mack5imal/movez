@@ -1021,3 +1021,24 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     style resolves to Manrope at its weight with no faked bold. Swift's static
     `ModeBadge.text(for:label:inCapitals:)` is `ModeBadge.TextFor` and `RepMeterLook.fillHeight(for:)`
     is `FillHeightFor`, because C# cannot give a member and a method one name.
+
+101. **Windows snapshots are painted the way the Mac's are stored, and text is calibrated against
+    them by SSIM (Windows only).** S5 compares every Windows snapshot with its Mac twin by an
+    exactly defined SSIM (BT.601 luma, 11×11 Gaussian window, σ 1.5, mean over the valid map) and
+    a bar of 0.95 that is never lowered; `windows/tools/Movez.Compare` does it with a PNG decoder
+    and SSIM of its own in `Movez.Core/Imaging`, held to scikit-image within 1e-4 by
+    `windows/scripts/ssim_reference.py`'s committed pairs. The first measurement of the gallery
+    scored 0.911, and three causes accounted for nearly all of it. The Mac's snapshots are stored
+    in Apple's Generic RGB (the `NSBitmapImageRep` is `.calibratedRGB`, gamma 1.8), so every token
+    lands as a different byte than its sRGB value and translucent colours blend in that space; a
+    Windows snapshot therefore paints its tokens converted to Generic RGB (`TokenBrushes.Painting`),
+    which reproduces the Mac's bytes and blends, and writes the PNG untagged. Core Text rounds a
+    line's ascent and descent to whole points (a 12 pt line is 17 pt tall, baseline at 13), which
+    `MovezFonts.LineBox` and `LineAscent` now do for the app as well as for snapshots, since it is
+    layout. And a WPF element outside a window reports 96 DPI, so the snapshot root is given 192
+    DPI with `SetRootDpi`; otherwise layout rounding snaps to whole points. Core Text's smoothed
+    glyphs are heavier and softer than DirectWrite's, so a snapshot outlines text by 0.8 px and
+    blurs it by 3 px (`TextTuning.Snapshot`); the app on screen does not, because a blur chosen for
+    2x would smear text on a 1x display. With these the gallery scores 0.986. Each step and score
+    is in `windows/parity/calibration.md`. The Windows CI job now waits for the Mac snapshots job,
+    so its compare step can run in the same workflow run.

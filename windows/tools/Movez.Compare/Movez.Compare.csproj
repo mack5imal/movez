@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    S5's screen comparer: pairs the Mac's snapshots with the Windows renders by name and scores each
+    with Movez.Core's SSIM. Plain net10.0, so it runs on the Mac against downloaded CI artifacts as
+    well as in the workflow's compare step.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Movez.Compare</RootNamespace>
+    <AssemblyName>Movez.Compare</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Movez.Core/Movez.Core.csproj" />
+  </ItemGroup>
+</Project>
