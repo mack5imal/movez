@@ -346,4 +346,24 @@ public sealed class PanelViewModelTests
         Assert.Equal(1, reversed);
         Assert.Equal(1, dismissed);
     }
+
+    /// <summary>Panels sit top-centre, twelve points under the top of the visible frame.</summary>
+    [Fact(Skip = "The placement maths belongs to PanelWindowController, which phase 22 (overlay and panel windows) ports with this test.")]
+    public void testPanelsSitTopCentreUnderTheMenuBar()
+    {
+    }
+
+    /// <summary>Top-right, level with the panels under the menu bar and twenty points in from the edge.</summary>
+    [Fact(Skip = "The placement maths belongs to PanelWindowController, which phase 22 (overlay and panel windows) ports with this test.")]
+    public void testTheToastSitsInTheTopRightCorner()
+    {
+    }
+
+    /// <summary>
+    /// With no display attached there is no active screen, and asking for one must not crash.
+    /// </summary>
+    [Fact(Skip = "The placement maths belongs to PanelWindowController, which phase 22 (overlay and panel windows) ports with this test.")]
+    public void testNoDisplayMeansNoActiveScreen()
+    {
+    }
 }
