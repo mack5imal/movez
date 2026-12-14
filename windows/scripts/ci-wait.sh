@@ -15,7 +15,9 @@
 # Usage: bash windows/scripts/ci-wait.sh [--dry-run] [--branch <name>] [--health-file <path>]
 #   --dry-run        print the snapshot's tree hash and the push it would make, then stop
 #   --branch         must name the CI branch; anything else is refused (guards against misuse)
-#   --health-file    the notice to check for [REVIEW] tags (a test hook; defaults to the real one)
+#   --health-file    the notice to check for [REVIEW] tags instead of the real one; a dry-run-only
+#                    test hook, refused without --dry-run so a real push is always gated on the
+#                    real notice
 set -uo pipefail
 
 readonly CI_BRANCH="ci/port-movez-to-windows-with-identical-loo-3a6A1J"
@@ -31,14 +33,21 @@ die() {
 dry_run=0
 branch="$CI_BRANCH"
 health_file="HEALTH_AND_SAFETY.md"
+health_file_given=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=1; shift ;;
     --branch) [ $# -ge 2 ] || die "--branch needs a value"; branch="$2"; shift 2 ;;
-    --health-file) [ $# -ge 2 ] || die "--health-file needs a value"; health_file="$2"; shift 2 ;;
+    --health-file) [ $# -ge 2 ] || die "--health-file needs a value"; health_file="$2"; health_file_given=1; shift 2 ;;
     *) die "unknown argument: $1" ;;
   esac
 done
+
+# A substitute notice only ever stands in for the real one in a dry run: a real push publishes, so
+# it must be gated on the HEALTH_AND_SAFETY.md the owner reviews, never on a file a caller chose.
+if [ "$health_file_given" -eq 1 ] && [ "$dry_run" -ne 1 ]; then
+  die "--health-file is a test hook and works only with --dry-run; nothing was pushed"
+fi
 
 # Relative paths below (the notice, build/) assume the repository root, and `git add -A` from a
 # subfolder would still snapshot the whole tree but leave the results somewhere unexpected.

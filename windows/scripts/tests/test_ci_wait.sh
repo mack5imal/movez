@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests ci-wait.sh without pushing anything. The dry run must snapshot exactly the tree a fresh
 # index of the working tree gives, and leave HEAD, the index, every ref and the status alone; the
-# guards must refuse a notice that still has [REVIEW] tags, any branch but the CI one, and a run
-# from outside the repository root, all before anything is pushed.
+# guards must refuse a notice that still has [REVIEW] tags, a substitute notice outside a dry run, any
+# branch but the CI one, and a run from outside the repository root, all before anything is pushed.
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -50,6 +50,17 @@ if [ "$status" -ne 0 ] && printf '%s' "$output" | grep -q "REVIEW" && ! printf '
   check "refuses a notice with [REVIEW]" ok
 else
   check "refuses a notice with [REVIEW]" "exit $status: $output"
+fi
+
+# A substitute notice is a dry-run-only hook: without --dry-run it is refused before the snapshot is
+# built, so even a clean file can never stand in for the real notice on a push (nor can this test push).
+printf 'Notice\n\nNothing left to review.\n' >"$scratch/clean-notice.md"
+output="$(bash "$script" --health-file "$scratch/clean-notice.md" 2>&1)"
+status=$?
+if [ "$status" -ne 0 ] && printf '%s' "$output" | grep -q "dry-run" && ! printf '%s' "$output" | grep -q "would push\|^tree:\|^pushed"; then
+  check "refuses --health-file without --dry-run" ok
+else
+  check "refuses --health-file without --dry-run" "exit $status: $output"
 fi
 
 # Any other branch is refused.
