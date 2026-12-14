@@ -55,6 +55,15 @@ public class AlphaTests
 }
 """
 
+CSHARP_APP = """namespace Movez.App.Tests.App;
+
+public class BetaTests
+{
+    [Fact]
+    public void testOnly() {}
+}
+"""
+
 
 class CheckTestMapTests(unittest.TestCase):
     def setUp(self):
@@ -111,7 +120,16 @@ class CheckTestMapTests(unittest.TestCase):
 
     def test_missing_csharp_method_fails(self):
         failures, _ = self.run_check({"BetaTests/testOnly": "Movez.Core.Tests.BetaTests.testOnly"}, only=["BetaTests.swift"])
-        self.assertEqual(failures, ["BetaTests/testOnly: no [Fact]/[Theory] BetaTests.testOnly under windows/tests"])
+        self.assertEqual(failures, ["BetaTests/testOnly: no [Fact]/[Theory] BetaTests.testOnly in Movez.Core.Tests"])
+
+    def test_a_test_in_the_other_project_fails(self):
+        app_tests = os.path.join(self.root, "windows", "tests", "Movez.App.Tests", "App")
+        os.makedirs(app_tests)
+        self.write(os.path.join(app_tests, "BetaTests.cs"), CSHARP_APP)
+        failures, _ = self.run_check({"BetaTests/testOnly": "Movez.Core.Tests.BetaTests.testOnly"}, only=["BetaTests.swift"])
+        self.assertEqual(failures, ["BetaTests/testOnly: no [Fact]/[Theory] BetaTests.testOnly in Movez.Core.Tests"])
+        failures, _ = self.run_check({"BetaTests/testOnly": "Movez.App.Tests.BetaTests.testOnly"}, only=["BetaTests.swift"])
+        self.assertEqual(failures, [])
 
     def test_plain_method_without_fact_fails(self):
         failures, _ = self.run_check({"AlphaTests/testThree": "Movez.Core.Tests.AlphaTests.testThree"}, only=[])

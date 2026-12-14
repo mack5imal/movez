@@ -104,7 +104,12 @@ def check(root, map_path, only):
     swift = swift_tests(os.path.join(root, "Tests", "movezTests"))
     all_swift = {f"{cls}/{method}" for tests in swift.values() for cls, method in tests}
     csharp = csharp_tests(os.path.join(root, "windows", "tests"))
-    csharp_names = {(cls, method) for _, cls, method in csharp}
+    # A test is found only together with its namespace, because the map uses the project prefix to
+    # tell Mac-runnable core tests from Windows-only app tests, so a value naming the wrong project
+    # must fail even when a test of that class and method exists in the other one.
+    csharp_namespaces = {}
+    for namespace, cls, method in csharp:
+        csharp_namespaces.setdefault((cls, method), set()).add(namespace)
 
     if os.path.exists(map_path):
         with open(map_path, encoding="utf-8") as handle:
@@ -134,8 +139,11 @@ def check(root, map_path, only):
         parts = value.split(".")
         if not value.startswith(CS_PREFIXES) or len(parts) < 4:
             failures.append(f"{key}: '{value}' is not a Movez.Core.Tests or Movez.App.Tests test name")
-        elif (parts[-2], parts[-1]) not in csharp_names:
-            failures.append(f"{key}: no [Fact]/[Theory] {parts[-2]}.{parts[-1]} under windows/tests")
+        else:
+            project = ".".join(parts[:3])
+            namespaces = csharp_namespaces.get((parts[-2], parts[-1]), set())
+            if not any(ns == project or ns.startswith(project + ".") for ns in namespaces):
+                failures.append(f"{key}: no [Fact]/[Theory] {parts[-2]}.{parts[-1]} in {project}")
 
     if only:
         missing_files = [name for name in only if name not in swift]
