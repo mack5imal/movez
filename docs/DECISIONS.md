@@ -861,3 +861,26 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     libraries and the health and safety notice are embedded from the repo root, never copied.
     Builds, tests and publishing go through `windows/scripts/` (`windows/CLAUDE.md` lists them),
     and ReadyToRun is off because it cannot target Windows from a Mac.
+
+91. **The Mac records two more reference fixtures, and Windows replays them.**
+    `Tests/movezTests/Fixtures/scheduler-timelines.json` holds 63 scheduler scenarios driven
+    through `SchedulerHarness` (the core cycle, micro-breaks, idle away and return in both away
+    behaviours at the threshold and a tick past it, sleep, wake, lock and unreported sleep, calls,
+    screen sharing and fullscreen, pause, working hours, midnight, settings changes, a mode switch
+    and the defer-never-reset cases): each scenario's events at the millisecond they were sent,
+    every effect returned, every transition logged and the final snapshot.
+    `Tests/movezTests/Fixtures/screen-states.json` holds, for every `SnapshotSurface`, its logical
+    size and the exact value its renderer draws from. Both are written by `ReferenceDump`, which
+    turns any Swift value into canonical JSON by reflection, and each file opens with a `format`
+    object stating the encoding so the C# side can implement the same encoder. Like the golden
+    picks, they are recorded only by the Mac: `TEST_RUNNER_MOVEZ_RECORD_WINDOWS=1` with
+    `-only-testing:movezTests/WindowsReferenceTimelines` or `WindowsReferenceScreenStates` writes
+    them (and fails, so a recording never passes for a check); every other run compares a fresh
+    recording with the committed file and fails on any difference, so neither can drift from the
+    Mac app unnoticed. A deliberate behaviour or UI change re-records the one it moves, in the
+    same change, and says so here. The tests now run with `TZ=UTC`, set in the scheme by
+    `project.yml`: the screen states hold wall-clock dates and times built with `Calendar.current`,
+    which would otherwise differ from one Mac's time zone to the next, and the Windows tests
+    replay both files in UTC. Two values are deliberately not written out: the shared libraries
+    and the health and safety notice are `"<shared:TypeName>"`, since both apps load the same
+    repo file, and closures and framework objects are `"<opaque:TypeName>"`.

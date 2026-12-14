@@ -35,13 +35,22 @@ The Mac app defines correct behaviour. A behaviour change is made in Swift first
 DECISIONS, and then ported. Until Windows has caught up, a behaviour change notes in its DECISIONS
 entry that the port is pending.
 
-Two fixtures pin behaviour for both apps, and only the Mac app records them:
+Four fixtures pin behaviour for both apps, and only the Mac app records them:
 
 - `Tests/movezTests/Fixtures/movement-picks-golden.json`: Movement mode's picks for 520 full-break
   and 336 micro-break contexts (`MovementPicksGoldenTests`). It is re-recorded only for a deliberate
   change to Movement mode, with a DECISIONS entry saying so (88 and 89 are the two so far).
 - `Tests/movezTests/Fixtures/strength-simulation-picks.json`: Strength mode's simulated picks,
   rewritten by `make simulate`.
+- `Tests/movezTests/Fixtures/scheduler-timelines.json`: 63 scheduler scenarios, each with its
+  events, effects, transitions and final snapshot (`WindowsReferenceTimelines`, DECISIONS 91).
+- `Tests/movezTests/Fixtures/screen-states.json`: the size and exact state behind all 66 snapshot
+  surfaces (`WindowsReferenceScreenStates`, DECISIONS 91).
+
+The last two are written only with `TEST_RUNNER_MOVEZ_RECORD_WINDOWS=1`; every other test run
+compares a fresh recording with them and fails on any difference, so a behaviour or UI change
+re-records the one it moves in the same change. The tests run with `TZ=UTC` (set in `project.yml`)
+so both read the same on every Mac.
 
 When the Windows app disagrees with a fixture, the Windows app is wrong.
 

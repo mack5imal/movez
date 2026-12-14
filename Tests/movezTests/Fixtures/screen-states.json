@@ -1,0 +1,5633 @@
+{
+  "format": {
+    "fixture": "The state behind every snapshot surface, recorded by the Mac app (DECISIONS 91); Windows rebuilds and compares it",
+    "record": "TEST_RUNNER_MOVEZ_RECORD_WINDOWS=1 xcodebuild … test -only-testing:movezTests/WindowsReferenceScreenStates",
+    "timeZone": "UTC",
+    "surfaces": "keyed by SnapshotSurface.rawValue: {surface, family, logicalSize: {w, h} in points, state}",
+    "state": "overlay: OverlayState / StrengthOverlayState; panel, micro, strengthPanel: PanelSnapshot's inputs; menu: MenuSnapshot's inputs; modeSheet and gallery: the view's inputs; settings: SettingsViewModel; notice: NoticeViewModel; null where the bundled library or notice did not load",
+    "encoding": {
+      "encoder": "ReferenceDump (Tests/movezTests/ReferenceDump.swift), by Mirror reflection",
+      "struct": "object of stored properties in declaration order, keyed by the Swift label",
+      "class": "as a struct, superclass properties first; a class already being written further up is \"<cycle:TypeName>\"",
+      "enum": "without a payload: \"caseName\"; with one: {\"case\": name, \"values\": {label or \"_0\", \"_1\"…: value}}",
+      "optional": "nil is null; otherwise the wrapped value",
+      "tuple": "object keyed by label, or \"_0\", \"_1\"… where unlabelled",
+      "propertyWrapper": "@Published and @State are written as their wrapped value under the label without its underscore",
+      "date": "in a timeline: integer milliseconds since the anchor; elsewhere ISO-8601 UTC with milliseconds",
+      "integer": "decimal digits",
+      "double": "Swift's description: shortest round-trip digits, \".0\" on integral values, exponent as e+16 / e-05",
+      "color": "Color, NSColor and MovezColor as \"#RRGGBBAA\" in sRGB, each channel rounded from 0–1 to 0–255",
+      "set": "array sorted by each element's compact JSON, ordinal on UTF-8 bytes",
+      "dictionary": "object with keys sorted ordinal on UTF-8 bytes; a non-string key is its compact JSON",
+      "array": "array in order",
+      "string": "UTF-8; only \\\", \\\\ and control characters are escaped",
+      "shared": "MovementLibrary, StrengthLibrary and HealthNotice are \"<shared:TypeName>\": both apps load the same repo file",
+      "opaque": "closures, views and types from outside movez and the Swift standard library are \"<opaque:TypeName>\"",
+      "layout": "two-space indent, \": \" after a key, one value per line, trailing newline"
+    }
+  },
+  "surfaces": {
+    "debug": {
+      "surface": "debug",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 1500.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": true,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": null,
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": {
+          "timeScale": 60.0,
+          "rows": [
+            {
+              "label": "state",
+              "value": "sitting"
+            },
+            {
+              "label": "bout started",
+              "value": "09:00:00"
+            },
+            {
+              "label": "last break",
+              "value": "08:55:00"
+            },
+            {
+              "label": "next full",
+              "value": "09:55:00 (in 32 min)"
+            },
+            {
+              "label": "next micro",
+              "value": "09:30:00 (in 7 min)"
+            },
+            {
+              "label": "pause until",
+              "value": "—"
+            },
+            {
+              "label": "snoozes left",
+              "value": "2"
+            },
+            {
+              "label": "skips today",
+              "value": "1"
+            },
+            {
+              "label": "done today",
+              "value": "3"
+            },
+            {
+              "label": "snoozed today",
+              "value": "1"
+            },
+            {
+              "label": "polling",
+              "value": "on · 412 polls"
+            },
+            {
+              "label": "ad-hoc session",
+              "value": "no"
+            },
+            {
+              "label": "overrides",
+              "value": "mic=on"
+            }
+          ],
+          "transitions": [
+            "10:44:00  sitting → suppressed  (call or screen share)",
+            "10:32:30  micro_running → sitting  (micro-break finished)",
+            "10:31:30  micro_count_in → micro_running  (micro-break started)",
+            "10:31:00  sitting → micro_count_in  (micro-break due)",
+            "10:01:00  full_break → sitting  (break completed)",
+            "09:56:12  heads_up → full_break  (heads-up elapsed)",
+            "09:55:12  pending_full → heads_up  (input paused for 12 s)",
+            "09:55:00  sitting → pending_full  (full break due)",
+            "09:00:00  off_hours → sitting  (working hours started)"
+          ]
+        },
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "gallery": {
+      "surface": "gallery",
+      "family": "gallery",
+      "logicalSize": {
+        "w": 1400.0,
+        "h": 2900.0
+      },
+      "state": {
+        "toggleOn": true,
+        "toggleOff": false,
+        "preset": "55/5",
+        "focus": "More upper back"
+      }
+    },
+    "headsup": {
+      "surface": "headsup",
+      "family": "panel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "headsUp",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2026-01-01T00:00:00.000Z",
+          "totalSeconds": 60,
+          "blockCount": 5,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 1,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": null,
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "headsup-deferred": {
+      "surface": "headsup-deferred",
+      "family": "panel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "headsUp",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2026-01-01T00:00:00.000Z",
+          "totalSeconds": 60,
+          "blockCount": 5,
+          "breakMinutes": 5,
+          "snoozesLeft": 0,
+          "skipsToday": 1,
+          "deferred": {
+            "sittingFor": 5700.0,
+            "reason": "microphone"
+          },
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": null,
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "headsup-strength": {
+      "surface": "headsup-strength",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "headsUp",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2026-01-01T00:00:00.000Z",
+          "totalSeconds": 60,
+          "blockCount": 5,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 1,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": {
+            "case": "strength",
+            "values": {
+              "loaded": true
+            }
+          },
+          "micro": null,
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "headsup-strength-deferred": {
+      "surface": "headsup-strength-deferred",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "headsUp",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2026-01-01T00:00:00.000Z",
+          "totalSeconds": 60,
+          "blockCount": 5,
+          "breakMinutes": 5,
+          "snoozesLeft": 0,
+          "skipsToday": 1,
+          "deferred": {
+            "sittingFor": 5700.0,
+            "reason": "microphone"
+          },
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": {
+            "case": "strength",
+            "values": {
+              "loaded": true
+            }
+          },
+          "micro": null,
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "headsup-strength-endrange": {
+      "surface": "headsup-strength-endrange",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "headsUp",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2026-01-01T00:00:00.000Z",
+          "totalSeconds": 60,
+          "blockCount": 5,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 1,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "endRange",
+          "micro": null,
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "menu-away": {
+      "surface": "menu-away",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "away",
+          "breakMode": "movement",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 68,
+          "elapsedFraction": 0.0,
+          "title": "Away 68 min",
+          "subtitle": "Your countdown is on hold",
+          "stats": "Today · 1 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 12 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-icon": {
+      "surface": "menu-icon",
+      "family": "modeSheet",
+      "logicalSize": {
+        "w": 880.0,
+        "h": 260.0
+      },
+      "state": {
+        "definition": {
+          "id": "movement",
+          "displayName": "Movement",
+          "eyebrowWord": "MOVEMENT",
+          "badgeGlyph": "mode.movement",
+          "menuBarGlyph": "mode.movement",
+          "settingsGroup": {
+            "id": "movements",
+            "title": "MOVEMENTS"
+          },
+          "isSetUp": null
+        }
+      }
+    },
+    "menu-icon-strength": {
+      "surface": "menu-icon-strength",
+      "family": "modeSheet",
+      "logicalSize": {
+        "w": 880.0,
+        "h": 260.0
+      },
+      "state": {
+        "definition": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        }
+      }
+    },
+    "menu-icons": {
+      "surface": "menu-icons",
+      "family": "modeSheet",
+      "logicalSize": {
+        "w": 1280.0,
+        "h": 640.0
+      },
+      "state": {
+        "mode": "sitting"
+      }
+    },
+    "menu-icons-offhours": {
+      "surface": "menu-icons-offhours",
+      "family": "modeSheet",
+      "logicalSize": {
+        "w": 1280.0,
+        "h": 640.0
+      },
+      "state": {
+        "mode": "offHours"
+      }
+    },
+    "menu-icons-paused": {
+      "surface": "menu-icons-paused",
+      "family": "modeSheet",
+      "logicalSize": {
+        "w": 1280.0,
+        "h": 640.0
+      },
+      "state": {
+        "mode": "paused"
+      }
+    },
+    "menu-notice": {
+      "surface": "menu-notice",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "offHours",
+          "breakMode": "movement",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 0,
+          "elapsedFraction": 0.0,
+          "title": "Off hours",
+          "subtitle": "Breaks resume Monday at 9:00",
+          "stats": "Friday · 2 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 35 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": true
+      }
+    },
+    "menu-offhours": {
+      "surface": "menu-offhours",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "offHours",
+          "breakMode": "movement",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 0,
+          "elapsedFraction": 0.0,
+          "title": "Off hours",
+          "subtitle": "Breaks resume Monday at 9:00",
+          "stats": "Friday · 2 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 35 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-paused": {
+      "surface": "menu-paused",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "paused",
+          "breakMode": "movement",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 42,
+          "elapsedFraction": 0.0,
+          "title": "Paused · 42 min left",
+          "subtitle": "Countdown resumes at 15:00 with 23 min left",
+          "stats": "Today · 1 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 12 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-sitting": {
+      "surface": "menu-sitting",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "sitting",
+          "breakMode": "movement",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 32,
+          "elapsedFraction": 0.4181818181818182,
+          "title": "Next break in 32 min",
+          "subtitle": "",
+          "stats": "Today · 1 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 12 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-strength": {
+      "surface": "menu-strength",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "sitting",
+          "breakMode": "strength",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 32,
+          "elapsedFraction": 0.4181818181818182,
+          "title": "Next break in 32 min",
+          "subtitle": "Strength · A day · break 2 of 3",
+          "stats": "Today · 1 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 12 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-strength-away": {
+      "surface": "menu-strength-away",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "away",
+          "breakMode": "strength",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 7,
+          "elapsedFraction": 0.0,
+          "title": "Away 7 min",
+          "subtitle": "Timer restarts when you’re back. Strength break 2 of 3 is still next.",
+          "stats": "Today · 1 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 12 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-strength-offhours": {
+      "surface": "menu-strength-offhours",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "offHours",
+          "breakMode": "strength",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 0,
+          "elapsedFraction": 0.0,
+          "title": "Off hours",
+          "subtitle": "Breaks resume Monday at 9:00",
+          "stats": "Friday · 2 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 35 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "menu-strength-paused": {
+      "surface": "menu-strength-paused",
+      "family": "menu",
+      "logicalSize": {
+        "w": 560.0,
+        "h": 460.0
+      },
+      "state": {
+        "state": {
+          "mode": "paused",
+          "breakMode": "strength",
+          "modes": [
+            {
+              "id": "movement",
+              "displayName": "Movement",
+              "eyebrowWord": "MOVEMENT",
+              "badgeGlyph": "mode.movement",
+              "menuBarGlyph": "mode.movement",
+              "settingsGroup": {
+                "id": "movements",
+                "title": "MOVEMENTS"
+              },
+              "isSetUp": null
+            },
+            {
+              "id": "strength",
+              "displayName": "Strength",
+              "eyebrowWord": "STRENGTH",
+              "badgeGlyph": "mode.strength",
+              "menuBarGlyph": "mode.strength",
+              "settingsGroup": {
+                "id": "strength",
+                "title": "STRENGTH"
+              },
+              "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+            }
+          ],
+          "minutesRemaining": 42,
+          "elapsedFraction": 0.0,
+          "title": "Paused · 42 min left",
+          "subtitle": "Countdown resumes at 15:00 with 23 min left",
+          "stats": "Today · 1 snoozed · 1 skipped",
+          "longestBout": "Longest sitting bout 1 h 12 m",
+          "storageWarning": null,
+          "isAdHocSession": false,
+          "isBreaking": false,
+          "breakLabel": "",
+          "pauseExpanded": false,
+          "extendExpanded": false,
+          "makeDueAvailable": true,
+          "takeBreakAvailable": true,
+          "pauseAvailable": true,
+          "pauseIndefinite": false
+        },
+        "pendingNotice": false
+      }
+    },
+    "micro-countin": {
+      "surface": "micro-countin",
+      "family": "micro",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microCountIn",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:51.000Z",
+          "totalSeconds": 30,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Arm circles",
+                "instructions": "Arms straight out to the sides, make small circles forward and gradually enlarge them until they're as big as your shoulders allow. Reverse direction and repeat. Keep the ribs down and the neck relaxed.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              },
+              {
+                "name": "Distance gaze (20-20-20)",
+                "instructions": "Look away from the screen at something at least 20 feet (6 m) away, ideally out a window, and let the eyes rest on it. Blink normally and let the face relax.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": false,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-first-leadin": {
+      "surface": "micro-first-leadin",
+      "family": "micro",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:58.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Arm circles",
+                "instructions": "Arms straight out to the sides, make small circles forward and gradually enlarge them until they're as big as your shoulders allow. Reverse direction and repeat. Keep the ribs down and the neck relaxed.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              },
+              {
+                "name": "Distance gaze (20-20-20)",
+                "instructions": "Look away from the screen at something at least 20 feet (6 m) away, ideally out a window, and let the eyes rest on it. Blink normally and let the face relax.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": false,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-leadin": {
+      "surface": "micro-leadin",
+      "family": "micro",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:23.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Arm circles",
+                "instructions": "Arms straight out to the sides, make small circles forward and gradually enlarge them until they're as big as your shoulders allow. Reverse direction and repeat. Keep the ribs down and the neck relaxed.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              },
+              {
+                "name": "Distance gaze (20-20-20)",
+                "instructions": "Look away from the screen at something at least 20 feet (6 m) away, ideally out a window, and let the eyes rest on it. Blink normally and let the face relax.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": false,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-running": {
+      "surface": "micro-running",
+      "family": "micro",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:39.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Arm circles",
+                "instructions": "Arms straight out to the sides, make small circles forward and gradually enlarge them until they're as big as your shoulders allow. Reverse direction and repeat. Keep the ribs down and the neck relaxed.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              },
+              {
+                "name": "Distance gaze (20-20-20)",
+                "instructions": "Look away from the screen at something at least 20 feet (6 m) away, ideally out a window, and let the eyes rest on it. Blink normally and let the face relax.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": false,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-second": {
+      "surface": "micro-second",
+      "family": "micro",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:08.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Arm circles",
+                "instructions": "Arms straight out to the sides, make small circles forward and gradually enlarge them until they're as big as your shoulders allow. Reverse direction and repeat. Keep the ribs down and the neck relaxed.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              },
+              {
+                "name": "Distance gaze (20-20-20)",
+                "instructions": "Look away from the screen at something at least 20 feet (6 m) away, ideally out a window, and let the eyes rest on it. Blink normally and let the face relax.",
+                "dose": null,
+                "perSide": false,
+                "seconds": 30,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": false,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-side": {
+      "surface": "micro-side",
+      "family": "micro",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:17.000Z",
+          "totalSeconds": 65,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Wrist flexor stretch",
+                "instructions": "Extend one arm straight in front, palm up. With the other hand, gently pull the fingers back and down toward the floor until you feel a stretch along the inside of the forearm. Keep the elbow straight. Switch arms.",
+                "dose": null,
+                "perSide": true,
+                "seconds": 60,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": false,
+            "timeline": {
+              "blockSeconds": [
+                60
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-strength-countin": {
+      "surface": "micro-strength-countin",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microCountIn",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:51.000Z",
+          "totalSeconds": 30,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Chin tuck hold",
+                "instructions": "Sit or stand tall, eyes level. Glide the head straight back, making a double chin, as far as it goes without tilting the head down; hold for 4 s and release halfway. Imagine a string pulling the back of your head up and back.",
+                "dose": {
+                  "line": "6 × 4 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              },
+              {
+                "name": "Toe yoga and short foot",
+                "instructions": "Sit with both feet flat and bare or in thin socks if possible. Lift only the big toes while the other toes stay down, then press the big toes down and lift the other four; alternate for about 20 s. Finish by gently pulling the ball of the foot toward the heel to raise the arch, without curling the toes, and hold.",
+                "dose": {
+                  "line": "30 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              }
+            ],
+            "posture": "sitting",
+            "switchesAtChime": true,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-strength-leadin": {
+      "surface": "micro-strength-leadin",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:58.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Chin tuck hold",
+                "instructions": "Sit or stand tall, eyes level. Glide the head straight back, making a double chin, as far as it goes without tilting the head down; hold for 4 s and release halfway. Imagine a string pulling the back of your head up and back.",
+                "dose": {
+                  "line": "6 × 4 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              },
+              {
+                "name": "Toe yoga and short foot",
+                "instructions": "Sit with both feet flat and bare or in thin socks if possible. Lift only the big toes while the other toes stay down, then press the big toes down and lift the other four; alternate for about 20 s. Finish by gently pulling the ball of the foot toward the heel to raise the arch, without curling the toes, and hold.",
+                "dose": {
+                  "line": "30 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              }
+            ],
+            "posture": "sitting",
+            "switchesAtChime": true,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-strength-long-text": {
+      "surface": "micro-strength-long-text",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:17.000Z",
+          "totalSeconds": 65,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Cossack squat with end-range pause",
+                "instructions": "Sit tall and tilt one ear toward the shoulder as far as is comfortable. Reach the hand on the side you're tilting toward over the top of your head to the opposite ear, and press the head back toward center into the hand at about 20% effort for 5 s, then relax and let the hand ease the head a little further. Repeat once more, then take the hand away and hold the tilt on your own for the last few seconds. Switch sides at the chime.",
+                "dose": {
+                  "line": "30 s each side",
+                  "modifier": null
+                },
+                "perSide": true,
+                "seconds": 60,
+                "seated": true
+              }
+            ],
+            "posture": "sitting",
+            "switchesAtChime": true,
+            "timeline": {
+              "blockSeconds": [
+                60
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-strength-running": {
+      "surface": "micro-strength-running",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:39.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Chin tuck hold",
+                "instructions": "Sit or stand tall, eyes level. Glide the head straight back, making a double chin, as far as it goes without tilting the head down; hold for 4 s and release halfway. Imagine a string pulling the back of your head up and back.",
+                "dose": {
+                  "line": "6 × 4 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              },
+              {
+                "name": "Toe yoga and short foot",
+                "instructions": "Sit with both feet flat and bare or in thin socks if possible. Lift only the big toes while the other toes stay down, then press the big toes down and lift the other four; alternate for about 20 s. Finish by gently pulling the ball of the foot toward the heel to raise the arch, without curling the toes, and hold.",
+                "dose": {
+                  "line": "30 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              }
+            ],
+            "posture": "sitting",
+            "switchesAtChime": true,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-strength-second": {
+      "surface": "micro-strength-second",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:23.000Z",
+          "totalSeconds": 70,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Chin tuck hold",
+                "instructions": "Sit or stand tall, eyes level. Glide the head straight back, making a double chin, as far as it goes without tilting the head down; hold for 4 s and release halfway. Imagine a string pulling the back of your head up and back.",
+                "dose": {
+                  "line": "6 × 4 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              },
+              {
+                "name": "Toe yoga and short foot",
+                "instructions": "Sit with both feet flat and bare or in thin socks if possible. Lift only the big toes while the other toes stay down, then press the big toes down and lift the other four; alternate for about 20 s. Finish by gently pulling the ball of the foot toward the heel to raise the arch, without curling the toes, and hold.",
+                "dose": {
+                  "line": "30 s",
+                  "modifier": null
+                },
+                "perSide": false,
+                "seconds": 30,
+                "seated": true
+              }
+            ],
+            "posture": "sitting",
+            "switchesAtChime": true,
+            "timeline": {
+              "blockSeconds": [
+                30,
+                30
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "micro-strength-side": {
+      "surface": "micro-strength-side",
+      "family": "strengthPanel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 420.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "microRunning",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:17.000Z",
+          "totalSeconds": 65,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "strength",
+            "displayName": "Strength",
+            "eyebrowWord": "STRENGTH",
+            "badgeGlyph": "mode.strength",
+            "menuBarGlyph": "mode.strength",
+            "settingsGroup": {
+              "id": "strength",
+              "title": "STRENGTH"
+            },
+            "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+          },
+          "announced": "movement",
+          "micro": {
+            "moves": [
+              {
+                "name": "Top-range calf raise hold",
+                "instructions": "Stand on one foot with a fingertip on the desk. Rise onto the ball of the foot as high as you possibly can and hold the very top, pressing the big toe down. If the heel sinks, push back up to the top. Switch feet at the chime.",
+                "dose": {
+                  "line": "30 s each side",
+                  "modifier": null
+                },
+                "perSide": true,
+                "seconds": 60,
+                "seated": false
+              }
+            ],
+            "posture": "standing",
+            "switchesAtChime": true,
+            "timeline": {
+              "blockSeconds": [
+                60
+              ],
+              "leadInSeconds": 5
+            }
+          },
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": null,
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topCentre"
+      }
+    },
+    "mode-badges": {
+      "surface": "mode-badges",
+      "family": "modeSheet",
+      "logicalSize": {
+        "w": 1280.0,
+        "h": 1000.0
+      },
+      "state": {}
+    },
+    "notice": {
+      "surface": "notice",
+      "family": "notice",
+      "logicalSize": {
+        "w": 720.0,
+        "h": 760.0
+      },
+      "state": {
+        "notice": "<shared:HealthNotice>",
+        "mode": "accept",
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [],
+          "difficultyCap": 2,
+          "excludedMovementIds": [],
+          "focus": "none",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": null,
+          "acceptedNoticeAt": null,
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "now": "<opaque:() -> Date>",
+        "onAgree": "<opaque:() -> ()>",
+        "onQuit": "<opaque:() -> ()>",
+        "onClose": "<opaque:() -> ()>",
+        "reachedEnd": false,
+        "agreed": false
+      }
+    },
+    "notice-end": {
+      "surface": "notice-end",
+      "family": "notice",
+      "logicalSize": {
+        "w": 720.0,
+        "h": 760.0
+      },
+      "state": {
+        "notice": "<shared:HealthNotice>",
+        "mode": "accept",
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [],
+          "difficultyCap": 2,
+          "excludedMovementIds": [],
+          "focus": "none",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": null,
+          "acceptedNoticeAt": null,
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "now": "<opaque:() -> Date>",
+        "onAgree": "<opaque:() -> ()>",
+        "onQuit": "<opaque:() -> ()>",
+        "onClose": "<opaque:() -> ()>",
+        "reachedEnd": true,
+        "agreed": false
+      }
+    },
+    "notice-read": {
+      "surface": "notice-read",
+      "family": "notice",
+      "logicalSize": {
+        "w": 720.0,
+        "h": 760.0
+      },
+      "state": {
+        "notice": "<shared:HealthNotice>",
+        "mode": "read",
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [],
+          "difficultyCap": 2,
+          "excludedMovementIds": [],
+          "focus": "none",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "now": "<opaque:() -> Date>",
+        "onAgree": "<opaque:() -> ()>",
+        "onQuit": "<opaque:() -> ()>",
+        "onClose": "<opaque:() -> ()>",
+        "reachedEnd": false,
+        "agreed": false
+      }
+    },
+    "overlay-endrange": {
+      "surface": "overlay-endrange",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "block",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "3:56 LEFT",
+        "kicker": "",
+        "headline": "",
+        "movementName": "Deep squat hold with reach",
+        "dose": "60 s",
+        "doseModifier": null,
+        "instruction": "Sink into the deepest squat you can with heels down, feet slightly wider than the hips. Hold the bottom and, every few seconds, reach one arm up to the ceiling, rotating the chest to follow it, then switch arms. Hold the desk with one hand if the heels lift.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:41",
+        "discLabel": "NEXT →",
+        "discProgress": 0.31666666666666665,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Deep squat hold with reach",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Knee-lift hold /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Knee lift-off /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Shin box get-up",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-endrange-leadin": {
+      "surface": "overlay-endrange-leadin",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": "leadIn",
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "4:18 LEFT",
+        "kicker": "",
+        "headline": "",
+        "movementName": "Deep squat hold with reach",
+        "dose": "60 s",
+        "doseModifier": null,
+        "instruction": "Sink into the deepest squat you can with heels down, feet slightly wider than the hips. Hold the bottom and, every few seconds, reach one arm up to the ceiling, rotating the chest to follow it, then switch arms. Hold the desk with one hand if the heels lift.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "−0:03",
+        "discLabel": "GET READY",
+        "discProgress": 0.6,
+        "discMode": "leadIn",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Deep squat hold with reach",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Knee-lift hold /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Knee lift-off /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Shin box get-up",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": false,
+        "skipsToday": 1
+      }
+    },
+    "overlay-endrange-paused": {
+      "surface": "overlay-endrange-paused",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "block",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "PAUSED · ENDS IN 4:48",
+        "kicker": "",
+        "headline": "",
+        "movementName": "Deep squat hold with reach",
+        "dose": "60 s",
+        "doseModifier": null,
+        "instruction": "Sink into the deepest squat you can with heels down, feet slightly wider than the hips. Hold the bottom and, every few seconds, reach one arm up to the ceiling, rotating the chest to follow it, then switch arms. Hold the desk with one hand if the heels lift.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:41",
+        "discLabel": "PAUSED",
+        "discProgress": 0.31666666666666665,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Deep squat hold with reach",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Knee-lift hold /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Knee lift-off /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Shin box get-up",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "isPaused": true,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-endrange-side": {
+      "surface": "overlay-endrange-side",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "block",
+          "values": {
+            "_0": 2
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "2:59 LEFT",
+        "kicker": "",
+        "headline": "",
+        "movementName": "Standing knee-lift hold",
+        "dose": "30 s each side",
+        "doseModifier": null,
+        "instruction": "Stand tall with a fingertip on the desk. Lift one knee as high above hip height as you can without rounding the back or leaning back, and hold it there with the leg muscles alone; every few seconds, try to lift it a centimeter higher. Switch legs at the chime.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": true,
+        "side": "left",
+        "reduceMotion": false,
+        "discNumerals": "0:49",
+        "discLabel": "THEN RIGHT",
+        "discProgress": 0.36666666666666664,
+        "discMode": {
+          "case": "halfShare",
+          "values": {
+            "sideIndex": 0
+          }
+        },
+        "strip": [
+          {
+            "number": 1,
+            "name": "Deep squat hold with reach",
+            "state": "done",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Knee-lift hold /side",
+            "state": "current",
+            "sideIndex": 0,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Knee lift-off /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Shin box get-up",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-full": {
+      "surface": "overlay-full",
+      "family": "overlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "mode": {
+          "id": "movement",
+          "displayName": "Movement",
+          "eyebrowWord": "MOVEMENT",
+          "badgeGlyph": "mode.movement",
+          "menuBarGlyph": "mode.movement",
+          "settingsGroup": {
+            "id": "movements",
+            "title": "MOVEMENTS"
+          },
+          "isSetUp": null
+        },
+        "eyebrow": "MOVEMENT BREAK",
+        "headerTrailing": "4:12 LEFT",
+        "discNumerals": "0:42",
+        "discLabel": "NEXT →",
+        "discProgress": 0.3,
+        "discMode": "full",
+        "movementName": "March in place",
+        "instruction": "Lift each knee to hip height, swinging the opposite arm. Land softly through the whole foot. Keep a pace you could hold a conversation at.",
+        "isSideBlock": false,
+        "side": "none",
+        "strip": [
+          {
+            "number": 1,
+            "name": "March in place",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Single-leg stand",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Hip flexor /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Wall sit",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 5,
+            "name": "Box breathing",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "snoozeAvailable": true,
+        "doneAvailable": false,
+        "skipEnabled": true,
+        "isPaused": false,
+        "skipsToday": 1
+      }
+    },
+    "overlay-leadin": {
+      "surface": "overlay-leadin",
+      "family": "overlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "mode": {
+          "id": "movement",
+          "displayName": "Movement",
+          "eyebrowWord": "MOVEMENT",
+          "badgeGlyph": "mode.movement",
+          "menuBarGlyph": "mode.movement",
+          "settingsGroup": {
+            "id": "movements",
+            "title": "MOVEMENTS"
+          },
+          "isSetUp": null
+        },
+        "eyebrow": "MOVEMENT BREAK",
+        "headerTrailing": "5:22 LEFT",
+        "discNumerals": "−0:03",
+        "discLabel": "GET READY",
+        "discProgress": 0.6,
+        "discMode": "leadIn",
+        "movementName": "March in place",
+        "instruction": "Lift each knee to hip height, swinging the opposite arm. Land softly through the whole foot. Keep a pace you could hold a conversation at.",
+        "isSideBlock": false,
+        "side": "none",
+        "strip": [
+          {
+            "number": 1,
+            "name": "March in place",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Single-leg stand",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Hip flexor /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Wall sit",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 5,
+            "name": "Box breathing",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "snoozeAvailable": true,
+        "doneAvailable": false,
+        "skipEnabled": true,
+        "isPaused": false,
+        "skipsToday": 1
+      }
+    },
+    "overlay-long-name": {
+      "surface": "overlay-long-name",
+      "family": "overlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "mode": {
+          "id": "movement",
+          "displayName": "Movement",
+          "eyebrowWord": "MOVEMENT",
+          "badgeGlyph": "mode.movement",
+          "menuBarGlyph": "mode.movement",
+          "settingsGroup": {
+            "id": "movements",
+            "title": "MOVEMENTS"
+          },
+          "isSetUp": null
+        },
+        "eyebrow": "MOVEMENT BREAK",
+        "headerTrailing": "4:12 LEFT",
+        "discNumerals": "0:42",
+        "discLabel": "NEXT →",
+        "discProgress": 0.3,
+        "discMode": "full",
+        "movementName": "Reverse lunge with overhead reach",
+        "instruction": "Step one foot back into a lunge, lowering the rear knee toward the floor while the front knee stays over the ankle. At the bottom, reach both arms straight overhead and squeeze the rear glute. Drive through the front heel to return. Alternate sides.",
+        "isSideBlock": false,
+        "side": "none",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Reverse lunge with overhead reach",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Half-kneeling hip flexor stretch",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Single-leg stand with arm reaches",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Towel or cushion single-leg stand",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "snoozeAvailable": true,
+        "doneAvailable": false,
+        "skipEnabled": true,
+        "isPaused": false,
+        "skipsToday": 1
+      }
+    },
+    "overlay-paused": {
+      "surface": "overlay-paused",
+      "family": "overlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "mode": {
+          "id": "movement",
+          "displayName": "Movement",
+          "eyebrowWord": "MOVEMENT",
+          "badgeGlyph": "mode.movement",
+          "menuBarGlyph": "mode.movement",
+          "settingsGroup": {
+            "id": "movements",
+            "title": "MOVEMENTS"
+          },
+          "isSetUp": null
+        },
+        "eyebrow": "MOVEMENT BREAK",
+        "headerTrailing": "PAUSED · ENDS IN 4:48",
+        "discNumerals": "0:42",
+        "discLabel": "PAUSED",
+        "discProgress": 0.3,
+        "discMode": "full",
+        "movementName": "March in place",
+        "instruction": "Lift each knee to hip height, swinging the opposite arm. Land softly through the whole foot. Keep a pace you could hold a conversation at.",
+        "isSideBlock": false,
+        "side": "none",
+        "strip": [
+          {
+            "number": 1,
+            "name": "March in place",
+            "state": "current",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Single-leg stand",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Hip flexor /side",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Wall sit",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 5,
+            "name": "Box breathing",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "snoozeAvailable": true,
+        "doneAvailable": false,
+        "skipEnabled": true,
+        "isPaused": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-side": {
+      "surface": "overlay-side",
+      "family": "overlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "mode": {
+          "id": "movement",
+          "displayName": "Movement",
+          "eyebrowWord": "MOVEMENT",
+          "badgeGlyph": "mode.movement",
+          "menuBarGlyph": "mode.movement",
+          "settingsGroup": {
+            "id": "movements",
+            "title": "MOVEMENTS"
+          },
+          "isSetUp": null
+        },
+        "eyebrow": "MOVEMENT BREAK",
+        "headerTrailing": "3:20 LEFT",
+        "discNumerals": "0:19",
+        "discLabel": "THEN RIGHT",
+        "discProgress": 0.62,
+        "discMode": {
+          "case": "halfShare",
+          "values": {
+            "sideIndex": 0
+          }
+        },
+        "movementName": "Standing hip flexor stretch",
+        "instruction": "Right foot forward into a half-lunge, back knee soft. Tuck the tailbone and squeeze the back glute until the front of the left hip opens.",
+        "isSideBlock": true,
+        "side": "left",
+        "strip": [
+          {
+            "number": 1,
+            "name": "March in place",
+            "state": "done",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 2,
+            "name": "Single-leg stand",
+            "state": "done",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 3,
+            "name": "Hip flexor /side",
+            "state": "current",
+            "sideIndex": 0,
+            "title": null
+          },
+          {
+            "number": 4,
+            "name": "Wall sit",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          },
+          {
+            "number": 5,
+            "name": "Box breathing",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": null
+          }
+        ],
+        "snoozeAvailable": true,
+        "doneAvailable": false,
+        "skipEnabled": true,
+        "isPaused": false,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-cooldown": {
+      "surface": "overlay-strength-cooldown",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": "coolDown",
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "0:24 LEFT",
+        "kicker": "Cool-down",
+        "headline": "",
+        "movementName": "Standing knee-lift hold",
+        "dose": "15 s each side",
+        "doseModifier": null,
+        "instruction": "Stand tall with a fingertip on the desk. Lift one knee as high above hip height as you can without rounding the back or leaning back, and hold it there with the leg muscles alone; every few seconds, try to lift it a centimeter higher. Switch legs at the chime.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": true,
+        "side": "left",
+        "reduceMotion": false,
+        "discNumerals": "0:24",
+        "discLabel": "THEN RIGHT",
+        "discProgress": 0.4,
+        "discMode": {
+          "case": "halfShare",
+          "values": {
+            "sideIndex": 0
+          }
+        },
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "current",
+            "sideIndex": 0,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-hold": {
+      "surface": "overlay-strength-hold",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "5:05 LEFT",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Front plank",
+        "dose": "45–60 s",
+        "doseModifier": null,
+        "instruction": "Forearms on the floor under the shoulders, legs straight back, body in a straight line from head to heels. Squeeze the glutes, brace the belly as if about to be poked, and breathe normally. Drop to the knees for the last part rather than letting the hips sag.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:52",
+        "discLabel": "DONE",
+        "discProgress": 0.13333333333333333,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Front plank",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-leadin": {
+      "surface": "overlay-strength-leadin",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": "leadIn",
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "4:58 LEFT",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Push-up",
+        "dose": "12 reps",
+        "doseModifier": null,
+        "instruction": "Hands on the floor slightly wider than the shoulders, body straight from head to heels. Lower the chest until it's a fist's height from the floor, elbows about 45° from the body, then press back up, taking 2 s to lower. If the hips start to sag, finish the reps on your knees.",
+        "upNext": "",
+        "pacer": {
+          "stage": "rep",
+          "rep": 1,
+          "total": 12,
+          "sideIndex": 0,
+          "phase": "rising",
+          "direction": "up",
+          "level": {
+            "case": "smooth",
+            "values": {
+              "_0": 0.0
+            }
+          }
+        },
+        "counter": "Rep 1 of 12",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "−0:04",
+        "discLabel": "GET READY",
+        "discProgress": 0.8,
+        "discMode": "leadIn",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-long-dose": {
+      "surface": "overlay-strength-long-dose",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "5:01 LEFT",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Loaded rear-foot-elevated split squat",
+        "dose": "12 reps",
+        "doseModifier": "Alternating · 2 s hold",
+        "instruction": "Same setup as the rear-foot-elevated split squat, holding a dumbbell in each hand at your sides or the kettlebell at your chest. Lower until the front thigh is near parallel, keeping the weight over the front foot, then drive up through the heel. Switch legs at the chime.",
+        "upNext": "",
+        "pacer": {
+          "stage": "rep",
+          "rep": 4,
+          "total": 12,
+          "sideIndex": 0,
+          "phase": "holding",
+          "direction": "hold",
+          "level": {
+            "case": "smooth",
+            "values": {
+              "_0": 1.0
+            }
+          }
+        },
+        "counter": "Rep 4 of 12",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:48",
+        "discLabel": "DONE",
+        "discProgress": 0.26153846153846155,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Loaded rear-foot-elevated split squat",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-paused": {
+      "surface": "overlay-strength-paused",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "PAUSED · ENDS IN 4:48",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Push-up",
+        "dose": "12 reps",
+        "doseModifier": null,
+        "instruction": "Hands on the floor slightly wider than the shoulders, body straight from head to heels. Lower the chest until it's a fist's height from the floor, elbows about 45° from the body, then press back up, taking 2 s to lower. If the hips start to sag, finish the reps on your knees.",
+        "upNext": "",
+        "pacer": {
+          "stage": "rep",
+          "rep": 7,
+          "total": 12,
+          "sideIndex": 0,
+          "phase": "rising",
+          "direction": "paused",
+          "level": {
+            "case": "smooth",
+            "values": {
+              "_0": 0.989073795175943
+            }
+          }
+        },
+        "counter": "Rep 7 of 12",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:22",
+        "discLabel": "PAUSED",
+        "discProgress": 0.4731707311258083,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": true,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-reduced-motion": {
+      "surface": "overlay-strength-reduced-motion",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "4:35 LEFT",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Push-up",
+        "dose": "12 reps",
+        "doseModifier": null,
+        "instruction": "Hands on the floor slightly wider than the shoulders, body straight from head to heels. Lower the chest until it's a fist's height from the floor, elbows about 45° from the body, then press back up, taking 2 s to lower. If the hips start to sag, finish the reps on your knees.",
+        "upNext": "",
+        "pacer": {
+          "stage": "rep",
+          "rep": 7,
+          "total": 12,
+          "sideIndex": 0,
+          "phase": "rising",
+          "direction": "up",
+          "level": {
+            "case": "stepped",
+            "values": {
+              "filled": 6
+            }
+          }
+        },
+        "counter": "Rep 7 of 12",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": true,
+        "discNumerals": "0:22",
+        "discLabel": "DONE",
+        "discProgress": 0.4731707311258083,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-relaxed": {
+      "surface": "overlay-strength-relaxed",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "4:38 LEFT",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Split squat",
+        "dose": "10 each side",
+        "doseModifier": null,
+        "instruction": "Stand in a long stride with the rear heel up and the feet hip width apart side to side, as if on train tracks. Lower straight down until the rear knee hovers just above the floor, torso upright, then push through the front foot to rise. Do all the reps on one side, then switch at the chime. A fingertip on the desk for balance is fine.",
+        "upNext": "",
+        "pacer": {
+          "stage": "rep",
+          "rep": 4,
+          "total": 10,
+          "sideIndex": 0,
+          "phase": "rising",
+          "direction": "up",
+          "level": {
+            "case": "smooth",
+            "values": {
+              "_0": 0.989073795175943
+            }
+          }
+        },
+        "counter": "Rep 4 of 10",
+        "isSideBlock": true,
+        "side": "left",
+        "reduceMotion": false,
+        "discNumerals": "0:58",
+        "discLabel": "DONE",
+        "discProgress": 0.15294117611997268,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Chair sit-to-stand",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Split squat",
+            "state": "current",
+            "sideIndex": 0,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Desk incline push-up",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Seated knee tuck",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Half-kneeling hip flexor contract-relax",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-rest": {
+      "surface": "overlay-strength-rest",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "rest",
+          "values": {
+            "beforeSet": 2
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "4:00 LEFT",
+        "kicker": "Set 2 of 3",
+        "headline": "Rest",
+        "movementName": "Suitcase squat",
+        "dose": "10 each side",
+        "doseModifier": null,
+        "instruction": "Hold one dumbbell or the kettlebell at your side like a suitcase, arm long. Squat until the weight nearly touches the floor, staying level, without letting the shoulders tilt toward the weight. Switch hands at the halfway chime.",
+        "upNext": "Up next: Suitcase squat · 10 each side",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": true,
+        "side": "left",
+        "reduceMotion": false,
+        "discNumerals": "−0:32",
+        "discLabel": "REST",
+        "discProgress": 0.7111111111111111,
+        "discMode": "leadIn",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "current",
+            "sideIndex": 0,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-set": {
+      "surface": "overlay-strength-set",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 1
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "4:35 LEFT",
+        "kicker": "Set 1 of 3",
+        "headline": "",
+        "movementName": "Push-up",
+        "dose": "12 reps",
+        "doseModifier": null,
+        "instruction": "Hands on the floor slightly wider than the shoulders, body straight from head to heels. Lower the chest until it's a fist's height from the floor, elbows about 45° from the body, then press back up, taking 2 s to lower. If the hips start to sag, finish the reps on your knees.",
+        "upNext": "",
+        "pacer": {
+          "stage": "rep",
+          "rep": 7,
+          "total": 12,
+          "sideIndex": 0,
+          "phase": "rising",
+          "direction": "up",
+          "level": {
+            "case": "smooth",
+            "values": {
+              "_0": 0.989073795175943
+            }
+          }
+        },
+        "counter": "Rep 7 of 12",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:22",
+        "discLabel": "DONE",
+        "discProgress": 0.4731707311258083,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-side": {
+      "surface": "overlay-strength-side",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": {
+          "case": "set",
+          "values": {
+            "_0": 2
+          }
+        },
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "2:57 LEFT",
+        "kicker": "Set 2 of 3",
+        "headline": "",
+        "movementName": "Suitcase squat",
+        "dose": "10 each side",
+        "doseModifier": null,
+        "instruction": "Hold one dumbbell or the kettlebell at your side like a suitcase, arm long. Squat until the weight nearly touches the floor, staying level, without letting the shoulders tilt toward the weight. Switch hands at the halfway chime.",
+        "upNext": "",
+        "pacer": {
+          "stage": "switchSides",
+          "rep": 10,
+          "total": 10,
+          "sideIndex": 1,
+          "phase": "still",
+          "direction": "stopped",
+          "level": {
+            "case": "smooth",
+            "values": {
+              "_0": 0.0
+            }
+          }
+        },
+        "counter": "Switch sides",
+        "isSideBlock": true,
+        "side": "right",
+        "reduceMotion": false,
+        "discNumerals": "0:37",
+        "discLabel": "DONE",
+        "discProgress": 0.45588235294117646,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "done",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "current",
+            "sideIndex": 1,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "overlay-strength-warmup": {
+      "surface": "overlay-strength-warmup",
+      "family": "strengthOverlay",
+      "logicalSize": {
+        "w": 1440.0,
+        "h": 900.0
+      },
+      "state": {
+        "segment": "warmUp",
+        "isClosed": false,
+        "mode": {
+          "id": "strength",
+          "displayName": "Strength",
+          "eyebrowWord": "STRENGTH",
+          "badgeGlyph": "mode.strength",
+          "menuBarGlyph": "mode.strength",
+          "settingsGroup": {
+            "id": "strength",
+            "title": "STRENGTH"
+          },
+          "isSetUp": "<opaque:@MainActor (SettingsStore) -> Bool>"
+        },
+        "eyebrow": "STRENGTH BREAK",
+        "headerTrailing": "5:21 LEFT",
+        "kicker": "Warm-up",
+        "headline": "",
+        "movementName": "Tempo squat",
+        "dose": "",
+        "doseModifier": null,
+        "instruction": "Same stance as the bodyweight squat. Take 3 s to lower, pause for 1 s at the bottom without bouncing, then stand up in 1 s. The slow lowering is the point: it builds strength without any load.",
+        "upNext": "",
+        "pacer": null,
+        "counter": "",
+        "isSideBlock": false,
+        "side": "none",
+        "reduceMotion": false,
+        "discNumerals": "0:22",
+        "discLabel": "NEXT →",
+        "discProgress": 0.26666666666666666,
+        "discMode": "full",
+        "strip": [
+          {
+            "number": 1,
+            "name": "Tempo squat",
+            "state": "current",
+            "sideIndex": null,
+            "title": "Warm-up"
+          },
+          {
+            "number": 2,
+            "name": "Push-up",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 1"
+          },
+          {
+            "number": 3,
+            "name": "Suitcase squat",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 2"
+          },
+          {
+            "number": 4,
+            "name": "Bird dog",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Set 3"
+          },
+          {
+            "number": 5,
+            "name": "Standing knee-lift hold",
+            "state": "upcoming",
+            "sideIndex": null,
+            "title": "Cool-down"
+          }
+        ],
+        "isPaused": false,
+        "snoozeAvailable": true,
+        "skipEnabled": true,
+        "skipsToday": 1
+      }
+    },
+    "settings": {
+      "surface": "settings",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": null,
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-custom": {
+      "surface": "settings-custom",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "custom",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": null,
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-exceptions": {
+      "surface": "settings-exceptions",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": "exceptions",
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-hours": {
+      "surface": "settings-hours",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": "workingHours",
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-library": {
+      "surface": "settings-library",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": "library",
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "hip",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-strength": {
+      "surface": "settings-strength",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "strength",
+          "strengthSetUp": true,
+          "strengthEquipment": [
+            "dumbbells"
+          ],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 2,
+          "strengthFocus": "none",
+          "strengthExcludedIds": [
+            "SQT-01",
+            "SQT-02"
+          ]
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": null,
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-strength-library": {
+      "surface": "settings-strength-library",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "strength",
+          "strengthSetUp": true,
+          "strengthEquipment": [
+            "dumbbells"
+          ],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 2,
+          "strengthFocus": "none",
+          "strengthExcludedIds": [
+            "SQT-01",
+            "SQT-02"
+          ]
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": "modeLibrary",
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "settings-strength-setup": {
+      "surface": "settings-strength-setup",
+      "family": "settings",
+      "logicalSize": {
+        "w": 760.0,
+        "h": 700.0
+      },
+      "state": {
+        "settings": {
+          "defaults": "<opaque:NSUserDefaults>",
+          "preset": "fiftyFiveFive",
+          "customSitMinutes": 45,
+          "microEnabled": true,
+          "workingHours": {
+            "days": [
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": true,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              },
+              {
+                "enabled": false,
+                "startMinutes": 540,
+                "endMinutes": 1080
+              }
+            ]
+          },
+          "equipment": [
+            "band",
+            "kettlebellOrDumbbell"
+          ],
+          "difficultyCap": 2,
+          "excludedMovementIds": [
+            "BAL-12",
+            "FLX-03",
+            "STR-07"
+          ],
+          "focus": "moreUpperBack",
+          "wallAvailable": true,
+          "floorAvailable": true,
+          "stairsAvailable": true,
+          "suppressMic": true,
+          "suppressCapture": true,
+          "suppressFullscreen": true,
+          "fullscreenExceptions": [
+            "com.apple.iWork.Keynote",
+            "us.zoom.xos"
+          ],
+          "awayThresholdMinutes": 3,
+          "awayBehaviour": "reset",
+          "soundsEnabled": true,
+          "launchAtLogin": false,
+          "debugTimeScale": 1.0,
+          "debugExpanded": false,
+          "acceptedNoticeVersion": "1.0",
+          "acceptedNoticeAt": "2026-10-26T09:00:00.000Z",
+          "mode": "movement",
+          "strengthSetUp": false,
+          "strengthEquipment": [],
+          "strengthSolidWallNearby": true,
+          "strengthBreaksPerDay": 3,
+          "strengthDifficultyCap": 1,
+          "strengthFocus": "none",
+          "strengthExcludedIds": []
+        },
+        "library": "<shared:MovementLibrary>",
+        "strengthLibrary": "<shared:StrengthLibrary>",
+        "launchAtLogin": {
+          "isEnabled": false,
+          "calls": [],
+          "failure": null
+        },
+        "onChange": "<opaque:() -> ()>",
+        "onOpenNotice": null,
+        "onModeAction": "<opaque:(ModeSwitchAction) -> ()>",
+        "debugCancellables": [],
+        "debugSource": null,
+        "isWindowVisible": false,
+        "storeCancellable": "<opaque:AnyCancellable>",
+        "openSheet": "modeSetup",
+        "hoursDraft": {
+          "days": [
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": true,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            },
+            {
+              "enabled": false,
+              "startMinutes": 540,
+              "endMinutes": 1080
+            }
+          ]
+        },
+        "hoursError": null,
+        "librarySearch": "",
+        "libraryBucket": null,
+        "strengthLibraryBucket": null,
+        "strengthSetupDraft": {
+          "equipment": [
+            "dumbbells"
+          ],
+          "solidWallNearby": true,
+          "breaksPerDay": 3,
+          "difficultyCap": 1
+        },
+        "launchAtLoginError": null,
+        "debug": null,
+        "debugActions": {
+          "setTimeScale": "<opaque:(Double) -> ()>",
+          "fire": "<opaque:(SignalInjector) -> ()>"
+        },
+        "bundleInfo": {
+          "CFBundleShortVersionString": "0.5.0",
+          "CFBundleVersion": "61"
+        }
+      }
+    },
+    "toast": {
+      "surface": "toast",
+      "family": "panel",
+      "logicalSize": {
+        "w": 680.0,
+        "h": 320.0
+      },
+      "state": {
+        "viewModel": {
+          "phase": "toast",
+          "now": "2026-01-01T00:00:00.000Z",
+          "clock": {
+            "now": "2026-01-01T00:00:00.000Z"
+          },
+          "startedAt": "2025-12-31T23:59:54.000Z",
+          "totalSeconds": 15,
+          "blockCount": 0,
+          "breakMinutes": 5,
+          "snoozesLeft": 2,
+          "skipsToday": 0,
+          "deferred": null,
+          "modeDefinition": {
+            "id": "movement",
+            "displayName": "Movement",
+            "eyebrowWord": "MOVEMENT",
+            "badgeGlyph": "mode.movement",
+            "menuBarGlyph": "mode.movement",
+            "settingsGroup": {
+              "id": "movements",
+              "title": "MOVEMENTS"
+            },
+            "isSetUp": null
+          },
+          "announced": "movement",
+          "micro": null,
+          "microSeconds": 70,
+          "microSnoozeUsed": false,
+          "toast": {
+            "behaviour": "reset",
+            "awaySeconds": 420,
+            "nextBreakAt": "2026-01-01T14:02:00.000Z",
+            "reversal": "wasSitting",
+            "secondsOnScreen": 15
+          },
+          "skipDelaySeconds": 3.0,
+          "actions": {
+            "startNow": "<opaque:() -> ()>",
+            "snooze": "<opaque:() -> ()>",
+            "skip": "<opaque:() -> ()>",
+            "microStartNow": "<opaque:() -> ()>",
+            "microSnooze": "<opaque:() -> ()>",
+            "microSkip": "<opaque:() -> ()>",
+            "microEnded": "<opaque:() -> ()>",
+            "reverseToast": "<opaque:() -> ()>",
+            "dismiss": "<opaque:() -> ()>"
+          },
+          "chimes": null,
+          "microEndSent": false,
+          "chimedAppearances": [],
+          "chimedHalfways": []
+        },
+        "placement": "topRight"
+      }
+    }
+  }
+}

@@ -103,5 +103,11 @@ schemes:
     test:
       config: Debug
       gatherCoverageData: false
+      # The Windows reference fixtures hold wall-clock dates built with Calendar.current, so the
+      # tests run in one fixed time zone on every Mac (DECISIONS 91).
+      environmentVariables:
+        - variable: TZ
+          value: UTC
+          isEnabled: true
       targets:
         - movezTests
