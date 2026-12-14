@@ -34,6 +34,7 @@ bash windows/scripts/publish.sh          # self-contained single-file Movez.exe 
 bash windows/scripts/gen-fonts.sh        # cut the Manrope instances (the build runs it when they are missing or stale)
 python3 -I windows/scripts/check-pe.py <exe> <x64|arm64>       # machine, GUI subsystem, version resource
 python3 -I windows/scripts/check-test-map.py [--only A.swift]  # every Swift test mapped to its C# port
+python3 -I windows/scripts/check-reason-strings.py               # transition reasons byte-identical to the Mac's
 python3 -I windows/scripts/gen-icon.py windows/src/Movez.App/Movez.ico
 python3 -I -m unittest discover -s windows/scripts/tests       # the scripts' own tests
 bash windows/scripts/ci-wait.sh          # push a snapshot of the working tree to the CI branch, wait for Windows CI, results in build/windows-ci/latest/

@@ -899,3 +899,18 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     invariant culture in local time, so a Thai or German Windows install seeds every break exactly
     as the Mac does, and dates are `DateTimeOffset` with a `TimeZoneInfo` where Swift passes a
     `Calendar`, whose only other setting, the Gregorian calendar, is fixed.
+
+93. **The Windows scheduler keeps the Mac's calendar and saved state, through its own mechanics
+    (Windows only).** `windows/src/Movez.Core/Scheduler/` ports the scheduler as a class that owns
+    its snapshot, a record struct read and written by reference, so a snapshot read out of it is a
+    copy as it is on the Mac. Swift's `Calendar` becomes `SchedulerCalendar`: Gregorian, in a time
+    zone, and by default `AutoupdatingCurrent`, which reads the machine's zone each time it is asked,
+    so working hours follow a PC that changes time zone (74). .NET cannot change a process's local
+    zone, so tests stand in for `NSTimeZone.default` with a zone override scoped to the calling
+    flow. Wall-clock times the clocks skip or repeat resolve as Foundation resolves them: the first
+    moment after the jump, and the first of the two. The snapshot is saved as `state.json` in
+    `%APPDATA%\Movez` with the keys, enum shapes and whole-second ISO 8601 dates Swift's
+    synthesized `Codable` writes, through a temp file swapped in with `File.Replace`; NTFS
+    permissions already keep `%APPDATA%` to its user, so the Mac's 0600 mode is applied only where
+    the file system has Unix modes. The transition reasons are byte-identical to the Mac's, which
+    `windows/scripts/check-reason-strings.py` checks.

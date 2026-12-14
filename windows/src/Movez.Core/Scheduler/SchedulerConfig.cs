@@ -18,9 +18,8 @@ public enum AwayBehaviour
 
 /// <summary>Every tunable the scheduler reads, with the defaults from research §6.</summary>
 /// <remarks>
-/// A record struct, so it is a value as Swift's struct is. This port so far carries the cadence
-/// figures the library's presets are checked against; the working hours, the calendar and
-/// <c>stableHash</c> arrive with the scheduler itself.
+/// A record struct, so it is a value as Swift's struct is. Swift's <c>Calendar</c> is a
+/// <see cref="SchedulerCalendar"/>, which defaults to following the machine's time zone.
 /// </remarks>
 public record struct SchedulerConfig
 {
@@ -69,6 +68,8 @@ public record struct SchedulerConfig
     public int PostSuppressionGraceSeconds { get; set; } = 120;
     public int DeferredBadgeSeconds { get; set; } = 1800;
     public int DeferredSnoozeAllowance { get; set; } = 1;
+    public WorkingHours WorkingHours { get; set; } = WorkingHours.Standard;
+    public SchedulerCalendar Calendar { get; set; } = SchedulerCalendar.AutoupdatingCurrent;
 
     /// <summary>
     /// The smallest sit interval a break can be completed at, in seconds — used by the
@@ -80,9 +81,13 @@ public record struct SchedulerConfig
     /// Builds the config a preset implies. The 25/5 preset never serves micro-breaks: its bouts
     /// are already under the 30-minute threshold the micro-break exists to break up.
     /// </summary>
-    public static SchedulerConfig From(PresetId preset, int? customSitMinutes = null, bool microOn = true)
+    public static SchedulerConfig From(
+        PresetId preset,
+        int? customSitMinutes = null,
+        bool microOn = true,
+        SchedulerCalendar? calendar = null)
     {
-        var config = new SchedulerConfig();
+        var config = new SchedulerConfig { Calendar = calendar ?? SchedulerCalendar.AutoupdatingCurrent };
         switch (preset)
         {
             case PresetId.TwentyFiveFive:
@@ -112,5 +117,37 @@ public record struct SchedulerConfig
     {
         var stepped = minutes / CustomSitStepMinutes * CustomSitStepMinutes;
         return Math.Min(CustomSitRangeMinutesUpper, Math.Max(CustomSitRangeMinutesLower, stepped));
+    }
+
+    /// <summary>
+    /// A hash that is stable across launches, unlike <c>GetHashCode</c>. Part of the menu's break
+    /// preview key, so a settings change rebuilds the preview. FNV-1a's constants over each figure's
+    /// 64-bit pattern, wrapping as Swift's <c>&amp;*</c> does.
+    /// </summary>
+    public readonly ulong StableHash
+    {
+        get
+        {
+            var hash = 0xCBF2_9CE4_8422_2325UL;
+            void Mix(int value) => hash = unchecked((hash ^ (ulong)(long)value) * 0x0000_0100_0000_01B3UL);
+            Mix(SitSeconds);
+            Mix(BreakSeconds);
+            Mix(MicroEnabled ? 1 : 0);
+            Mix(MicroEverySeconds);
+            Mix(MicroMinGapBeforeFullSeconds);
+            Mix(HeadsUpSeconds);
+            Mix(SnoozeSeconds);
+            Mix(MaxSnoozesPerBreak);
+            Mix(AwayThresholdSeconds);
+            Mix(AwayBehaviour == AwayBehaviour.Reset ? 0 : 1);
+            Mix(PostSuppressionGraceSeconds);
+            foreach (var day in WorkingHours.Days)
+            {
+                Mix(day.Enabled ? 1 : 0);
+                Mix(day.StartMinutes);
+                Mix(day.EndMinutes);
+            }
+            return hash;
+        }
     }
 }
