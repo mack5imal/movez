@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Movez.Core.Debug.Fixtures;
 using Movez.Core.Imaging;
 
 namespace Movez.Compare;
@@ -10,21 +11,28 @@ namespace Movez.Compare;
 ///
 ///     Movez.Compare --mac &lt;dir&gt; --win &lt;dir&gt; --out &lt;dir&gt;
 ///
-/// The Mac folder's PNGs are the list: a surface the Windows renderer did not produce is a failure
-/// (missing), never silently left out, and pairing is by file name, never by position. For each pair
+/// The list is every surface the Mac's <c>--snapshot list</c> names (<see cref="SnapshotSurfaceExtensions.AllCases"/>),
+/// not whatever PNGs the Mac folder happens to hold, so a Mac render that failed partway cannot
+/// shrink what is judged. A surface missing from either folder is a failure (<c>missing</c> on
+/// Windows, <c>mac-missing</c> on the Mac), never silently left out, and pairing is by file name,
+/// never by position. For each pair
 /// it records the sizes, the SSIM (four decimals, cut rather than rounded so a score just under the
 /// bar never prints as the bar), the mean absolute RGB difference, and a heatmap of the SSIM map.
 /// It writes report.json, heatmaps/&lt;surface&gt;.png and sheet.png (Mac, Windows and heatmap side by
 /// side for every surface, labelled), prints one line a surface and then
-/// <c>compare: &lt;pass&gt;/&lt;surfaces&gt; pass, &lt;missing&gt; missing</c>. It exits 0 only when every
-/// surface is present, the same size as its Mac twin and at or above the bar; 1 otherwise; 2 when
-/// the arguments or the Mac folder are unusable.
+/// <c>compare: &lt;pass&gt;/&lt;surfaces&gt; pass, &lt;missing&gt; missing</c>, where missing counts both
+/// sides. It exits 0 only when every surface is present on both sides, the same size as its Mac twin
+/// and at or above the bar; 1 otherwise; 2 when the arguments are unusable or the Mac folder does
+/// not exist.
 /// </summary>
 internal static class Program
 {
     private const int ThumbWidth = 360;
     private const int Gap = 12;
     private const int LabelHeight = 22;
+
+    /// <summary>The thumbnail row reserved for a surface with no Mac picture to take its height from.</summary>
+    private const int PlaceholderHeight = 80;
 
     private static int Main(string[] args)
     {
@@ -48,14 +56,7 @@ internal static class Program
             return Usage($"no Mac snapshot folder at {mac}");
         }
 
-        var names = Directory.GetFiles(mac, "*.png")
-            .Select(path => Path.GetFileNameWithoutExtension(path))
-            .Order(StringComparer.Ordinal)
-            .ToList();
-        if (names.Count == 0)
-        {
-            return Usage($"the Mac snapshot folder {mac} has no PNGs");
-        }
+        var names = SnapshotSurfaceExtensions.AllCases.Select(surface => surface.RawValue()).ToList();
 
         var heatmaps = Path.Combine(output, "heatmaps");
         Directory.CreateDirectory(heatmaps);
@@ -67,18 +68,21 @@ internal static class Program
             Console.WriteLine(result.Line());
         }
 
-        var extras = Directory.Exists(win)
-            ? Directory.GetFiles(win, "*.png").Select(p => Path.GetFileNameWithoutExtension(p))
-                .Where(n => !names.Contains(n, StringComparer.Ordinal)).Order(StringComparer.Ordinal).ToList()
-            : [];
+        var extras = Unknown(win, names);
         foreach (var extra in extras)
         {
             Console.WriteLine($"  {extra}: rendered on Windows only, not compared");
         }
+        var macUnknown = Unknown(mac, names);
+        foreach (var extra in macUnknown)
+        {
+            Console.WriteLine($"  {extra}: in the Mac folder but not a known surface, not compared");
+        }
 
         var passed = results.Count(r => r.Status == Status.Pass);
-        var missing = results.Count(r => r.Status == Status.Missing);
-        WriteReport(Path.Combine(output, "report.json"), results, extras, passed, missing);
+        var missing = results.Count(r => r.Status is Status.Missing or Status.MacMissing);
+        var macMissing = results.Count(r => r.Status == Status.MacMissing);
+        WriteReport(Path.Combine(output, "report.json"), results, extras, macUnknown, passed, missing, macMissing);
         Png.Write(Path.Combine(output, "sheet.png"), Sheet(results, mac, win, heatmaps));
         Console.WriteLine($"compare: {passed}/{names.Count} pass, {missing} missing");
         return passed == names.Count ? 0 : 1;
@@ -91,10 +95,29 @@ internal static class Program
         return 2;
     }
 
+    /// <summary>The PNGs in <paramref name="directory"/> that are not one of the known surfaces.</summary>
+    private static List<string> Unknown(string directory, List<string> names) =>
+        Directory.Exists(directory)
+            ? Directory.GetFiles(directory, "*.png").Select(p => Path.GetFileNameWithoutExtension(p))
+                .Where(n => !names.Contains(n, StringComparer.Ordinal)).Order(StringComparer.Ordinal).ToList()
+            : [];
+
     private static SurfaceResult CompareOne(string name, string macDirectory, string winDirectory, string heatmaps)
     {
-        var mac = Png.Read(Path.Combine(macDirectory, name + ".png"));
+        var macPath = Path.Combine(macDirectory, name + ".png");
         var winPath = Path.Combine(winDirectory, name + ".png");
+        if (!File.Exists(macPath))
+        {
+            // The Mac render stopped before this surface; with nothing to judge against it fails.
+            int? winWidth = null, winHeight = null;
+            if (File.Exists(winPath))
+            {
+                var winOnly = Png.Read(winPath);
+                (winWidth, winHeight) = (winOnly.Width, winOnly.Height);
+            }
+            return new SurfaceResult(name, Status.MacMissing, 0, 0, winWidth, winHeight, null, null, null);
+        }
+        var mac = Png.Read(macPath);
         if (!File.Exists(winPath))
         {
             return new SurfaceResult(name, Status.Missing, mac.Width, mac.Height, null, null, null, null, null);
@@ -145,7 +168,7 @@ internal static class Program
     private static RgbaImage Sheet(List<SurfaceResult> results, string macDirectory, string winDirectory, string heatmaps)
     {
         var width = (3 * ThumbWidth) + (4 * Gap);
-        var rows = results.Select(r => Gap + LabelHeight + ThumbHeight(r.MacWidth, r.MacHeight)).ToList();
+        var rows = results.Select(r => Gap + LabelHeight + RowHeight(r)).ToList();
         var sheet = new RgbaImage(width, rows.Sum() + Gap, 236, 236, 236);
         var top = 0;
         for (var i = 0; i < results.Count; i++)
@@ -155,13 +178,22 @@ internal static class Program
             var colour = r.Status == Status.Pass ? ((byte)20, (byte)120, (byte)40) : ((byte)190, (byte)20, (byte)20);
             PixelFont.Draw(sheet, r.Label(), Gap, y + 2, 2, colour);
             y += LabelHeight;
-            var height = ThumbHeight(r.MacWidth, r.MacHeight);
-            Paste(sheet, Png.Read(Path.Combine(macDirectory, r.Name + ".png")), Gap, y, ThumbWidth, height);
+            var height = RowHeight(r);
+            if (r.Status == Status.MacMissing)
+            {
+                PixelFont.Draw(sheet, "MAC MISSING", Gap + 8, y + 8, 3, (190, 20, 20));
+            }
+            else
+            {
+                Paste(sheet, Png.Read(Path.Combine(macDirectory, r.Name + ".png")), Gap, y, ThumbWidth, height, height);
+            }
             var winPath = Path.Combine(winDirectory, r.Name + ".png");
             if (File.Exists(winPath))
             {
+                // A Windows picture of another size keeps its own aspect but is cut at the row the
+                // Mac picture reserved, so it never draws over the next surface.
                 var win = Png.Read(winPath);
-                Paste(sheet, win, (2 * Gap) + ThumbWidth, y, ThumbWidth, ThumbHeight(win.Width, win.Height));
+                Paste(sheet, win, (2 * Gap) + ThumbWidth, y, ThumbWidth, ThumbHeight(win.Width, win.Height), height);
             }
             else
             {
@@ -169,7 +201,7 @@ internal static class Program
             }
             if (r.Heatmap is not null)
             {
-                Paste(sheet, Png.Read(Path.Combine(heatmaps, r.Name + ".png")), (3 * Gap) + (2 * ThumbWidth), y, ThumbWidth, height);
+                Paste(sheet, Png.Read(Path.Combine(heatmaps, r.Name + ".png")), (3 * Gap) + (2 * ThumbWidth), y, ThumbWidth, height, height);
             }
             top += rows[i];
         }
@@ -178,10 +210,17 @@ internal static class Program
 
     private static int ThumbHeight(int width, int height) => Math.Max(1, (int)Math.Round((double)height * ThumbWidth / width));
 
-    /// <summary>Box-averages <paramref name="source"/> into a w×h area of the sheet at (x, y), clipped.</summary>
-    private static void Paste(RgbaImage sheet, RgbaImage source, int x, int y, int w, int h)
+    /// <summary>The thumbnail height a surface's row reserves: the Mac picture's, or a placeholder without one.</summary>
+    private static int RowHeight(SurfaceResult r) =>
+        r.MacWidth > 0 ? ThumbHeight(r.MacWidth, r.MacHeight) : PlaceholderHeight;
+
+    /// <summary>
+    /// Box-averages <paramref name="source"/> into a w×h area of the sheet at (x, y), clipped to the
+    /// sheet and to the first <paramref name="clipHeight"/> rows, the height its row reserved.
+    /// </summary>
+    private static void Paste(RgbaImage sheet, RgbaImage source, int x, int y, int w, int h, int clipHeight)
     {
-        for (var dy = 0; dy < h && y + dy < sheet.Height; dy++)
+        for (var dy = 0; dy < h && dy < clipHeight && y + dy < sheet.Height; dy++)
         {
             var sy0 = (int)((long)dy * source.Height / h);
             var sy1 = Math.Max(sy0 + 1, (int)((long)(dy + 1) * source.Height / h));
@@ -206,7 +245,8 @@ internal static class Program
         }
     }
 
-    private static void WriteReport(string path, List<SurfaceResult> results, List<string> extras, int passed, int missing)
+    private static void WriteReport(
+        string path, List<SurfaceResult> results, List<string> extras, List<string> macUnknown, int passed, int missing, int macMissing)
     {
         using var stream = File.Create(path);
         using var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
@@ -216,13 +256,17 @@ internal static class Program
         json.WriteNumber("surfaces", results.Count);
         json.WriteNumber("pass", passed);
         json.WriteNumber("missing", missing);
+        json.WriteNumber("macMissing", macMissing);
         json.WriteStartArray("results");
         foreach (var r in results)
         {
             json.WriteStartObject();
             json.WriteString("name", r.Name);
             json.WriteString("status", r.StatusText);
-            json.WriteString("macSize", $"{r.MacWidth}x{r.MacHeight}");
+            if (r.Status != Status.MacMissing)
+            {
+                json.WriteString("macSize", $"{r.MacWidth}x{r.MacHeight}");
+            }
             if (r.WinWidth is { } ww && r.WinHeight is { } wh)
             {
                 json.WriteString("winSize", $"{ww}x{wh}");
@@ -249,6 +293,12 @@ internal static class Program
             json.WriteStringValue(extra);
         }
         json.WriteEndArray();
+        json.WriteStartArray("macUnknown");
+        foreach (var extra in macUnknown)
+        {
+            json.WriteStringValue(extra);
+        }
+        json.WriteEndArray();
         json.WriteEndObject();
     }
 
@@ -258,6 +308,7 @@ internal static class Program
         Fail,
         SizeMismatch,
         Missing,
+        MacMissing,
     }
 
     private sealed record SurfaceResult(
@@ -276,7 +327,8 @@ internal static class Program
             Status.Pass => "pass",
             Status.Fail => "fail",
             Status.SizeMismatch => "size-mismatch",
-            _ => "missing",
+            Status.Missing => "missing",
+            _ => "mac-missing",
         };
 
         /// <summary>Cut, not rounded, to four decimals, so 0.94996 reads 0.9499 and fails visibly.</summary>
@@ -287,6 +339,7 @@ internal static class Program
             var detail = Status switch
             {
                 Status.Missing => "MISSING",
+                Status.MacMissing => "MISSING ON MAC",
                 Status.SizeMismatch => $"SIZE {MacWidth}x{MacHeight} / {WinWidth}x{WinHeight}",
                 _ => string.Create(CultureInfo.InvariantCulture, $"SSIM {FourDecimals(Ssim!.Value):F4}  RGB {MeanAbsoluteRgb!.Value:F2}"),
             };
@@ -298,6 +351,7 @@ internal static class Program
             var detail = Status switch
             {
                 Status.Missing => "missing on Windows",
+                Status.MacMissing => "missing on the Mac",
                 Status.SizeMismatch => $"size {WinWidth}x{WinHeight}, Mac {MacWidth}x{MacHeight}",
                 _ => string.Create(CultureInfo.InvariantCulture, $"ssim {FourDecimals(Ssim!.Value):F4}, mean |rgb| {MeanAbsoluteRgb!.Value:F2}, {MacWidth}x{MacHeight}"),
             };
