@@ -1042,3 +1042,26 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     2x would smear text on a 1x display. With these the gallery scores 0.986. Each step and score
     is in `windows/parity/calibration.md`. The Windows CI job now waits for the Mac snapshots job,
     so its compare step can run in the same workflow run.
+
+102. **The overlay's keys are Windows virtual-key codes, mapped to the same actions as the Mac's
+    (Windows only).** Swift's `OverlayKeyMap` reads macOS key codes (Space 49, → 124, Return 36,
+    keypad Enter 76). The port keeps its two functions, `Routine` and `Timeline`, and what each key
+    does, but names the keys by their Windows codes (`VK_SPACE`, `VK_RIGHT`, `VK_RETURN`); Windows
+    reports Return and the keypad's Enter as the same `VK_RETURN`, so one constant covers both.
+    `StrengthOverlayViewModel.HandleKey` is ported with it, so the overlay window can hand its keys
+    straight to the view model as the Mac's does. The overlay's views are rebuilt from the state on
+    every change rather than animated; the 160 ms body crossfade and the card's 240 ms fade on close
+    are applied by the overlay window, which is ported later, and the snapshots draw no animation
+    on either platform.
+
+103. **Shrinking text follows what the Mac's snapshots show SwiftUI's `minimumScaleFactor` doing.**
+    A line-limited text that needs more lines is set at its minimum scale, not the largest that
+    fits: the overlay's long movement name is drawn at half size on the Mac though about 0.6 would
+    fit, and Windows does the same. A text offered less height than it needs (the strength
+    instruction, which gives way to the rest of the card) takes the largest scale, in hundredths,
+    that fits, and at the minimum it keeps the lines that fit and ends with an ellipsis. Windows'
+    tracked text may also break a line after a hyphen inside a word, as Core Text does
+    ("rear-foot- / elevated"). The strength card's column offers its body only the height the
+    header, strip and buttons leave, as SwiftUI's stack does. One screen,
+    `overlay-strength-relaxed`, still breaks its shrunk instruction at different words on the two
+    platforms and is listed in `windows/parity/known-defects.md`.

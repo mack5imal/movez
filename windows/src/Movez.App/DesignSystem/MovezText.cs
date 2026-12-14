@@ -32,6 +32,10 @@ public sealed class MovezText : FrameworkElement
     private FormattedText? block;
     private double scale = 1;
 
+    // The lines that fit the height the text was offered, once even its smallest scale overflows
+    // it: Core Text then drops the lines that do not fit and ends the last one with an ellipsis.
+    private int? fittingLines;
+
     // The width the last measure asked for, before layout rounding took a fraction of a pixel off it.
     private double measuredWidth;
 
@@ -80,6 +84,14 @@ public sealed class MovezText : FrameworkElement
     /// <summary>Null lets the text wrap onto as many lines as it needs.</summary>
     public int? LineLimit { get; }
 
+    /// <summary>The line limit, lowered to the lines that fit when the text overflows its height.</summary>
+    private int? EffectiveLineLimit => (LineLimit, fittingLines) switch
+    {
+        ({ } limit, { } fitting) => Math.Min(limit, fitting),
+        (null, { } fitting) => fitting,
+        (var limit, null) => limit,
+    };
+
     /// <summary>
     /// Below 1, text too long for its lines shrinks towards this fraction of its size instead of
     /// being cut off with an ellipsis.
@@ -117,13 +129,30 @@ public sealed class MovezText : FrameworkElement
             };
         }
         scale = 1;
+        fittingLines = null;
         var size = Layout(width);
-        if (MinimumScaleFactor < 1 && LineLimit is { } limit)
+        // SwiftUI's minimumScaleFactor, as the Mac's snapshots show it. Text that needs more lines
+        // than its limit is set at the minimum scale, not at the largest that would fit: the
+        // overlay's long name is drawn at half size though about 0.6 would have fitted. Text taller
+        // than the height it is offered takes the largest scale, in hundredths, that fits it, and
+        // when even the minimum does not, it keeps the lines that fit and ends with an ellipsis.
+        if (MinimumScaleFactor < 1 && LineLimit is { } limit && LineCount(width) > limit)
         {
-            // Shrink in hundredths until the text fits its lines, as SwiftUI's minimumScaleFactor does.
-            while (scale > MinimumScaleFactor && LineCount(width) > limit)
+            scale = MinimumScaleFactor;
+            size = Layout(width);
+        }
+        var height = availableSize.Height + RoundingTolerance;
+        if (!double.IsInfinity(availableSize.Height) && size.Height > height)
+        {
+            while (scale > MinimumScaleFactor && size.Height > height)
             {
-                scale = Math.Max(MinimumScaleFactor, scale - 0.01);
+                scale = Math.Max(MinimumScaleFactor, Math.Round(scale - 0.01, 2));
+                size = Layout(width);
+            }
+            if (size.Height > height)
+            {
+                var style = ScaledStyle;
+                fittingLines = Math.Max(1, (int)Math.Floor((availableSize.Height + MovezFonts.LineSpacing(style)) / MovezFonts.LineBox(style)));
                 size = Layout(width);
             }
         }
@@ -157,7 +186,7 @@ public sealed class MovezText : FrameworkElement
         {
             block = null;
             trackedLines = WrapTracked(width);
-            if (LineLimit is { } limit && trackedLines.Count > limit)
+            if (EffectiveLineLimit is { } limit && trackedLines.Count > limit)
             {
                 trackedLines = [.. trackedLines.Take(limit)];
             }
@@ -195,7 +224,7 @@ public sealed class MovezText : FrameworkElement
         {
             text.MaxTextWidth = Math.Max(1, width);
         }
-        if (limitLines && LineLimit is { } limit)
+        if (limitLines && EffectiveLineLimit is { } limit)
         {
             text.MaxLineCount = limit;
             text.Trimming = TextTrimming.CharacterEllipsis;
@@ -252,20 +281,44 @@ public sealed class MovezText : FrameworkElement
             var current = "";
             foreach (var word in paragraph.Split(' '))
             {
-                var candidate = current.Length == 0 ? word : current + " " + word;
-                if (current.Length > 0 && TrackedWidth(candidate) > width)
+                // Core Text may break a line after a hyphen inside a word ("rear-foot- / elevated"),
+                // so each hyphenated piece is a place the line can end.
+                var pieces = HyphenatedPieces(word);
+                for (var index = 0; index < pieces.Count; index++)
                 {
-                    lines.Add(current);
-                    current = word;
-                }
-                else
-                {
-                    current = candidate;
+                    var joiner = index == 0 && current.Length > 0 ? " " : "";
+                    var candidate = current + joiner + pieces[index];
+                    if (current.Length > 0 && TrackedWidth(candidate) > width)
+                    {
+                        lines.Add(current);
+                        current = pieces[index];
+                    }
+                    else
+                    {
+                        current = candidate;
+                    }
                 }
             }
             lines.Add(current);
         }
         return lines;
+    }
+
+    /// <summary>A word cut after each hyphen that has a letter on both sides: "rear-", "foot-", "elevated".</summary>
+    private static List<string> HyphenatedPieces(string word)
+    {
+        var pieces = new List<string>();
+        var start = 0;
+        for (var index = 1; index < word.Length - 1; index++)
+        {
+            if (word[index] == '-' && char.IsLetter(word[index - 1]) && char.IsLetter(word[index + 1]))
+            {
+                pieces.Add(word[start..(index + 1)]);
+                start = index + 1;
+            }
+        }
+        pieces.Add(word[start..]);
+        return pieces;
     }
 
     /// <summary>The calibrated shift of every glyph below its line's baseline, in points.</summary>

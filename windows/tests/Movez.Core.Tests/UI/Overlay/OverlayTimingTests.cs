@@ -4,6 +4,7 @@ using Movez.Core.Routine;
 using Movez.Core.Scheduler;
 using Movez.Core.Tests.Routine;
 using Movez.Core.Tests.Scheduler;
+using Movez.Core.UI.DesignSystem;
 using Movez.Core.UI.Overlay;
 
 namespace Movez.Core.Tests.UI;
@@ -242,9 +243,15 @@ public sealed class OverlayTimingTests
     /// The card is drawn as designed wherever it fits, and shrunk to fit a display that is too small
     /// for it, so the disc, which is Next and Done, is never cut off.
     /// </summary>
-    [Fact(Skip = "FitsOverlayCard is part of the overlay view, which the WPF overlay phase ports with this test.")]
+    [Fact]
     public void testTheCardIsShrunkOnlyOnADisplayTooSmallForIt()
     {
+        Assert.True(FitsOverlayCard.Scale(new MovezSize(1440, 875)) == 1, "a 13-inch laptop, menu bar off");
+        Assert.Equal(1, FitsOverlayCard.Scale(new MovezSize(2560, 1415)));
+        var projector = FitsOverlayCard.Scale(new MovezSize(1024, 743));
+        Assert.True(projector < 1);
+        Assert.True(FitsOverlayCard.Footprint.Width * projector <= 1024);
+        Assert.True(FitsOverlayCard.Footprint.Height * projector <= 743);
     }
 
     [Fact(Skip = "NoticeScreen is the notice window's view, which the WPF notice phase ports with this test.")]

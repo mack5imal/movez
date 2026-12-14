@@ -31,6 +31,7 @@ public static class SnapshotRenderer
     public static FrameworkElement? FixtureView(SnapshotSurface surface) => surface.Family() switch
     {
         SnapshotFamily.Gallery => Gallery.Build(new GalleryInputs()),
+        SnapshotFamily.Overlay or SnapshotFamily.StrengthOverlay => OverlaySnapshot.For(surface),
         _ => null,
     };
 

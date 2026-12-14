@@ -43,9 +43,9 @@ public sealed class SnapshotRendererTests
         {
             using var output = new StringWriter();
             using var error = new StringWriter();
-            Assert.Equal(0, SnapshotRenderer.RunCli("overlay-full", folder, output, error));
-            Assert.Contains("skipped overlay-full", output.ToString(), StringComparison.Ordinal);
-            Assert.False(File.Exists(Path.Combine(folder, "overlay-full.png")));
+            Assert.Equal(0, SnapshotRenderer.RunCli("settings", folder, output, error));
+            Assert.Contains("skipped settings", output.ToString(), StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(folder, "settings.png")));
             Assert.Equal(2, SnapshotRenderer.RunCli("no-such-surface", folder, output, error));
         }
         finally

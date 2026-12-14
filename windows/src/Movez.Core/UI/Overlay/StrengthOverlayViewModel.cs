@@ -214,6 +214,20 @@ public sealed class StrengthOverlayViewModel : INotifyPropertyChanged
         Refresh();
     }
 
+    /// <summary>
+    /// A key pressed while the overlay holds focus. Space, → and Return are the disc; it returns
+    /// false for any other key, which the overlay swallows without acting on it.
+    /// </summary>
+    public bool HandleKey(int keyCode)
+    {
+        if (OverlayKeyMap.Timeline(keyCode) != OverlayKeyAction.Disc)
+        {
+            return false;
+        }
+        Done();
+        return true;
+    }
+
     /// <summary>The Pause button. Space is Done on a strength break, so it does not pause.</summary>
     public void TogglePause()
     {
