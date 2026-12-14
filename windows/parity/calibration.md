@@ -41,3 +41,15 @@ Generic RGB at a root DPI of 192. The app on screen keeps the line boxes and the
 not the outline or blur (DECISIONS 101). The final CI run's score is below.
 
 | Final | [49302011911](https://github.com/mack5imal/movez/actions/runs/49302011911) | `TextTuning.Snapshot` as chosen, from the workflow's own compare step (`report.json`) | **0.9852** (2800×5800, equal size) |
+
+## Shadows (phase 18, DECISIONS 104)
+
+The panel surfaces sit on a light desktop, which showed that every Mac snapshot draws its shadows
+upwards: the desktop just above `micro-strength-long-text`'s panel is 157 on the Mac and 229 on
+Windows, just below it 216 against 145, and the panel's translucent fill is darkest at the top on
+the Mac. Snapshots now cast shadows up; the app on screen still casts them down.
+
+| Run | What changed | Panel surfaces (min / max) | Gallery | Overlays (min passing / max) |
+|---|---|---|---|---|
+| [49325994567](https://github.com/mack5imal/movez/actions/runs/49325994567) | Panels built, shadows down | 0.9470 / 0.9847 | 0.9852 | 0.9528 / 0.9814 |
+| [49332978008](https://github.com/mack5imal/movez/actions/runs/49332978008) (Windows renders; 49328419066 rendered the same) against 49325994567's Mac snapshots, `Movez.Compare` locally, since no macOS runner picked up either run's Mac job and the Mac sources are unchanged between them | Snapshot shadows up | 0.9520 / 0.9945 | 0.9863 | 0.9584 / 0.9870 |

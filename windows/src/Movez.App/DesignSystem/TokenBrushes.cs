@@ -80,6 +80,13 @@ public static class TokenBrushes
     /// One of the handoff's shadows. A WPF blur radius is the CSS blur the handoff writes (twice
     /// SwiftUI's radius), and the shadow falls straight down by its offset.
     /// </summary>
+    /// <remarks>
+    /// The Mac's offscreen snapshots draw every SwiftUI shadow upwards: its renderer caches the view
+    /// into a bitmap whose context is flipped relative to the screen, and the shadow's offset is not
+    /// flipped with it, so a panel's shadow lies above the panel there and shows through its
+    /// translucent fill darkest at the top. A snapshot, painted in Generic RGB, casts its shadows
+    /// the same way so it can be held next to the Mac's (DECISIONS 104); on screen they fall down.
+    /// </remarks>
     public static DropShadowEffect Shadow(MovezShadow shadow)
     {
         var effect = new DropShadowEffect
@@ -87,7 +94,7 @@ public static class TokenBrushes
             Color = Colors.Black,
             BlurRadius = shadow.CssBlur,
             ShadowDepth = shadow.OffsetY,
-            Direction = 270,
+            Direction = Space == PaintSpace.GenericRgb ? 90 : 270,
             Opacity = shadow.Opacity,
             RenderingBias = RenderingBias.Quality,
         };

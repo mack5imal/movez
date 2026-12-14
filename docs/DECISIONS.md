@@ -1065,3 +1065,14 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     header, strip and buttons leave, as SwiftUI's stack does. One screen,
     `overlay-strength-relaxed`, still breaks its shrunk instruction at different words on the two
     platforms and is listed in `windows/parity/known-defects.md`.
+
+104. **A Windows snapshot casts its shadows upwards, as the Mac's offscreen snapshots do (Windows
+    only).** The Mac's `SnapshotRenderer` caches each view into a bitmap whose context is flipped
+    relative to the screen, and SwiftUI's shadow offset is not flipped with it, so in every Mac
+    snapshot a panel's 24 pt shadow lies above the panel, shows through its translucent fill
+    darkest at the top, and the panel disc's shadow sits above the disc. Measured on
+    `micro-strength-long-text`, the desktop just above the panel is 157 on the Mac and 229 on
+    Windows, and just below it 216 against 145. While a snapshot is being painted (Generic RGB),
+    `TokenBrushes.Shadow` therefore points the drop shadow up; in the app on screen it falls down,
+    as the Mac's does on screen. The panel surfaces are what made it visible: their light desktop
+    shows a shadow that the overlay's dim hides. The scores are in `windows/parity/calibration.md`.
