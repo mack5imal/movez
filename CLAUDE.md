@@ -2,9 +2,74 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Movez is a macOS 14+ menu-bar agent (`LSUIElement`, unsandboxed, no network) that schedules
-movement breaks through the working day and plays a routine generated from a 174-movement library.
-Swift 5 language mode, SwiftUI + AppKit, no third-party dependencies. Needs `brew install xcodegen swiftlint`.
+Movez schedules movement breaks through the working day and plays a routine generated from a
+174-movement library. One public repository holds two implementations of the same product:
+
+- **Mac** (Swift, at the repository root): the shipped app and the **reference implementation**.
+- **Windows** (`windows/`, in progress): a port that must behave *exactly* like the Mac app, down to
+  serving the same movements for the same day and seed. Read `windows/CLAUDE.md` before working
+  there.
+
+The first half of this file applies to both apps. The second half is the Mac app's own guide,
+which Windows work also reads to learn what it is porting.
+
+# Shared by both apps
+
+## Sources of truth
+
+Behaviour and visuals are specified by the root documents, in this precedence order:
+`product-brief-v1.md`, `scheduler-research-v1.md`, `movement-library-v4.json`,
+`design_handoff_movez_ui/`. Strength mode adds `strength-library-v1.json`. Both libraries are read
+straight from the repo root by each app's build; never copy one into an app's source tree or
+hard-code a movement.
+
+`docs/DECISIONS.md` is the numbered log of where the implementation departs from or resolves those
+documents, and there is one log for both apps. Read it before changing behaviour, and add an entry
+when you make a new such decision. An entry applies to both apps unless its title says
+"(Mac only)" or "(Windows only)", which is reserved for platform mechanics (window levels, focus,
+signal sources), never for what the user is served or when.
+
+## Parity
+
+The Mac app defines correct behaviour. A behaviour change is made in Swift first, recorded in
+DECISIONS, and then ported. Until Windows has caught up, a behaviour change notes in its DECISIONS
+entry that the port is pending.
+
+Two fixtures pin behaviour for both apps, and only the Mac app records them:
+
+- `Tests/movezTests/Fixtures/movement-picks-golden.json`: Movement mode's picks for 520 full-break
+  and 336 micro-break contexts (`MovementPicksGoldenTests`). It is re-recorded only for a deliberate
+  change to Movement mode, with a DECISIONS entry saying so (88 and 89 are the two so far).
+- `Tests/movezTests/Fixtures/strength-simulation-picks.json`: Strength mode's simulated picks,
+  rewritten by `make simulate`.
+
+When the Windows app disagrees with a fixture, the Windows app is wrong.
+
+## Repository
+
+```
+*.md, *.json, design_handoff_movez_ui/   sources of truth, shared
+docs/                                    DECISIONS.md and other records, shared
+HEALTH_AND_SAFETY.md                     the notice both apps show before first use
+Sources/, Tests/, project.yml, Makefile  the Mac app
+scripts/                                 Mac tooling and the Python strength simulation
+windows/                                 the Windows app
+```
+
+The repository is public: every push to `main` publishes. Before any push, run
+`grep -n "\[REVIEW\]" HEALTH_AND_SAFETY.md`; if anything is found, stop and tell the owner.
+
+## Conventions
+
+- Commit subjects use `feat:` / `fix:` / `docs:` prefixes, lower-case, describing behaviour. When a
+  change touches only one app, say which in the subject ("fix: the windows tray icon …").
+- Commit messages and PR bodies carry no `Claude-Session` trailers.
+- Comments explain *why*, in full sentences, matching the existing doc comments.
+
+# The Mac app
+
+A macOS 14+ menu-bar agent (`LSUIElement`, unsandboxed, no network). Swift 5 language mode, SwiftUI
++ AppKit, no third-party dependencies. Needs `brew install xcodegen swiftlint`.
 
 ## Commands
 
@@ -28,7 +93,8 @@ xcodebuild -project movez.xcodeproj -scheme movez -configuration Debug \
   test -only-testing:movezTests/SchedulerCoreTests/testSomething
 ```
 
-Don't pass `-quiet` to `xcodebuild test`: it hides the "Executed N tests" summary.
+Don't pass `-quiet` to `xcodebuild test`: it hides the "Executed N tests" summary. An environment
+variable reaches XCTest only with the `TEST_RUNNER_` prefix, e.g. `TEST_RUNNER_MOVEZ_RECORD_GOLDEN=1`.
 
 `project.yml` is the source of truth for the Xcode project. The generated `movez.xcodeproj` is
 committed, so regenerate it (`make gen`, which `build`/`test` already do) after adding, moving or
@@ -38,14 +104,6 @@ removing files and commit the result. Bundled resource folders (Fonts, Chimes) a
 Headless modes of the binary (`build/DerivedData/Build/Products/Debug/movez.app/Contents/MacOS/movez`):
 `--smoke`, `--snapshot <surface|all|list> --out <dir>`, `--probe-signals`, `--overlay-hygiene`,
 `--panel-hygiene` (parsed in `App/LaunchArguments.swift`).
-
-## Sources of truth
-
-Behaviour and visuals are specified by the root documents, in this precedence order:
-`product-brief-v1.md`, `scheduler-research-v1.md`, `movement-library-v4.json` (bundled directly
-from the repo root; never copy it or hard-code a movement), `design_handoff_movez_ui/`.
-`docs/DECISIONS.md` is the numbered log of where the implementation departs from or resolves those
-documents. Read it before changing behaviour, and add an entry when you make a new such decision.
 
 ## Architecture
 
@@ -106,8 +164,6 @@ fixtures so `make snapshots` covers it.
   `UserDefaults`; pass explicit stores and `ScratchDefaults.make()`. Never create a named suite
   (`UserDefaults(suiteName: "movez.tests…")`): each one leaves a plist in ~/Library/Preferences.
 
-## Conventions
+## Mac conventions
 
 - Everything that touches state or UI is `@MainActor`; strict concurrency is `targeted`.
-- Comments explain *why*, in full sentences, matching the existing doc comments.
-- Commit subjects use `feat:` / `fix:` / `docs:` prefixes, lower-case, describing behaviour.

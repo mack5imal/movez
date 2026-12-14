@@ -1,0 +1,92 @@
+# windows/CLAUDE.md
+
+Guidance for the Windows app. The root `CLAUDE.md` loads alongside this file: its first half (sources
+of truth, DECISIONS, parity, conventions) binds this app too, and its second half describes the Mac
+app this one ports.
+
+## Status
+
+The port has not started. The stack (language, UI framework, packaging, test runner) is chosen in
+the port plan. Once chosen, record it here, add a Commands section like the Mac one (build, test,
+lint, run, and how to run a single test), and log the choice in `docs/DECISIONS.md` as a
+"(Windows only)" entry.
+
+## The goal: the same app, exactly
+
+The Windows app serves the same movements, at the same moments, for the same reasons as the Mac
+app. "Exactly" is checked by the shared fixtures, not judged by eye: for the same library, settings,
+history, day and seed, the Windows builders must produce the same ids in the same order as
+`Tests/movezTests/Fixtures/movement-picks-golden.json` records. When they disagree, the port is
+wrong. The fixtures are read from their Mac location and never written from here.
+
+That rules out "equivalent" rewrites of the deterministic core. Port these faithfully, keeping
+their names so each Swift file maps to its port:
+
+- **Randomness**: `SplitMix64` in `Sources/movez/Routine/SeededRandom.swift`: `next`,
+  `unitInterval`, `weightedIndex`, the hand-written `shuffled`, and `seed(day:index:)`, which is
+  FNV-1a over the day key's UTF-8 bytes and then the index. Use unsigned 64-bit arithmetic that
+  wraps the way Swift's `&*` and `&+` do, never the platform's own random or shuffle.
+- **Day keys**: `DayKey.key(for:calendar:)` (`yyyy-MM-dd` in the user's local calendar). Days,
+  recency and "served today" are all calendar days in local time, never 24-hour windows.
+- **Building**: `RoutineBuilder`, `MicroBreakBuilder`, `Substitutions`, `FamilyIndex`, `Recency`
+  (Movement mode's penalty is 5 and Strength mode's 2; DECISIONS 89), and everything in
+  `Sources/movez/Strength/`. Port how contexts are put together as well:
+  `AppCoordinator.routineContext(at:breakIndex:)` and the micro-break seed
+  (`1_000 + microEmphasisIndex`).
+- **Order and arithmetic**: walk the library in file order, apply filters in the Swift order, use
+  IEEE doubles and sum weights in the same order. Where Swift sorts, use a stable sort and port the
+  comparator with its tie-break.
+- **History rules**: recency scores from completions, the difficulty-3 unlock (five completions of a
+  difficulty-2 peer), and what counts as served today.
+- **Scheduling**: the whole of `Sources/movez/Scheduler/`, as a pure state machine with an injected
+  clock, every event and effect, and the same `SchedulerConfig` values. Keep the transition reason
+  strings identical, so logs from the two apps can be compared line by line.
+
+## Building it in order
+
+1. Load and validate both libraries from the repo root, and port `LibraryTests`.
+2. Port the randomness and the builders. Then port `GoldenContexts` from
+   `Tests/movezTests/MovementPicksGoldenTests.swift` and make the golden picks fixture pass in
+   full. Do the same for `strength-simulation-picks.json` (`StrengthSimulationPicksTests`).
+3. Port the scheduler and `SchedulerHarness` (a manual clock anchored at Monday 2026-09-07 09:00,
+   2 s ticks), then the scheduler test suites scenario by scenario.
+4. Then the coordinator, history, persistence and settings, then the signals, then the UI.
+
+Don't start the UI until steps 2 and 3 pass: everything on screen depends on them.
+
+## Mapping the platform
+
+These are starting points to check, not decisions. Each mechanism chosen gets a "(Windows only)"
+DECISIONS entry.
+
+| Mac | Windows starting point |
+|---|---|
+| Menu-bar icon and dropdown | Notification-area (tray) icon with a flyout |
+| Full-break overlay on every display, keyboard focus held while it's up, display kept awake | Topmost borderless window per monitor; `SetThreadExecutionState(ES_DISPLAY_REQUIRED)` |
+| Heads-up, micro-break and toast panels that never take focus | `WS_EX_NOACTIVATE` tool windows |
+| Idle time | `GetLastInputInfo` |
+| Sleep, wake, lock, unlock | `WM_POWERBROADCAST`, `WTSRegisterSessionNotification` |
+| Microphone in use | The privacy consent store's per-app usage records, a heuristic as on the Mac |
+| Screen capture (no public API) | A heuristic again, with its own Windows signatures file: `capture-signatures.json` lists macOS processes |
+| Fullscreen app | `SHQueryUserNotificationState` |
+| Focus filter (DECISIONS 86) | Windows Do Not Disturb or Focus, if an API exposes it |
+| Launch at login | A `Run` registry value, or a startup task if packaged |
+| Application Support, UserDefaults | `%APPDATA%\Movez` |
+
+Some Mac code exists only to work around macOS: activating through Launch Services, AppKit's limits
+on borderless panels, the parked window behind offscreen snapshots. Port what those workarounds
+protect, such as "the overlay never leaks keystrokes" or "a panel never steals focus", not the
+workarounds themselves.
+
+## UI
+
+`design_handoff_movez_ui/` is the visual spec for both apps. Use the Manrope fonts and the chimes
+from `Sources/movez/Resources/` (`Fonts/`, `Chimes/`), referenced from there at build time like the
+libraries, not copied. Render every surface offscreen from fixtures matching the Mac
+`SnapshotFixtures`, so a Windows screen can be held next to its Mac snapshot in `build/snapshots/`.
+
+## Testing conventions
+
+- Tests never read or write the user's real `%APPDATA%` data or settings; pass explicit stores.
+- Prefer replaying time on a manual clock over reaching into state, as the Mac tests do.
+- The shared fixtures are compared against, never re-recorded from here.

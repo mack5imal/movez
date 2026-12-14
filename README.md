@@ -186,6 +186,7 @@ Sources/movez/UI            design system and the five UI surfaces
 Sources/movez/Resources     Info.plist, Manrope, chimes
 Tests/movezTests            XCTest suite
 scripts/                    font fetch, chime synthesis, strength simulation
+windows/                    the Windows port, in progress (see windows/CLAUDE.md)
 ```
 
 The Markdown and JSON documents at the repository root — `product-brief-v1.md`,
