@@ -30,4 +30,24 @@
          reference shared assets from here instead of copying them into windows/. -->
     <MovezRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))/</MovezRepoRoot>
   </PropertyGroup>
+
+  <!--
+    The build number is the commit count, as the Mac's CFBundleVersion is stamped (project.yml), so
+    the settings footer reads "Movez 0.6.0 (N)" on both apps. It becomes the fourth part of the
+    assembly and file versions. Without git (a source archive) it falls back to 1, which the
+    version test refuses, so an unstamped build is noticed rather than shipped.
+  -->
+  <Target Name="MovezStampBuildNumber" BeforeTargets="GetAssemblyAttributes" Condition="'$(MovezBuildNumber)' == ''">
+    <Exec Command="git rev-list --count HEAD" WorkingDirectory="$(MovezRepoRoot)" ConsoleToMSBuild="true"
+          IgnoreExitCode="true" EchoOff="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="MovezCommitCount" />
+      <Output TaskParameter="ExitCode" PropertyName="MovezCommitCountExit" />
+    </Exec>
+    <PropertyGroup>
+      <MovezBuildNumber Condition="'$(MovezCommitCountExit)' == '0'">$(MovezCommitCount.Trim())</MovezBuildNumber>
+      <MovezBuildNumber Condition="'$(MovezBuildNumber)' == ''">1</MovezBuildNumber>
+      <AssemblyVersion>$(Version).$(MovezBuildNumber)</AssemblyVersion>
+      <FileVersion>$(Version).$(MovezBuildNumber)</FileVersion>
+    </PropertyGroup>
+  </Target>
 </Project>

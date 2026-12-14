@@ -105,6 +105,9 @@ jobs:
       - name: checkout
         id: checkout
         uses: actions/checkout@v5
+        # The whole history, so the build number is the commit count, as on the Mac.
+        with:
+          fetch-depth: 0
 
       - name: setup-dotnet
         id: setup-dotnet
@@ -275,6 +278,9 @@ jobs:
       - name: checkout
         id: checkout
         uses: actions/checkout@v5
+        # The whole history, so the build number is the commit count, as on the Mac.
+        with:
+          fetch-depth: 0
 
       - name: setup-dotnet
         id: setup-dotnet

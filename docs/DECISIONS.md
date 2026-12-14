@@ -1089,3 +1089,30 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     hands each over as a `System.Drawing.Icon` for the tray. The flyout itself is the Mac's
     dropdown, row for row; its snapshots keep the Mac's light menu bar as their framing so they
     can be compared with the Mac's.
+
+106. **The settings and notice windows draw the Mac's legacy scroller, and their sheets stay inside
+    the window (Windows only).** The Mac renders these scroll views with the always-visible legacy
+    scroller (15 pt light track, 8 pt grey knob), and the snapshots are compared against those, so
+    `Movez.App/Settings/ScrollArea` draws that scroller instead of WPF's themed `ScrollBar`; it
+    scrolls by the wheel, a track click or a knob drag. The working-hours, library, exceptions and
+    Strength sheets are drawn over the dimmed window, as on the Mac, rather than as separate
+    windows. The inspector in the debug section is set in Consolas, the monospaced face every
+    Windows install has, where the Mac uses SF Mono. Fullscreen exceptions name an app by its
+    process name, which is what a Windows fullscreen reading can see, where the Mac uses bundle ids;
+    the sheet lists running processes that have a window. The notice's acceptance date now reads
+    "Oct 26, 2026", the form the Mac's snapshots show, rather than 99's "26 Oct 2026"; it stays in
+    English whatever the PC's culture. Three measurements from the Mac's snapshots also changed the
+    shared design system: a wrapped paragraph sets each later line's baseline on the next whole
+    point down, as Core Text does, so `MovezText` draws each line at that shift (a 13 pt / 1.45
+    line moves 0.5 to 0.9 pt); a select field is 30 pt tall, its menu label being a 16 pt control,
+    and in snapshots that label is AppKit's own (black at 85 % in the system face), as the Mac's
+    offscreen render draws it; and a row of chips too wide for its space shares the width out as
+    SwiftUI's HStack does, breaking a chip's label a character at a time ("SQ / T").
+
+107. **The Windows build number is the commit count, as the Mac's is.** `Directory.Build.props`
+    stamps `git rev-list --count HEAD` into the fourth part of every assembly's version, so the
+    settings footer reads "Movez 0.6.0 (N)" with the same N the Mac's `CFBundleVersion` gets from
+    `project.yml`. Windows CI checks out the whole history so the count is real there too; a build
+    without git falls back to 1, which `testTheAppVersionIsPreReleaseSemverAndTheBuildNumberIsStamped`
+    refuses. The version is read from the Movez assembly rather than the entry assembly, so the
+    footer test reads the same values under a test host.

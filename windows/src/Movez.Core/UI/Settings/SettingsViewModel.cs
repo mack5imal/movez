@@ -221,7 +221,7 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged, IDisposa
 
     // The health and safety notice
 
-    /// <summary>"Accepted 26 Oct 2026 · version 1.0", or nothing before it has been accepted.</summary>
+    /// <summary>"Accepted Oct 26, 2026 · version 1.0", or nothing before it has been accepted.</summary>
     public string? NoticeDetail =>
         settings.AcceptedNoticeVersion is { } version && settings.AcceptedNoticeAt is { } date
             ? $"Accepted {NoticeViewModel.DateText(date)} · version {version}"
@@ -628,10 +628,15 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged, IDisposa
     }
 
     /// <summary>The running app's version, under the keys the Mac reads from its Info.plist.</summary>
+    /// <remarks>
+    /// It is read from this assembly rather than the entry one: every project in the solution is
+    /// built with the same version and build number (Directory.Build.props), and the entry
+    /// assembly is a test host under test, where the Mac's tests still read the app's bundle.
+    /// </remarks>
     private static Dictionary<string, string> InstalledBundleInfo()
     {
         var info = new Dictionary<string, string>(StringComparer.Ordinal);
-        var assembly = Assembly.GetEntryAssembly() ?? typeof(SettingsViewModel).Assembly;
+        var assembly = typeof(SettingsViewModel).Assembly;
         var version = assembly.GetName().Version;
         if (version is not null)
         {

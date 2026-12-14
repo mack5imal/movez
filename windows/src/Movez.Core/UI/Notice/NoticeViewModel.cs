@@ -101,17 +101,17 @@ public sealed class NoticeViewModel : INotifyPropertyChanged
     /// <summary>Under the buttons: why agree is not available yet.</summary>
     public string? Hint => mode == NoticeMode.Accept && !reachedEnd ? "Scroll to the end to continue." : null;
 
-    /// <summary>Read mode's footer: "You accepted version 1.0 on 26 Oct 2026."</summary>
+    /// <summary>Read mode's footer: "You accepted version 1.0 on Oct 26, 2026."</summary>
     public string? AcceptedLine =>
         mode == NoticeMode.Read && settings.AcceptedNoticeVersion is { } version && settings.AcceptedNoticeAt is { } date
             ? $"You accepted version {version} on {DateText(date)}."
             : null;
 
     /// <summary>
-    /// "26 Oct 2026", the same in Settings and here: Swift's day, abbreviated month and year in the
-    /// app's English, in the machine's zone, whatever the PC's culture.
+    /// "Oct 26, 2026", the same in Settings and here: Swift's day, abbreviated month and year as
+    /// the Mac's US English sets them, in the machine's zone, whatever the PC's culture.
     /// </summary>
     public static string DateText(DateTimeOffset date) =>
         TimeZoneInfo.ConvertTime(date, SchedulerCalendar.AutoupdatingCurrent.TimeZone)
-            .ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+            .ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
 }

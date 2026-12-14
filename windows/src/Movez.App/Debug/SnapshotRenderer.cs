@@ -35,6 +35,8 @@ public static class SnapshotRenderer
         SnapshotFamily.Panel or SnapshotFamily.Micro or SnapshotFamily.StrengthPanel => PanelSnapshotView.For(surface),
         SnapshotFamily.Menu => MenuSnapshotView.For(surface),
         SnapshotFamily.ModeSheet => ModeSheetSnapshot.For(surface),
+        SnapshotFamily.Settings => SettingsSnapshot.For(surface),
+        SnapshotFamily.Notice => SettingsSnapshot.Notice(surface),
         _ => null,
     };
 

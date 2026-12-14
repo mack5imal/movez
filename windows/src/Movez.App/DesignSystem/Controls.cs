@@ -132,13 +132,16 @@ public sealed class SelectField : Border
             Margin = new Thickness(0, 0, 12 - 1, 0),
             IsHitTestVisible = false,
         };
-        var text = new MovezText(label, MovezType.SettingsRow, Tokens.Text)
-        {
-            Margin = new Thickness(12 - 1, 7 - 1, 30 - 1, 7 - 1),
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
+        // The Mac's menu label is a control 16 pt tall, so the field is 30 pt, not the text's 32.
+        FrameworkElement text = TokenBrushes.Space == TokenBrushes.PaintSpace.GenericRgb
+            ? SnapshotLabel(label)
+            : new MovezText(label, MovezType.SettingsRow, Tokens.Text) { VerticalAlignment = VerticalAlignment.Center };
+        text.Margin = new Thickness(12 - 1, 0, 30 - 1, 0);
+        text.HorizontalAlignment = HorizontalAlignment.Left;
+        var labelBox = new Grid { Height = LabelHeight, Margin = new Thickness(0, 7 - 1, 0, 7 - 1), ClipToBounds = false };
+        labelBox.Children.Add(text);
         var grid = new Grid();
-        grid.Children.Add(text);
+        grid.Children.Add(labelBox);
         grid.Children.Add(chevron);
         Child = grid;
 
@@ -158,6 +161,24 @@ public sealed class SelectField : Border
         AutomationProperties.SetName(this, string.IsNullOrEmpty(accessibilityName) ? label : accessibilityName);
         AutomationProperties.SetItemStatus(this, label);
     }
+
+    /// <summary>The height of the menu control that carries the label on the Mac.</summary>
+    private const double LabelHeight = 16;
+
+    /// <summary>
+    /// The label as the Mac's offscreen snapshots draw it. A menu rendered outside a window keeps
+    /// AppKit's light-appearance label, black at 85 % in the 13 pt system face, inset 3 pt further
+    /// than its padding; the app on screen shows the label in the design's own text style.
+    /// </summary>
+    private static TextBlock SnapshotLabel(string label) => new()
+    {
+        Text = label,
+        FontFamily = new FontFamily("Segoe UI"),
+        FontSize = 13,
+        Foreground = new SolidColorBrush(Color.FromArgb(217, 0, 0, 0)),
+        Padding = new Thickness(3, 0, 0, 0),
+        VerticalAlignment = VerticalAlignment.Center,
+    };
 }
 
 /// <summary>The deferred-break explanation on the heads-up panel. It spans its panel, so it never reads as another button.</summary>

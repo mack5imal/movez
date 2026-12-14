@@ -88,6 +88,9 @@ public sealed class MovezText : FrameworkElement
     public int? LineLimit { get; }
 
     /// <summary>The line limit, lowered to the lines that fit when the text overflows its height.</summary>
+    /// <summary>How far below its pitch each line of the block is set, in points.</summary>
+    private double[] lineShifts = [0];
+
     private int? EffectiveLineLimit => (LineLimit, fittingLines) switch
     {
         ({ } limit, { } fitting) => Math.Min(limit, fitting),
@@ -102,6 +105,12 @@ public sealed class MovezText : FrameworkElement
     public double MinimumScaleFactor { get; }
 
     public bool Underline { get; init; }
+
+    /// <summary>
+    /// Slanted, as SwiftUI's <c>.italic()</c> slants the notice's notes. Manrope has no italic,
+    /// so both platforms draw an oblique of the upright face.
+    /// </summary>
+    public bool Italic { get; init; }
 
     /// <summary>A strikethrough in this colour, as a finished strip block draws its name.</summary>
     public MovezColor? Strikethrough { get; init; }
@@ -199,8 +208,15 @@ public sealed class MovezText : FrameworkElement
 
         block = Format(width, limitLines: true);
         var lines = Math.Max(1, (int)Math.Round(block.Height / MovezFonts.LineBox(style)));
-        // SwiftUI adds the line spacing between lines, never after the last one.
-        var height = lines * (MovezFonts.LineBox(style) - MovezFonts.LineSpacing(style)) + (lines - 1) * MovezFonts.LineSpacing(style);
+        // SwiftUI adds the line spacing between lines, never after the last one, and Core Text
+        // sets each later line's baseline on the next whole point down: the Mac's snapshots put a
+        // 13 pt / 1.45 paragraph's second line 0.9 pt below its 19.09 pt pitch, its sixth 0.55.
+        var pitch = MovezFonts.LineBox(style);
+        var ascent = MovezFonts.LineAscent(style);
+        lineShifts = [.. Enumerable.Range(0, lines).Select(line => line == 0
+            ? 0
+            : Math.Ceiling(ascent + line * pitch - 1e-6) - (ascent + line * pitch))];
+        var height = lines * (pitch - MovezFonts.LineSpacing(style)) + (lines - 1) * MovezFonts.LineSpacing(style) + lineShifts[^1];
         var blockWidth = width >= Unbounded ? block.WidthIncludingTrailingWhitespace : Math.Min(width, block.WidthIncludingTrailingWhitespace);
         return new Size(Math.Ceiling(blockWidth * 100) / 100, height);
     }
@@ -243,6 +259,10 @@ public sealed class MovezText : FrameworkElement
                 text.SetForegroundBrush(TokenBrushes.Brush(span.Color), start, span.Text.Length);
             }
             start += span.Text.Length;
+        }
+        if (Italic)
+        {
+            text.SetFontStyle(FontStyles.Italic);
         }
         if (Underline)
         {
@@ -360,10 +380,30 @@ public sealed class MovezText : FrameworkElement
             };
             if (block.MaxTextWidth > 0 && Math.Abs(block.MaxTextWidth - ActualWidth) > RoundingTolerance && ActualWidth > 0)
             {
-                block.MaxTextWidth = ActualWidth;
+                // Layout rounding can arrange text a fraction narrower than it measured; it keeps
+                // the measured width then, or a short line such as "SQT-04" would be cut to "SQT-…".
+                block.MaxTextWidth = ActualWidth < measuredWidth && measuredWidth - ActualWidth <= RoundingTolerance
+                    ? measuredWidth
+                    : ActualWidth;
             }
             var top = MovezFonts.LineAscent(ScaledStyle) - block.Baseline + GlyphOffset;
-            Draw(drawingContext, block, new Point(x, top), spans.Count == 1 ? TokenBrushes.Brush(spans[0].Color) : null);
+            var blockBrush = spans.Count == 1 ? TokenBrushes.Brush(spans[0].Color) : null;
+            if (lineShifts.All(shift => shift < 0.01))
+            {
+                Draw(drawingContext, block, new Point(x, top), blockBrush);
+                return;
+            }
+            // Each line drawn at its own shift, clipped to its own band of the block.
+            const double Reach = 10_000;
+            var pitch = MovezFonts.LineBox(ScaledStyle);
+            for (var line = 0; line < lineShifts.Length; line++)
+            {
+                var bandTop = line == 0 ? -Reach : line * pitch + lineShifts[line];
+                var bandBottom = line == lineShifts.Length - 1 ? Reach : (line + 1) * pitch + lineShifts[line + 1];
+                drawingContext.PushClip(new RectangleGeometry(new Rect(-Reach, bandTop, 2 * Reach, bandBottom - bandTop)));
+                Draw(drawingContext, block, new Point(x, top + lineShifts[line]), blockBrush);
+                drawingContext.Pop();
+            }
             return;
         }
 

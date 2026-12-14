@@ -28,6 +28,14 @@ public sealed class InMemorySettingsBackend : ISettingsBackend
 
     public JsonNode? Read(string key) => values.TryGetValue(key, out var value) ? value?.DeepClone() : null;
 
+    /// <summary>
+    /// Every stored key and its value as JSON text: the port of <c>dictionaryRepresentation()</c>,
+    /// so a test can see every key a change wrote, not only the ones it expected.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> DictionaryRepresentation() =>
+        values.Where(pair => pair.Value is not null)
+            .ToDictionary(pair => pair.Key, pair => pair.Value!.ToJsonString(), StringComparer.Ordinal);
+
     public void Write(string key, JsonNode? value)
     {
         if (value is null)
