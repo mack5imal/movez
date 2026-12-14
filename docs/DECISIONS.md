@@ -917,3 +917,29 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     permissions already keep `%APPDATA%` to its user, so the Mac's 0600 mode is applied only where
     the file system has Unix modes. The transition reasons are byte-identical to the Mac's, which
     `windows/scripts/check-reason-strings.py` checks.
+
+94. **Windows leaves out the Focus filter, and Do Not Disturb with it (Windows only).** The Mac
+    pauses through a Focus filter the user adds to their own Focus (26, 86). Windows offers no
+    supported way for an app to read Focus assist or Do Not Disturb, so the port has no Focus
+    setting, no Settings row for it, and nothing that reads either; the screen-state replay lists
+    the Mac's Focus row as an expected difference. `FocusFilterTests` and `FocusFilterStateTests`
+    are mapped "n/a" for this reason. The scheduler itself is ported whole, so it still carries the
+    Mac's `focusFilter` event and its two transition reasons ("focus filter", "focus filter
+    cleared"): the shared `scheduler-timelines.json` replays three such events and the reasons
+    must stay byte-identical to the Mac's, so dropping them would loosen a fixture. Nothing on
+    Windows sends that event, so the event, its handler and those two reasons in `Scheduler/` are
+    the only places the words appear in `windows/src` outside comments.
+
+95. **Windows keeps its state, history and settings as atomic JSON in `%APPDATA%\Movez` (Windows
+    only).** `MovezPaths` is the one place that resolves the folder: `%APPDATA%\Movez` by default,
+    capitalised as Windows folders are where the Mac's is `movez`, or the folder a
+    `--data-dir <folder>` argument names. `state.json` and `history.json` keep the keys, shapes and
+    whole-second ISO 8601 dates Swift's synthesised `Codable` writes. The Mac's `UserDefaults` suite
+    becomes `settings.json`, one JSON object under the Mac's own keys, read through an
+    `ISettingsBackend` that tests replace with an in-memory one, as the Mac tests pass
+    `ScratchDefaults`; an unreadable settings file is moved aside like an unreadable history, and
+    the defaults stand. Every file goes through one write path: a hidden temp file flushed to disk,
+    then `File.Replace`, so a kill between the two leaves the previous file whole. The core tests
+    install a guard before the first test runs that makes resolving the real `%APPDATA%` throw. The
+    menu's "cannot save" sentence names AppData where the Mac's names Application Support. The real
+    chime player waits for the app; `IChimes` keeps the Mac's chime names and its Sounds gate.

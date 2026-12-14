@@ -66,7 +66,7 @@ public sealed record BreakRecord(
     BreakResult Outcome,
     int CompletedBlocks,
     int TotalBlocks,
-    BreakKind? Kind)
+    BreakKind? Kind = null)
 {
     /// <summary>
     /// What every full break is recorded as, now that routines have no names. The field keeps its

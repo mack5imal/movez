@@ -1,6 +1,6 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Movez.Core.App;
 using Movez.Core.Library;
 
 namespace Movez.Core.Scheduler;
@@ -33,9 +33,9 @@ public sealed class PersistenceException : Exception
 
 /// <summary>Atomic JSON on disk, readable by its owner only where the file system says so.</summary>
 /// <remarks>
-/// The snapshot is written to a sibling temp file and swapped into place with
-/// <see cref="File.Replace(string, string, string?)"/>, so a crash mid-write never leaves a
-/// half-written state file behind. The JSON has the shape Swift's synthesised <c>Codable</c> writes
+/// The snapshot is written through <see cref="AtomicFile"/>, a sibling temp file swapped into
+/// place with <see cref="File.Replace(string, string, string?)"/>, so a crash mid-write never
+/// leaves a half-written state file behind. The JSON has the shape Swift's synthesised <c>Codable</c> writes
 /// (sorted keys, ISO 8601 dates to the second, enum cases keyed by name), so the two apps' files
 /// read the same.
 /// </remarks>
@@ -54,54 +54,16 @@ public sealed class FileSnapshotStore : ISnapshotStore
     /// Movez's folder inside <paramref name="baseDirectory"/>, created if it is missing.
     /// <paramref name="baseDirectory"/> defaults to the user's roaming application data
     /// (<c>%APPDATA%</c>); tests pass a temporary folder so they never create the real one.
+    /// <see cref="MovezPaths"/> is the one place that resolves it.
     /// </summary>
-    public static string ApplicationSupportDirectory(string? baseDirectory = null)
-    {
-        var root = baseDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        if (string.IsNullOrEmpty(root))
-        {
-            throw new PersistenceException("no application data directory");
-        }
-        var directory = System.IO.Path.Combine(root, "Movez");
-        if (OperatingSystem.IsWindows())
-        {
-            Directory.CreateDirectory(directory);
-        }
-        else
-        {
-            Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-        return directory;
-    }
+    public static string ApplicationSupportDirectory(string? baseDirectory = null) =>
+        MovezPaths.ApplicationSupportDirectory(baseDirectory);
 
-    public void Save(SchedulerSnapshot snapshot)
-    {
-        var json = SnapshotJson.Encode(snapshot).ToJsonString(Indented);
-        var directory = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(Path)) ?? ".";
-        var temporary = System.IO.Path.Combine(directory, $".{System.IO.Path.GetFileName(Path)}.{Guid.NewGuid():D}");
-        try
-        {
-            File.WriteAllText(temporary, json);
-            if (!OperatingSystem.IsWindows())
-            {
-                File.SetUnixFileMode(temporary, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            }
-            if (File.Exists(Path))
-            {
-                File.Replace(temporary, Path, destinationBackupFileName: null);
-            }
-            else
-            {
-                File.Move(temporary, Path);
-            }
-        }
-        catch
-        {
-            // A failed save would otherwise leave one hidden temp file behind per attempt.
-            File.Delete(temporary);
-            throw;
-        }
-    }
+    /// <summary>For tests: called after the temp file is written and before the swap.</summary>
+    internal Action<string>? AfterTemporaryWritten { get; init; }
+
+    public void Save(SchedulerSnapshot snapshot) =>
+        AtomicFile.Write(Path, SnapshotJson.Encode(snapshot).ToJsonString(Indented), AfterTemporaryWritten);
 
     public SchedulerSnapshot? Load()
     {
@@ -438,8 +400,7 @@ internal static class SnapshotJson
     }
 
     /// <summary>Foundation's <c>.iso8601</c> strategy: UTC, whole seconds, a trailing Z.</summary>
-    private static JsonNode Date(DateTimeOffset date) =>
-        date.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    private static JsonNode Date(DateTimeOffset date) => Iso8601.Format(date);
 
     private static JsonNode Required(JsonObject json, string key) =>
         json[key] ?? throw new JsonException($"the key {key} is missing");
@@ -452,6 +413,5 @@ internal static class SnapshotJson
     private static int? OptionalInt(JsonObject json, string key) =>
         json[key] is { } value ? value.GetValue<int>() : null;
 
-    private static DateTimeOffset ParseDate(JsonNode node) =>
-        DateTimeOffset.Parse(node.GetValue<string>(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+    private static DateTimeOffset ParseDate(JsonNode node) => Iso8601.Parse(node.GetValue<string>());
 }
