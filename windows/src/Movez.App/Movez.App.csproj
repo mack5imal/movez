@@ -14,6 +14,9 @@
     <ApplicationIcon>Movez.ico</ApplicationIcon>
     <AssemblyTitle>Movez</AssemblyTitle>
     <StartupObject>Movez.App.Program</StartupObject>
+    <!-- The Win32 calls use source-generated LibraryImport, which requires unsafe blocks to be
+         allowed even when every signature is blittable. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

@@ -36,7 +36,19 @@ python3 -I windows/scripts/check-pe.py <exe> <x64|arm64>       # machine, GUI su
 python3 -I windows/scripts/check-test-map.py [--only A.swift]  # every Swift test mapped to its C# port
 python3 -I windows/scripts/gen-icon.py windows/src/Movez.App/Movez.ico
 python3 -I -m unittest discover -s windows/scripts/tests       # the scripts' own tests
+bash windows/scripts/ci-wait.sh          # push a snapshot of the working tree to the CI branch, wait for Windows CI, results in build/windows-ci/latest/
+bash windows/scripts/tests/test_ci_wait.sh   # ci-wait.sh's own tests (dry run and guards; pushes nothing)
 ```
+
+Windows CI (`.github/workflows/windows.yml`) runs only on pushes to `ci/**`, which `ci-wait.sh` makes
+without touching HEAD, the index or any local branch. It exits 0 when `restore`, `build`,
+`core-tests` and `app-tests-build` pass on `windows-2025` and `build` and `core-tests` on
+`windows-11-arm`; every other step's outcome is in `build/windows-ci/latest/summary.json`. A later
+check plugs in by adding `windows/scripts/ci/<step>.ps1` for its placeholder step (`render`,
+`compare`, `overlay-hygiene`, `panel-hygiene`, `signals`, `smoke`), which is skipped until then.
+`Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
+WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
+classic Notepad is present and the render tier is 2.
 
 Run a single test, or a class, by passing an xUnit filter to `test-core.sh`:
 

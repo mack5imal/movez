@@ -12,6 +12,13 @@ source_font="$root/Sources/movez/Resources/Fonts/Manrope[wght].ttf"
 out="$root/windows/src/Movez.App/obj/fonts"
 venv="$root/windows/.venv"
 
+# Under Git Bash on Windows (CI) the paths above are MSYS paths such as /d/a/movez, which the
+# native Windows Python cannot open, so they are handed to it in Windows form instead.
+if command -v cygpath >/dev/null 2>&1; then
+  source_font="$(cygpath -m "$source_font")"
+  out="$(cygpath -m "$out")"
+fi
+
 # The venv keeps fontTools out of the system Python. Windows CI runners name the interpreter
 # `python` and put venv executables under Scripts/ rather than bin/.
 python=python3

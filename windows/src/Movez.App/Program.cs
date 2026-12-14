@@ -7,6 +7,7 @@ namespace Movez.App;
 /// The entry point. For now the app starts, shows nothing and exits; later phases grow it into the
 /// tray app. <c>--smoke</c> mirrors the Mac binary's headless check: it proves the exe launches and
 /// that the shared resources were embedded, then exits 0 without creating any window.
+/// <c>--ci-probe</c> records the desktop Windows CI runs on (see <see cref="Debug.CiProbe"/>).
 /// </summary>
 internal static class Program
 {
@@ -16,6 +17,11 @@ internal static class Program
         if (args.Contains("--smoke"))
         {
             return Smoke();
+        }
+
+        if (args.Contains("--ci-probe"))
+        {
+            return Debug.CiProbe.Run(args);
         }
 
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };

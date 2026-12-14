@@ -1,0 +1,300 @@
+# Windows CI for the port in windows/. Every Windows-only claim (the app builds and its tests pass on
+# Windows, the exe starts, window behaviour, signals, screen comparisons) is proven here, on GitHub's
+# hosted runners, because the port is developed on a Mac.
+#
+# It runs only for pushes to ci/** branches, which windows/scripts/ci-wait.sh force-pushes a snapshot
+# of the working tree to, and by hand. Pushes to main never trigger it: the repository is public and
+# main is the Mac app's release branch.
+#
+# Each job ends by writing step-results.json (step name -> outcome) and uploading it, so ci-wait.sh
+# reads every step's real outcome without scraping logs. Step ids equal step names for that reason.
+name: windows
+
+on:
+  push:
+    branches: ['ci/**']
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+
+jobs:
+  # The Mac's own snapshots of every surface, rendered from the same commit, so the Windows renders
+  # of later phases can be compared with them in the same run.
+  mac-snapshots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: checkout
+        id: checkout
+        uses: actions/checkout@v5
+
+      # The project builds with Swift warnings as errors against the newest SDK, so the newest Xcode
+      # on the image is chosen rather than the image's default. The Makefile's DEVELOPER_DIR yields
+      # to the environment.
+      - name: select-xcode
+        id: select-xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          echo "using $xcode"
+
+      - name: install-xcodegen
+        id: install-xcodegen
+        run: brew install xcodegen
+
+      - name: cache-derived-data
+        id: cache-derived-data
+        uses: actions/cache@v4
+        with:
+          path: build/DerivedData
+          key: mac-derived-data-${{ hashFiles('Sources/**', 'project.yml') }}
+          restore-keys: mac-derived-data-
+
+      - name: build
+        id: build
+        run: make build
+
+      - name: snapshots
+        id: snapshots
+        run: |
+          build/DerivedData/Build/Products/Debug/movez.app/Contents/MacOS/movez --snapshot all --out build/snapshots
+          ls build/snapshots | wc -l
+
+      - name: upload-mac-snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-snapshots
+          path: build/snapshots/
+          if-no-files-found: warn
+
+      - name: step-results
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python3 -I -c "import json,os; s=json.loads(os.environ['STEPS_JSON']); json.dump({k:v['outcome'] for k,v in s.items()}, open('step-results.json','w'), indent=2, sort_keys=True)"
+
+      - name: upload-step-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-results-mac-snapshots
+          path: step-results.json
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: checkout
+        id: checkout
+        uses: actions/checkout@v5
+
+      - name: setup-dotnet
+        id: setup-dotnet
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: setup-python
+        id: setup-python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      # The App's build runs gen-fonts.sh through MSBuild's Exec, which uses cmd.exe. Git's bash is
+      # put first on PATH so `bash` cannot resolve to the WSL launcher in System32.
+      - name: prepare-tools
+        id: prepare-tools
+        run: |
+          pip install fonttools
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\Git\bin'
+          New-Item -ItemType Directory -Force -Path build/windows-results | Out-Null
+
+      - name: restore
+        id: restore
+        run: dotnet restore windows/Movez.sln
+
+      - name: build
+        id: build
+        run: dotnet build windows/Movez.sln -c Release -warnaserror --no-restore
+
+      - name: core-tests
+        id: core-tests
+        run: dotnet test windows/tests/Movez.Core.Tests -c Release --no-build --logger "trx;LogFileName=core-tests.trx" --logger "console;verbosity=normal" --results-directory build/windows-results/trx
+
+      - name: app-tests-build
+        id: app-tests-build
+        run: dotnet build windows/tests/Movez.App.Tests -c Release -warnaserror --no-restore
+
+      # Every step from here on may fail without stopping the rest, so one red check never hides
+      # the others; ci-wait.sh reports each outcome from step-results.json.
+      - name: app-tests
+        id: app-tests
+        continue-on-error: true
+        run: dotnet test windows/tests/Movez.App.Tests -c Release --no-build --logger "trx;LogFileName=app-tests.trx" --logger "console;verbosity=normal" --results-directory build/windows-results/trx
+
+      # Records the runner's desktop (window station, screen, DPI, foreground rights, Notepad,
+      # render tier). Movez.exe is a GUI exe, so Start-Process waits for it and collects its stdout.
+      - name: probe
+        id: probe
+        continue-on-error: true
+        run: |
+          $out = (Resolve-Path build/windows-results).Path + '\probe'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $exe = 'windows/src/Movez.App/bin/Release/net10.0-windows/Movez.exe'
+          $p = Start-Process -FilePath $exe -ArgumentList '--ci-probe', '--out', "`"$out`"" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "$out\probe.log"
+          Get-Content "$out\probe.log"
+          if ($p.ExitCode -ne 0) { throw "probe exited $($p.ExitCode)" }
+          if (-not (Test-Path "$out\ci-probe.json")) { throw 'probe wrote no ci-probe.json' }
+
+      - name: publish
+        id: publish
+        continue-on-error: true
+        run: dotnet publish windows/src/Movez.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=false -p:PublishTrimmed=false -o windows/dist/win-x64
+
+      # Placeholders that later phases fill. Each runs windows/scripts/ci/<name>.ps1 and is skipped,
+      # not failed, until that script exists, so the run stays green while they are absent.
+      - name: render
+        id: render
+        if: hashFiles('windows/scripts/ci/render.ps1') != ''
+        continue-on-error: true
+        run: ./windows/scripts/ci/render.ps1
+
+      - name: compare
+        id: compare
+        if: hashFiles('windows/scripts/ci/compare.ps1') != ''
+        continue-on-error: true
+        run: ./windows/scripts/ci/compare.ps1
+
+      - name: overlay-hygiene
+        id: overlay-hygiene
+        if: hashFiles('windows/scripts/ci/overlay-hygiene.ps1') != ''
+        continue-on-error: true
+        run: ./windows/scripts/ci/overlay-hygiene.ps1
+
+      - name: panel-hygiene
+        id: panel-hygiene
+        if: hashFiles('windows/scripts/ci/panel-hygiene.ps1') != ''
+        continue-on-error: true
+        run: ./windows/scripts/ci/panel-hygiene.ps1
+
+      - name: signals
+        id: signals
+        if: hashFiles('windows/scripts/ci/signals.ps1') != ''
+        continue-on-error: true
+        run: ./windows/scripts/ci/signals.ps1
+
+      - name: smoke
+        id: smoke
+        if: hashFiles('windows/scripts/ci/smoke.ps1') != ''
+        continue-on-error: true
+        run: ./windows/scripts/ci/smoke.ps1
+
+      - name: step-results
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python -I -c "import json,os; s=json.loads(os.environ['STEPS_JSON']); json.dump({k:v['outcome'] for k,v in s.items()}, open('step-results.json','w'), indent=2, sort_keys=True)"
+
+      - name: upload-windows-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-results
+          path: build/windows-results/
+          if-no-files-found: warn
+
+      - name: upload-movez-win-x64
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: movez-win-x64
+          path: windows/dist/win-x64/Movez.exe
+          if-no-files-found: warn
+
+      - name: upload-step-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-results-windows
+          path: step-results.json
+
+  # Arm64 PCs get a build, the core tests and their own exe. No window-behaviour check runs here:
+  # a process on windows-11-arm cannot take the foreground, so such a check would fail for reasons
+  # outside the app.
+  windows-arm64:
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: checkout
+        id: checkout
+        uses: actions/checkout@v5
+
+      - name: setup-dotnet
+        id: setup-dotnet
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: setup-python
+        id: setup-python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: prepare-tools
+        id: prepare-tools
+        run: |
+          pip install fonttools
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\Git\bin'
+          New-Item -ItemType Directory -Force -Path build/windows-results | Out-Null
+
+      - name: build
+        id: build
+        run: dotnet build windows/Movez.sln -c Release -warnaserror
+
+      - name: core-tests
+        id: core-tests
+        run: dotnet test windows/tests/Movez.Core.Tests -c Release --no-build --logger "trx;LogFileName=core-tests-arm64.trx" --logger "console;verbosity=normal" --results-directory build/windows-results/trx
+
+      - name: publish
+        id: publish
+        continue-on-error: true
+        run: dotnet publish windows/src/Movez.App -c Release -r win-arm64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=false -p:PublishTrimmed=false -o windows/dist/win-arm64
+
+      - name: step-results
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python -I -c "import json,os; s=json.loads(os.environ['STEPS_JSON']); json.dump({k:v['outcome'] for k,v in s.items()}, open('step-results.json','w'), indent=2, sort_keys=True)"
+
+      - name: upload-movez-win-arm64
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: movez-win-arm64
+          path: windows/dist/win-arm64/Movez.exe
+          if-no-files-found: warn
+
+      - name: upload-step-results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-results-windows-arm64
+          path: step-results.json
