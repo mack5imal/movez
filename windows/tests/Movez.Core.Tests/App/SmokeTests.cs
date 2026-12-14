@@ -42,5 +42,9 @@ public sealed class SmokeTests
         Assert.True(probe.CiProbe);
         Assert.True(probe.IsHeadless);
         Assert.Null(probe.DataDir);
+
+        var fontCheck = new LaunchArguments(["movez", "--font-check"]);
+        Assert.True(fontCheck.FontCheck);
+        Assert.True(fontCheck.IsHeadless);
     }
 }

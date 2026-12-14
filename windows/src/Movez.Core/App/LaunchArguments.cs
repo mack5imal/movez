@@ -86,5 +86,5 @@ public sealed class LaunchArguments
     public bool FontCheck { get; }
 
     /// <summary>True when the process was launched to do one job and exit rather than to sit in the tray.</summary>
-    public bool IsHeadless => Smoke || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe;
+    public bool IsHeadless => Smoke || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe || FontCheck;
 }
