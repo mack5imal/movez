@@ -260,5 +260,6 @@ public sealed class OverlayScreen : Grid
         ChooseSide = ViewModel.Choose,
     };
 
-    private void Redraw() => holder.Child = OverlayView.Build(ViewModel.State, Actions);
+    /// <summary>Through the holder, which waits for a click in progress to finish before swapping the card.</summary>
+    private void Redraw() => holder.Show(() => holder.Child = OverlayView.Build(ViewModel.State, Actions));
 }

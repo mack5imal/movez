@@ -1,8 +1,11 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Movez.App.DesignSystem;
 using Movez.Core.Strength;
 using Movez.Core.UI.DesignSystem;
@@ -37,11 +40,20 @@ public sealed class StrengthOverlayView
     /// <summary>A name longer than this drops from 80 pt to 56 pt in a centred body.</summary>
     private const int LongNameCharacters = 16;
 
-    public StrengthOverlayView(StrengthOverlayState state, StrengthOverlayActions? actions = null)
+    private readonly Func<RepPacerState?>? livePacer;
+
+    /// <param name="state">What the card shows.</param>
+    /// <param name="actions">What its controls do.</param>
+    /// <param name="livePacer">
+    /// The meter as it stands this instant, read every frame on a live screen. Snapshots leave it
+    /// out, so they draw the tick's meter.
+    /// </param>
+    public StrengthOverlayView(StrengthOverlayState state, StrengthOverlayActions? actions = null, Func<RepPacerState?>? livePacer = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         State = state;
         Actions = actions ?? new StrengthOverlayActions();
+        this.livePacer = livePacer;
     }
 
     public StrengthOverlayState State { get; }
@@ -102,9 +114,22 @@ public sealed class StrengthOverlayView
         column.Add(Spaced(Instruction(MovezType.InstructionSide, TextAlignment.Left), State.DoseModifier is not null || State.IsSideBlock ? 18 : 22));
         var text = new YieldingColumn(StackAlignment.Start, [.. column]);
         text.Width = TextColumn;
-        var row = StackView.H(ColumnGap, StackAlignment.Center, new RepMeterView(new RepMeter(pacer, State.ReduceMotion)), text);
+        var row = StackView.H(ColumnGap, StackAlignment.Center, Meter(pacer), text);
         row.HorizontalAlignment = HorizontalAlignment.Center;
         return row;
+    }
+
+    /// <summary>
+    /// The smooth meter is redrawn every frame from the clock; the stepped one and a paused one
+    /// move only with the tick, as the Swift view's <c>meter</c> does.
+    /// </summary>
+    private UIElement Meter(RepPacerState pacer)
+    {
+        if (livePacer is { } live && !State.ReduceMotion && !State.IsPaused)
+        {
+            return new LiveRepMeter(live, pacer, State.ReduceMotion);
+        }
+        return new RepMeterView(new RepMeter(pacer, State.ReduceMotion));
     }
 
     /// <summary>The dose, with the compact side pill pushed to the line's far end on a per-side set.</summary>
@@ -269,6 +294,9 @@ public sealed class StrengthOverlayScreen : Grid
 
     private readonly FitsOverlayCardView holder = new();
 
+    /// <summary>Whether the card has started fading out, so a later tick does not restart the fade.</summary>
+    private bool fading;
+
     public StrengthOverlayScreen(StrengthOverlayViewModel viewModel)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
@@ -291,11 +319,36 @@ public sealed class StrengthOverlayScreen : Grid
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e) => Redraw();
 
-    private void Redraw()
+    /// <summary>The card moves with the tick; only its meter reads the clock every frame.</summary>
+    private void Redraw() => holder.Show(() =>
     {
-        var view = new StrengthOverlayView(ViewModel.State, Actions);
+        var view = new StrengthOverlayView(ViewModel.State, Actions, ViewModel.LivePacer);
         holder.Child = view.Build();
-        holder.Opacity = view.ShowsCard ? 1 : 0;
+        Fade(view.ShowsCard);
+    });
+
+    /// <summary>
+    /// The card shows at full strength while the session runs and eases out over
+    /// <see cref="CardFade"/> once it closes, as Swift's <c>.easeOut(duration: cardFade)</c> does.
+    /// </summary>
+    private void Fade(bool showsCard)
+    {
+        if (showsCard)
+        {
+            fading = false;
+            holder.BeginAnimation(OpacityProperty, null);
+            holder.Opacity = 1;
+            return;
+        }
+        if (fading)
+        {
+            return;
+        }
+        fading = true;
+        holder.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromSeconds(CardFade))
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+        });
     }
 }
 
@@ -304,12 +357,57 @@ public sealed class StrengthOverlayScreen : Grid
 /// too small for it. The port of Swift's <c>FitsOverlayCard</c> modifier; the scale is the core's
 /// <see cref="FitsOverlayCard.Scale"/>, so the card is drawn exactly as designed wherever it fits.
 /// </summary>
+/// <remarks>
+/// A live screen redraws its card through <see cref="Show"/>, which never swaps the card out from
+/// under a pressed control: a button that loses the mouse capture mid-click would drop the click,
+/// where SwiftUI keeps the button's identity across a redraw.
+/// </remarks>
 public sealed class FitsOverlayCardView : Decorator
 {
+    /// <summary>The latest redraw asked for while a control in the card held the mouse.</summary>
+    private Action? pending;
+
     public FitsOverlayCardView()
     {
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Stretch;
+        LostMouseCapture += (_, _) =>
+        {
+            if (pending is not null)
+            {
+                // After the click completes, so its action fires against the element pressed.
+                Dispatcher.BeginInvoke(Flush, DispatcherPriority.Input);
+            }
+        };
+    }
+
+    /// <summary>
+    /// Runs <paramref name="redraw"/> now, or, while the mouse is captured by the card or one of its
+    /// controls, once the capture ends. Only the latest deferred redraw runs: each draws the whole
+    /// state.
+    /// </summary>
+    public void Show(Action redraw)
+    {
+        ArgumentNullException.ThrowIfNull(redraw);
+        if (HoldsCapture)
+        {
+            pending = redraw;
+            return;
+        }
+        pending = null;
+        redraw();
+    }
+
+    private bool HoldsCapture =>
+        Mouse.Captured is DependencyObject captured && (captured == this || (captured is Visual visual && IsAncestorOf(visual)));
+
+    private void Flush()
+    {
+        if (pending is { } redraw && !HoldsCapture)
+        {
+            pending = null;
+            redraw();
+        }
     }
 
     protected override Size MeasureOverride(Size constraint)
@@ -331,5 +429,58 @@ public sealed class FitsOverlayCardView : Decorator
         child.RenderTransformOrigin = new Point(0.5, 0.5);
         child.RenderTransform = scale < 1 ? new ScaleTransform(scale, scale) : Transform.Identity;
         return arrangeSize;
+    }
+}
+
+/// <summary>
+/// A rep meter that follows the clock every frame rather than the once-a-second tick: the port of
+/// the Swift view's <c>TimelineView(.animation)</c>. It reads the clock only while it is in a
+/// window, so a meter that has been replaced stops reading it.
+/// </summary>
+internal sealed class LiveRepMeter : Decorator
+{
+    private readonly Func<RepPacerState?> livePacer;
+    private readonly RepPacerState pacer;
+    private readonly bool reduceMotion;
+    private RepPacerState shown;
+    private bool hooked;
+
+    public LiveRepMeter(Func<RepPacerState?> livePacer, RepPacerState pacer, bool reduceMotion)
+    {
+        this.livePacer = livePacer;
+        this.pacer = pacer;
+        this.reduceMotion = reduceMotion;
+        shown = pacer;
+        Child = new RepMeterView(new RepMeter(pacer, reduceMotion));
+        Loaded += (_, _) => Hook(true);
+        Unloaded += (_, _) => Hook(false);
+    }
+
+    private void Hook(bool on)
+    {
+        if (on == hooked)
+        {
+            return;
+        }
+        hooked = on;
+        if (on)
+        {
+            CompositionTarget.Rendering += OnRendering;
+        }
+        else
+        {
+            CompositionTarget.Rendering -= OnRendering;
+        }
+    }
+
+    private void OnRendering(object? sender, EventArgs e)
+    {
+        var next = livePacer() ?? pacer;
+        if (next == shown)
+        {
+            return;
+        }
+        shown = next;
+        Child = new RepMeterView(new RepMeter(next, reduceMotion));
     }
 }
