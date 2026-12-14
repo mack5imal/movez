@@ -11,6 +11,10 @@ import XCTest
 /// makes this test fail has changed Movement mode, and the fix belongs in that change, not in a
 /// re-recorded fixture.
 ///
+/// It has been re-recorded once, for library v4.3 (DECISIONS 88): four movements gained sides and
+/// the substitutes' tie-break stopped reading `block_seconds`, both deliberate changes to Movement
+/// mode.
+///
 /// Every context is derived from the bundled library (sorted ids, families, difficulty) rather
 /// than from hard-coded movement ids, and built the way `AppCoordinator.routineContext(at:breakIndex:)`
 /// and `beginMicro()` build theirs, so the fixture reflects what the app actually serves.

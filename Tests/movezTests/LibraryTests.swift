@@ -16,7 +16,7 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(library.movements.count, 174)
         XCTAssertEqual(library.microEligible.count, 79)
         XCTAssertEqual(library.microBreak.eligibleCount, 79)
-        XCTAssertEqual(library.version, "4.2")
+        XCTAssertEqual(library.version, "4.3")
     }
 
     func testBucketCounts() {
@@ -81,7 +81,6 @@ final class LibraryTests: XCTestCase {
     func testFLX01DecodesExactly() throws {
         let movement = try XCTUnwrap(library.movement(id: "FLX-01"))
         XCTAssertEqual(movement.name, "Standing hip flexor stretch")
-        XCTAssertEqual(movement.blockSeconds, 60)
         XCTAssertTrue(movement.microEligible)
         XCTAssertTrue(movement.perSide)
         XCTAssertEqual(movement.regions, [.hip])
@@ -113,11 +112,9 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(library.designRules.blocksPerBreak.standard, 4)
         XCTAssertEqual(library.designRules.blocksPerBreak.min, 3)
         XCTAssertEqual(library.designRules.blocksPerBreak.max, 5)
-        XCTAssertEqual(library.designRules.blockSecondsRange, [60, 90])
         XCTAssertEqual(library.microBreak.seconds, 60)
         XCTAssertTrue(library.microBreak.eligibility.noFloor)
         XCTAssertTrue(library.microBreak.eligibility.noEquipment)
-        XCTAssertEqual(library.microBreak.eligibility.maxBlockSeconds, 60)
         XCTAssertEqual(library.chainingRules.count, 8)
         XCTAssertEqual(library.balanceProgression.count, 6)
         XCTAssertEqual(library.sittingEffects.count, 9)
@@ -348,6 +345,30 @@ final class LibraryTests: XCTestCase {
         }
     }
 
+    /// A movement held on one side and then the other is split into sides, so the break chimes at
+    /// the switch and shows which side is on, rather than leaving the user to guess at halfway.
+    func testMovementsHeldOneSideThenTheOtherHaveSides() throws {
+        for id in ["CIR-05", "FLX-33", "BAL-04", "BAL-26"] {
+            let movement = try XCTUnwrap(library.movement(id: id), id)
+            XCTAssertTrue(movement.perSide, id)
+            XCTAssertTrue(movement.dose.hasSuffix("/side"), "\(id) dose \(movement.dose)")
+        }
+        // The wording that asks for the other side once the first is done. An unsplit movement
+        // that uses it is one the user has to time by hand. "Switch sides" mid-sentence is left
+        // alone: CIR-13 and STR-43 use it for alternating rep by rep, which has no sides.
+        let closingSwitches = ["switch sides.", "switch legs."]
+        let switchPhrases = ["repeat on the other side", "do both feet", "swap which foot", "swap the front foot"]
+        for movement in library.movements where !movement.perSide {
+            let text = movement.instructions.lowercased()
+            for ending in closingSwitches {
+                XCTAssertFalse(text.hasSuffix(ending), "\(movement.id) ends \"\(ending)\" but has no sides")
+            }
+            for phrase in switchPhrases {
+                XCTAssertFalse(text.contains(phrase), "\(movement.id) says \"\(phrase)\" but has no sides")
+            }
+        }
+    }
+
     // MARK: - v4.2 additions
 
     func testTheFifteenNewMovementsFillTheGaps() throws {
@@ -355,7 +376,6 @@ final class LibraryTests: XCTestCase {
         for id in added {
             let movement = try XCTUnwrap(library.movement(id: id), id)
             XCTAssertFalse(movement.needsEquipment, id)
-            XCTAssertEqual(movement.blockSeconds, 60, id)
             XCTAssertLessThanOrEqual(movement.difficulty, 2, "\(id) would wait behind the difficulty-3 unlock")
         }
         XCTAssertEqual(library.movements(in: .arm).map(\.id).sorted(), ["FLX-41", "FLX-42", "STR-51", "STR-52", "STR-54"])

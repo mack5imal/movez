@@ -814,3 +814,19 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     works from three seconds in, Snooze while one is left, and Done once the break counts, so a
     break never traps the user. Raising the menu above the overlay, or lowering the overlay while
     it is open, was judged not worth the window-level work (UI-19).
+88. **A movement held on one side and then the other has sides, and nothing in the movement
+    library estimates a length** (library v4.3, amending 29). Four movements asked the user to
+    switch partway through a minute that ran unsplit, with no chime and no "THEN RIGHT": CIR-05
+    ankle pumps and circles, FLX-33 child's pose with side reach, and BAL-04 and BAL-26, the two
+    tandem stances. Each is now `per_side`, thirty seconds a side, ending "Switch sides."; the
+    ankle pumps drop to fifteen pumps and five circles each way to fit the half-minute, and the
+    child's pose loses its separate center hold, since each side starts by settling into the pose.
+    Movements that alternate rep by rep (FLX-09, STR-43 and the rest) and those that reverse
+    direction (CIR-06, FLX-24) stay unsplit, as v4.2 decided. `block_seconds`, which still read
+    20 to 90 s although every movement has run a minute since 29, is gone from the movement
+    library, with the design rules' `block_seconds_range` and the micro-break's
+    `max_block_seconds`. Its last use was the tie-break between equal bodyweight substitutes,
+    which now goes to the lower id; that orders the candidate pool and moves which movement a
+    seed lands on, never the odds. The golden picks fixture was re-recorded for this change,
+    the one deliberate change to Movement mode it records. The strength library keeps its
+    `block_seconds`: a timed strength dose runs for it.

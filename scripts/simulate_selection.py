@@ -18,6 +18,12 @@ the rules DECISIONS.md 28-34 adopted, as they stood before families. Settings ma
 the time: no equipment, difficulty cap 3, no exclusions, no focus, always-normal time of day. Every
 break served is treated as completed. --keep-rotation leaves the target-area x3 weight in the
 proposed rules, to measure what dropping it (C9) costs.
+
+It reads each movement's `block_seconds`, which library v4.3 dropped (DECISIONS 88), so run it
+against the library as it stood at c539e73:
+
+    git show c539e73:movement-library-v4.json > /tmp/library-c539e73.json
+    python3 -I scripts/simulate_selection.py /tmp/library-c539e73.json
 """
 import json
 import random

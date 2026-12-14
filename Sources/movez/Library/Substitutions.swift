@@ -13,10 +13,13 @@ import Foundation
 /// the document leaves implicit so that every equipment movement resolves to something:
 ///
 /// 1. the explicit table
-/// 2. same bucket, no equipment, identical `counteracts`, closest `block_seconds`
-/// 3. same bucket, no equipment, overlapping region, most overlap then closest `block_seconds`
+/// 2. same bucket, no equipment, identical `counteracts`
+/// 3. same bucket, no equipment, overlapping region, most overlap first
 /// 4. any bucket, no equipment, overlapping region (needed for FLX-38, the only foot-roller
 ///    movement, which has no equipment-free peer inside FLX)
+///
+/// Ties go to the lower id. They used to go to the closest `block_seconds`, a length estimate the
+/// library no longer carries because every movement runs a minute (DECISIONS 88).
 enum Substitutions {
     /// Chaining rule 6's named swaps, in the order the document lists them.
     static let explicit: [String: [String]] = [
@@ -39,7 +42,7 @@ enum Substitutions {
 
         let sameCounteracts = sameBucket.filter { $0.counteracts == movement.counteracts }
         if !sameCounteracts.isEmpty {
-            return sameCounteracts.sorted { closer($0, $1, to: movement) }
+            return sameCounteracts.sorted { $0.id < $1.id }
         }
 
         let overlappingInBucket = sameBucket.filter { !$0.sharedRegions(with: movement).isEmpty }
@@ -64,17 +67,10 @@ enum Substitutions {
         return bodyweightPeer(for: movement, library: library) ?? movement
     }
 
-    private static func closer(_ lhs: Movement, _ rhs: Movement, to movement: Movement) -> Bool {
-        let left = abs(lhs.blockSeconds - movement.blockSeconds)
-        let right = abs(rhs.blockSeconds - movement.blockSeconds)
-        if left != right { return left < right }
-        return lhs.id < rhs.id
-    }
-
     private static func betterRegionMatch(_ lhs: Movement, _ rhs: Movement, for movement: Movement) -> Bool {
         let left = lhs.sharedRegions(with: movement).count
         let right = rhs.sharedRegions(with: movement).count
         if left != right { return left > right }
-        return closer(lhs, rhs, to: movement)
+        return lhs.id < rhs.id
     }
 }

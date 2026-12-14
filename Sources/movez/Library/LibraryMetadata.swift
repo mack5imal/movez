@@ -13,7 +13,6 @@ struct LibrarySchema: Codable, Hashable {
 struct DesignRules: Codable, Hashable {
     let fullBreakSeconds: Int
     let blocksPerBreak: BlocksPerBreak
-    let blockSecondsRange: [Int]
     let microBreakSeconds: Int
     let intensity: String
     let goal: String
@@ -22,7 +21,6 @@ struct DesignRules: Codable, Hashable {
         case intensity, goal
         case fullBreakSeconds = "full_break_seconds"
         case blocksPerBreak = "blocks_per_break"
-        case blockSecondsRange = "block_seconds_range"
         case microBreakSeconds = "micro_break_seconds"
     }
 }
@@ -72,14 +70,12 @@ struct MicroBreakSpec: Codable, Hashable {
 }
 
 struct MicroEligibility: Codable, Hashable {
-    let maxBlockSeconds: Int
     let noFloor: Bool
     let noEquipment: Bool
     let noWarmup: Bool
     let noSweat: Bool
 
     enum CodingKeys: String, CodingKey {
-        case maxBlockSeconds = "max_block_seconds"
         case noFloor = "no_floor"
         case noEquipment = "no_equipment"
         case noWarmup = "no_warmup"

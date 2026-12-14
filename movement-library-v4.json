@@ -1,14 +1,13 @@
 {
   "library": "movez movement library",
-  "version": "4.2",
-  "updated": "2026-11-16",
+  "version": "4.3",
+  "updated": "2026-12-13",
   "schema": {
     "movement": {
       "id": "bucket prefix + 2-digit number",
       "bucket": "FLX|CIR|STR|BAL|HWF|EYE|BRE",
       "regions": "list of body regions",
-      "dose": "human-readable time or reps; per_side=true means both sides and block_seconds already includes both",
-      "block_seconds": "approximate total block time",
+      "dose": "human-readable time or reps; per_side=true means the minute is split, thirty seconds a side",
       "difficulty": "1 easy, 2 moderate, 3 harder / more control",
       "settings": "where it can be done: Stand, Chair, Wall, Desk, Floor, Any",
       "requires": "what the movement cannot be done without: floor, wall, stairs. Empty when it needs none; a wall or step that only helps balance is not listed",
@@ -59,10 +58,6 @@
       "min": 3,
       "max": 5
     },
-    "block_seconds_range": [
-      60,
-      90
-    ],
     "micro_break_seconds": 60,
     "intensity": "low-sweat, RPE 5-6, 1-2 sets, no grip/forearm fatigue before typing",
     "goal": "maintain or gradually increase strength; not hypertrophy"
@@ -309,7 +304,6 @@
     "structure": "one 60 s block or two 30 s blocks",
     "eligible_count": 79,
     "eligibility": {
-      "max_block_seconds": 60,
       "no_floor": true,
       "no_equipment": true,
       "no_warmup": true,
@@ -436,7 +430,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -458,7 +451,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -483,7 +475,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor",
@@ -508,7 +499,6 @@
       ],
       "dose": "3 reps/side",
       "per_side": true,
-      "block_seconds": 90,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -531,7 +521,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -553,7 +542,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair"
@@ -575,7 +563,6 @@
       ],
       "dose": "8 switches",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -600,7 +587,6 @@
       ],
       "dose": "45–60 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -623,7 +609,6 @@
       ],
       "dose": "5 reps/side",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -645,7 +630,6 @@
       ],
       "dose": "6 reps/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -667,7 +651,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -690,7 +673,6 @@
       ],
       "dose": "6 reps/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -714,7 +696,6 @@
       ],
       "dose": "6 reps/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -737,7 +718,6 @@
       ],
       "dose": "8 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair"
@@ -759,7 +739,6 @@
       ],
       "dose": "8 reps",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -786,7 +765,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Wall"
@@ -810,7 +788,6 @@
       ],
       "dose": "20 s × 3 heights",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Wall"
@@ -834,7 +811,6 @@
       ],
       "dose": "3 × 15 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -856,7 +832,6 @@
       ],
       "dose": "3 × 15 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Desk"
@@ -878,7 +853,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -899,7 +873,6 @@
       ],
       "dose": "10 × 3 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -922,7 +895,6 @@
       ],
       "dose": "5 each way",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -945,7 +917,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -968,7 +939,6 @@
       ],
       "dose": "3 each way",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -990,7 +960,6 @@
       ],
       "dose": "3 each way/side",
       "per_side": true,
-      "block_seconds": 90,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -1011,7 +980,6 @@
       ],
       "dose": "3 each way/side",
       "per_side": true,
-      "block_seconds": 90,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -1033,7 +1001,6 @@
       ],
       "dose": "8/side",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1056,7 +1023,6 @@
       ],
       "dose": "45 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -1079,7 +1045,6 @@
       ],
       "dose": "20 s × 2/side",
       "per_side": true,
-      "block_seconds": 80,
       "difficulty": 1,
       "settings": [
         "Wall"
@@ -1102,7 +1067,6 @@
       ],
       "dose": "10 reps/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor",
@@ -1125,7 +1089,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -1148,7 +1111,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -1170,9 +1132,8 @@
         "L-spine/Core",
         "Shoulder"
       ],
-      "dose": "20 s center + 20 s/side",
-      "per_side": false,
-      "block_seconds": 60,
+      "dose": "30 s/side",
+      "per_side": true,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -1183,7 +1144,7 @@
       "equipment_optional": [],
       "micro_eligible": false,
       "counteracts": "lumbar and lat stiffness",
-      "instructions": "Kneel and sit back toward the heels, arms stretched forward on the floor, forehead down. Breathe into the low back. Then walk both hands to one side, keeping the hips centered, to stretch the side of the torso. Repeat on the other side."
+      "instructions": "Kneel and sit back toward the heels, arms stretched forward on the floor, forehead down, and take a few breaths into the low back. Then walk both hands to one side, keeping the hips centered, to stretch the side of the torso. Switch sides."
     },
     {
       "id": "FLX-34",
@@ -1197,7 +1158,6 @@
       ],
       "dose": "8 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -1219,7 +1179,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Desk"
@@ -1242,7 +1201,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1264,7 +1222,6 @@
       ],
       "dose": "4 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1285,7 +1242,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -1310,7 +1266,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair"
@@ -1331,7 +1286,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -1354,7 +1308,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -1377,7 +1330,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Wall"
@@ -1400,7 +1352,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -1424,7 +1375,6 @@
       ],
       "dose": "60 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -1447,7 +1397,6 @@
       ],
       "dose": "60–120 s",
       "per_side": false,
-      "block_seconds": 90,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1468,7 +1417,6 @@
       ],
       "dose": "60 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1489,7 +1437,6 @@
       ],
       "dose": "60–90 s",
       "per_side": false,
-      "block_seconds": 90,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -1513,7 +1460,6 @@
       ],
       "dose": "30 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -1534,9 +1480,8 @@
       "regions": [
         "Calf/Ankle"
       ],
-      "dose": "20 pumps + 10 circles each way",
-      "per_side": false,
-      "block_seconds": 60,
+      "dose": "15 pumps + 5 circles each way/side",
+      "per_side": true,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -1546,7 +1491,7 @@
       "equipment_optional": [],
       "micro_eligible": true,
       "counteracts": "venous pooling",
-      "instructions": "Seated or standing on one leg, point the toes away then pull them up toward the shin, 20 times. Then draw big slow circles with the foot in each direction. Do both feet."
+      "instructions": "Seated or standing on one leg, point the toes away then pull them up toward the shin, 15 times. Then draw big slow circles with the foot, five in each direction. Switch sides."
     },
     {
       "id": "CIR-06",
@@ -1558,7 +1503,6 @@
       ],
       "dose": "30 s each way",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1579,7 +1523,6 @@
       ],
       "dose": "45 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1601,7 +1544,6 @@
       ],
       "dose": "5 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -1625,7 +1567,6 @@
       ],
       "dose": "45 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1646,7 +1587,6 @@
       ],
       "dose": "10 each direction/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -1669,7 +1609,6 @@
       ],
       "dose": "10 each way",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1691,7 +1630,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1713,7 +1651,6 @@
       ],
       "dose": "20 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1735,7 +1672,6 @@
       ],
       "dose": "2 lengths each",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1757,7 +1693,6 @@
       ],
       "dose": "30 s",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1779,7 +1714,6 @@
       ],
       "dose": "20 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1802,7 +1736,6 @@
       ],
       "dose": "45 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1827,7 +1760,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -1851,7 +1783,6 @@
       ],
       "dose": "6/side",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1874,7 +1805,6 @@
       ],
       "dose": "30 s",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1895,7 +1825,6 @@
       ],
       "dose": "12 reps, 2 s hold",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -1919,7 +1848,6 @@
       ],
       "dose": "8/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -1943,7 +1871,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Chair"
@@ -1968,7 +1895,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -1992,7 +1918,6 @@
       ],
       "dose": "8/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2015,7 +1940,6 @@
       ],
       "dose": "8/side",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2038,7 +1962,6 @@
       ],
       "dose": "8/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2063,7 +1986,6 @@
       ],
       "dose": "8/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2089,7 +2011,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2114,7 +2035,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2137,7 +2057,6 @@
       ],
       "dose": "30–45 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Wall"
@@ -2161,7 +2080,6 @@
       ],
       "dose": "6/side, 3 s hold",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2184,7 +2102,6 @@
       ],
       "dose": "8/side",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2207,7 +2124,6 @@
       ],
       "dose": "20–30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2230,7 +2146,6 @@
       ],
       "dose": "30–45 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2255,7 +2170,6 @@
       ],
       "dose": "8 each",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2279,7 +2193,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2302,7 +2215,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2326,7 +2238,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2351,7 +2262,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Desk"
@@ -2375,7 +2285,6 @@
       ],
       "dose": "8–12 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2399,7 +2308,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2422,7 +2330,6 @@
       ],
       "dose": "10 steps each way",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2445,7 +2352,6 @@
       ],
       "dose": "15/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2470,7 +2376,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2493,7 +2398,6 @@
       ],
       "dose": "12/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -2517,7 +2421,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2541,7 +2444,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2566,7 +2468,6 @@
       ],
       "dose": "15–20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 3,
       "settings": [
         "Floor",
@@ -2591,7 +2492,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2614,7 +2514,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Wall"
@@ -2637,7 +2536,6 @@
       ],
       "dose": "8/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2661,7 +2559,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2686,7 +2583,6 @@
       ],
       "dose": "30–40 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -2708,7 +2604,6 @@
       ],
       "dose": "10 × 5 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2729,7 +2624,6 @@
       ],
       "dose": "5 × 10 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2754,7 +2648,6 @@
       ],
       "dose": "8 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Wall"
@@ -2779,7 +2672,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -2802,7 +2694,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2827,7 +2718,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2852,7 +2742,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2877,7 +2766,6 @@
       ],
       "dose": "30–40 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2901,7 +2789,6 @@
       ],
       "dose": "20 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2925,7 +2812,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2949,7 +2835,6 @@
       ],
       "dose": "20–30 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Floor"
@@ -2972,7 +2857,6 @@
       ],
       "dose": "20 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -2996,7 +2880,6 @@
       ],
       "dose": "8 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 3,
       "settings": [
         "Floor"
@@ -3019,7 +2902,6 @@
       ],
       "dose": "12/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3041,7 +2923,6 @@
       ],
       "dose": "30–45 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Desk"
@@ -3064,7 +2945,6 @@
       ],
       "dose": "12 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair"
@@ -3085,7 +2965,6 @@
       ],
       "dose": "5 × 8 s holds",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Desk",
@@ -3107,7 +2986,6 @@
       ],
       "dose": "5 × 8 s holds",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Desk"
@@ -3128,7 +3006,6 @@
       ],
       "dose": "2 rounds × 4 directions, 6 s each",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -3152,7 +3029,6 @@
       ],
       "dose": "10 reps",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Wall"
@@ -3177,7 +3053,6 @@
       ],
       "dose": "10 × 3 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair"
@@ -3199,7 +3074,6 @@
       ],
       "dose": "12/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -3221,7 +3095,6 @@
       ],
       "dose": "10 × 5 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -3245,7 +3118,6 @@
       ],
       "dose": "8/side",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3267,7 +3139,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3289,7 +3160,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 45,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -3313,7 +3183,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 45,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3333,9 +3202,8 @@
       "regions": [
         "Full"
       ],
-      "dose": "20 s each",
-      "per_side": false,
-      "block_seconds": 45,
+      "dose": "30 s/side",
+      "per_side": true,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3345,7 +3213,7 @@
       "equipment_optional": [],
       "micro_eligible": true,
       "counteracts": "narrow-base instability",
-      "instructions": "Stand with one foot directly in front of the other, heel touching toe, as if on a tightrope, arms at the sides. Hold, then swap which foot is in front. Look ahead, not down."
+      "instructions": "Stand with one foot directly in front of the other, heel touching toe, as if on a tightrope, arms at the sides. Look ahead, not down. Switch sides."
     },
     {
       "id": "BAL-05",
@@ -3357,7 +3225,6 @@
       ],
       "dose": "10 steps each way",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3379,7 +3246,6 @@
       ],
       "dose": "3 rounds/side",
       "per_side": true,
-      "block_seconds": 90,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3401,7 +3267,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3424,7 +3289,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 45,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3447,7 +3311,6 @@
       ],
       "dose": "2 rounds/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3469,7 +3332,6 @@
       ],
       "dose": "8/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3491,7 +3353,6 @@
       ],
       "dose": "5 × 5 s/side",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3514,7 +3375,6 @@
       ],
       "dose": "5/side",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3536,7 +3396,6 @@
       ],
       "dose": "3 × 10 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -3561,7 +3420,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -3585,7 +3443,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 3,
       "settings": [
         "Stand"
@@ -3609,7 +3466,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 3,
       "settings": [
         "Desk",
@@ -3633,7 +3489,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3656,7 +3511,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3680,7 +3534,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 3,
       "settings": [
         "Stand",
@@ -3704,7 +3557,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3728,7 +3580,6 @@
       ],
       "dose": "5/side",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 2,
       "settings": [
         "Chair"
@@ -3750,7 +3601,6 @@
       ],
       "dose": "30 s + 30 s eyes closed",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3773,7 +3623,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3795,7 +3644,6 @@
       ],
       "dose": "60 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3817,7 +3665,6 @@
       ],
       "dose": "30 s",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3836,9 +3683,8 @@
       "regions": [
         "Full"
       ],
-      "dose": "15 s each",
-      "per_side": false,
-      "block_seconds": 45,
+      "dose": "30 s/side",
+      "per_side": true,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -3849,7 +3695,7 @@
       "equipment_optional": [],
       "micro_eligible": true,
       "counteracts": "dependence on vision for balance",
-      "instructions": "Stand heel to toe as in the tandem stance, near a wall, and close the eyes. Feel the ankles and hips making small corrections. Open the eyes or touch the wall whenever needed, then continue. Swap the front foot."
+      "instructions": "Stand heel to toe as in the tandem stance, near a wall, and close the eyes. Feel the ankles and hips making small corrections. Open the eyes or touch the wall whenever needed, then continue. Switch sides."
     },
     {
       "id": "BAL-27",
@@ -3863,7 +3709,6 @@
       ],
       "dose": "6/side",
       "per_side": true,
-      "block_seconds": 75,
       "difficulty": 3,
       "settings": [
         "Stand"
@@ -3887,7 +3732,6 @@
       ],
       "dose": "3 × 10 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand"
@@ -3908,7 +3752,6 @@
       ],
       "dose": "3 each way",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand"
@@ -3929,7 +3772,6 @@
       ],
       "dose": "60 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -3951,7 +3793,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -3974,7 +3815,6 @@
       ],
       "dose": "20 s/side",
       "per_side": true,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -3997,7 +3837,6 @@
       ],
       "dose": "20 s each",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4020,7 +3859,6 @@
       ],
       "dose": "30 s",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4042,7 +3880,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4064,7 +3901,6 @@
       ],
       "dose": "8 cycles",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4086,7 +3922,6 @@
       ],
       "dose": "15 reps",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4108,7 +3943,6 @@
       ],
       "dose": "60 s",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4130,7 +3964,6 @@
       ],
       "dose": "30 s/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Desk"
@@ -4154,7 +3987,6 @@
       ],
       "dose": "10/side",
       "per_side": true,
-      "block_seconds": 60,
       "difficulty": 2,
       "settings": [
         "Stand",
@@ -4176,7 +4008,6 @@
       ],
       "dose": "20 s",
       "per_side": false,
-      "block_seconds": 20,
       "difficulty": 1,
       "settings": [
         "Stand",
@@ -4198,7 +4029,6 @@
       ],
       "dose": "30 s",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Any"
@@ -4220,7 +4050,6 @@
       ],
       "dose": "15 shifts",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Any"
@@ -4242,7 +4071,6 @@
       ],
       "dose": "30 s",
       "per_side": false,
-      "block_seconds": 30,
       "difficulty": 1,
       "settings": [
         "Any"
@@ -4263,7 +4091,6 @@
       ],
       "dose": "30–45 s",
       "per_side": false,
-      "block_seconds": 45,
       "difficulty": 1,
       "settings": [
         "Chair"
@@ -4284,7 +4111,6 @@
       ],
       "dose": "20 s",
       "per_side": false,
-      "block_seconds": 20,
       "difficulty": 1,
       "settings": [
         "Any"
@@ -4305,7 +4131,6 @@
       ],
       "dose": "6–8 breaths",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -4327,7 +4152,6 @@
       ],
       "dose": "4 rounds",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -4349,7 +4173,6 @@
       ],
       "dose": "6 breaths",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -4372,7 +4195,6 @@
       ],
       "dose": "8 breaths",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor"
@@ -4396,7 +4218,6 @@
       ],
       "dose": "8 breaths",
       "per_side": false,
-      "block_seconds": 75,
       "difficulty": 1,
       "settings": [
         "Floor",
@@ -4421,7 +4242,6 @@
       ],
       "dose": "8 breaths",
       "per_side": false,
-      "block_seconds": 60,
       "difficulty": 1,
       "settings": [
         "Chair",
@@ -4837,12 +4657,13 @@
   ],
   "notes": [
     "Regions: 'Core' is always written 'L-spine/Core', and a full-spine movement lists both 'T-spine' and 'L-spine/Core'.",
-    "block_seconds is the scheduling unit; dose is display text.",
+    "Every movement runs a minute, thirty seconds a side when per_side is true; dose is display text.",
     "Routine block 'note' carries per-routine adjustments (e.g. 'trim to 60', 'one direction only').",
     "History: v2 expanded every description into brief in-app instructions (enough for someone unfamiliar with the movement to do it imperfectly).",
     "History: v3 added the interval presets and the 1-minute micro-break and flagged the movements suitable for it with a Micro tag.",
     "History: v4 expands the balance bucket (13 → 29) with yoga-derived balance-and-strength postures, adds a balance-focused sample routine, and separates each header line from its instructions.",
     "History: v4.1 marks what each movement cannot be done without (floor, wall, stairs), so a user without one is never served it, and adds twelve core movements to the strength bucket (STR-39–STR-50).",
-    "History: v4.2 groups near-duplicates into families, so two versions of the same exercise are never served together, runs alternating movements and two hand movements as one block rather than one side at a time, and adds fifteen movements, including the first for the arms (FLX-39–FLX-44, STR-51–STR-58, BAL-30)."
+    "History: v4.2 groups near-duplicates into families, so two versions of the same exercise are never served together, runs alternating movements and two hand movements as one block rather than one side at a time, and adds fifteen movements, including the first for the arms (FLX-39–FLX-44, STR-51–STR-58, BAL-30).",
+    "History: v4.3 splits four movements that held one side and then the other into sides (CIR-05 ankle pumps and circles, FLX-33 child's pose with side reach, BAL-04 and BAL-26 tandem stance), and drops block_seconds, which had stopped setting how long a movement runs."
   ]
 }

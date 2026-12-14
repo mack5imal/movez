@@ -317,7 +317,7 @@ final class LaunchStateTests: XCTestCase {
 
         XCTAssertNotNil(library)
         XCTAssertTrue(presenter.errors.isEmpty)
-        XCTAssertEqual(library?.version, "4.2")
+        XCTAssertEqual(library?.version, "4.3")
         XCTAssertEqual(library?.movements.count, 174)
     }
 

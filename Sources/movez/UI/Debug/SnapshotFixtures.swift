@@ -242,7 +242,6 @@ extension SnapshotFixtures {
             regions: [.shoulder],
             dose: "30 s each way",
             perSide: false,
-            blockSeconds: 60,
             difficulty: 1,
             settings: [.stand],
             requires: [],

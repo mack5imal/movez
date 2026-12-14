@@ -9,7 +9,6 @@ struct Movement: Codable, Identifiable, Hashable {
     let regions: [Region]
     let dose: String
     let perSide: Bool
-    let blockSeconds: Int
     let difficulty: Int
     let settings: [MovementSetting]
     /// What it cannot be done without. Required in the JSON, so an untagged movement fails to load
@@ -26,7 +25,6 @@ struct Movement: Codable, Identifiable, Hashable {
         case id, name, bucket, dose, difficulty, settings, requires, family, counteracts, instructions, regions
         case bucketName = "bucket_name"
         case perSide = "per_side"
-        case blockSeconds = "block_seconds"
         case equipmentOptional = "equipment_optional"
         case microEligible = "micro_eligible"
     }
