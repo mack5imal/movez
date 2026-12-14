@@ -318,7 +318,7 @@ public sealed class PanelViewModel : INotifyPropertyChanged
         _ => null,
     };
 
-    public string Eyebrow => EyebrowLabel is { } label ? ModeBadge.Text(ModeDefinition, label) : "";
+    public string Eyebrow => EyebrowLabel is { } label ? ModeBadge.TextFor(ModeDefinition, label) : "";
 
     public string Title => Phase switch
     {

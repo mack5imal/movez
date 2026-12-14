@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using Movez.Core.App;
 
@@ -8,6 +9,8 @@ namespace Movez.App;
 /// tray app. <c>--smoke</c> mirrors the Mac binary's headless check: it proves the exe launches and
 /// that the shared resources were embedded, then exits 0 without creating any window.
 /// <c>--ci-probe</c> records the desktop Windows CI runs on (see <see cref="Debug.CiProbe"/>).
+/// <c>--snapshot</c> renders surfaces offscreen (see <see cref="Debug.SnapshotRenderer"/>) and
+/// <c>--font-check</c> reports the face each text style resolves to (see <see cref="Debug.FontCheck"/>).
 /// </summary>
 internal static class Program
 {
@@ -25,6 +28,19 @@ internal static class Program
             return Debug.CiProbe.Run(args);
         }
 
+        if (arguments.FontCheck)
+        {
+            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            return RunFontCheck(arguments.Out);
+        }
+
+        if (arguments.Snapshot is { } surface)
+        {
+            // The Application registers the pack scheme the embedded fonts are read through.
+            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            return Debug.SnapshotRenderer.RunCli(surface, arguments.Out, Console.Out, Console.Error);
+        }
+
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         application.Startup += (_, _) => application.Shutdown(0);
         return application.Run();
@@ -38,5 +54,24 @@ internal static class Program
     {
         string[] names = [MovezResources.MovementLibrary, MovezResources.StrengthLibrary, MovezResources.HealthAndSafety];
         return names.All(name => MovezResources.ReadBytes(name).Length > 0) ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Runs the font check to standard output and, given a folder, to its <c>font-check.txt</c>
+    /// as well, since a GUI exe's output is only seen when the caller redirects it. 0 when every
+    /// style resolved to Manrope at its weight, 1 otherwise.
+    /// </summary>
+    private static int RunFontCheck(string? folder)
+    {
+        using var report = new StringWriter();
+        var ok = Debug.FontCheck.Run(report);
+        Console.Out.Write(report.ToString());
+        Console.Out.Flush();
+        if (folder is not null)
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "font-check.txt"), report.ToString());
+        }
+        return ok ? 0 : 1;
     }
 }

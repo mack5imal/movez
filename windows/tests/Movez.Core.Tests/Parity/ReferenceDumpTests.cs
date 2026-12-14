@@ -15,7 +15,9 @@ public sealed class ReferenceDumpTests
     [Trait("Category", "Fixture")]
     public void testTheTimelinesFixtureRoundTripsThroughThePrettyWriter()
     {
-        var text = File.ReadAllText(TimelineReplayTests.FixturePath);
+        // A Windows checkout turns the committed LF endings into CRLF; the writer always ends a
+        // line with LF, as the Mac encoder does, so the file is compared as committed.
+        var text = File.ReadAllText(TimelineReplayTests.FixturePath).Replace("\r\n", "\n", StringComparison.Ordinal);
         using var document = JsonDocument.Parse(text);
         Assert.Equal(text, ReferenceJson.From(document.RootElement).PrettyText);
     }

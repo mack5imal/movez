@@ -4,20 +4,51 @@ using Movez.Core.Strength;
 
 namespace Movez.Core.UI.DesignSystem;
 
-/// <summary>
-/// What a screen reader says for a timer disc. The Mac's <c>TimerDisc</c> view writes this as its
-/// VoiceOver label; the Windows view writes the same words as its UI Automation name.
-/// </summary>
-public static class TimerDisc
-{
-    /// <summary>"0:42, NEXT →": what is read when the disc is the button that advances.</summary>
-    public static string Announcement(string numerals, string? label) =>
-        string.IsNullOrEmpty(label) ? numerals : $"{numerals}, {label}";
-}
-
 /// <summary>The sequence strip's spoken names, one per block: the words of Swift's <c>SequenceStrip</c>.</summary>
 public sealed record SequenceStrip(IReadOnlyList<StripItem> Items)
 {
+    /// <summary>The end state paints every column accent, with nothing struck through.</summary>
+    public bool AllAccent { get; init; }
+
+    /// <summary>
+    /// One line per name, cut with an ellipsis, as a strength break's strip is drawn. The Movement
+    /// strip keeps its two lines that shrink, so its screens stay as they were.
+    /// </summary>
+    public bool TruncatesNames { get; init; }
+
+    /// <summary>The share of a column's 3 pt rule drawn in accent. A per-side block in progress fills only its half.</summary>
+    public double AccentShare(StripItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (AllAccent)
+        {
+            return 1;
+        }
+        return item.State switch
+        {
+            StripItemState.Current => item.SideIndex is { } side ? (side == 0 ? 0.5 : 1) : 1,
+            _ => 0,
+        };
+    }
+
+    /// <summary>The heading's and the name's colour.</summary>
+    public MovezColor NumberColor(StripItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (AllAccent)
+        {
+            return Tokens.Text;
+        }
+        return item.State == StripItemState.Current ? Tokens.Text : Tokens.Text3;
+    }
+
+    /// <summary>A finished block's name is struck through, except in the end state.</summary>
+    public bool StrikesThrough(StripItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.State == StripItemState.Done && !AllAccent;
+    }
+
     /// <summary>"March in place, block 1 of 4, current": read from standing distance, or not at all.</summary>
     public string Announcement(StripItem item)
     {
@@ -49,6 +80,12 @@ public sealed record RepMeter(RepPacerState State, bool ReduceMotion = false)
     /// fill itself has no words. The same with or without motion.
     /// </summary>
     public string Announcement => State.Counter;
+
+    /// <summary>What the meter draws for its state.</summary>
+    public RepMeterLook Look => RepMeterLook.Make(State, ReduceMotion);
+
+    /// <summary>The counter's colour: accent while it says "Switch sides", text otherwise.</summary>
+    public MovezColor CounterColour => State.Stage == RepPacerState.StageKind.SwitchSides ? Tokens.Accent : Tokens.Text;
 }
 
 /// <summary>The mode control's rules that do not depend on drawing: Swift's <c>ModeSegmentedControl</c>'s statics.</summary>

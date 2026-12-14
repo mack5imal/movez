@@ -999,3 +999,25 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     `ModeSegmentedControl`), so the accessibility tests run on any machine. The notice date reads
     "26 Oct 2026" in the invariant culture whatever the PC's, where the Mac follows the user's
     locale; the menu's shortcut labels keep the Mac's glyphs until the Windows menu draws its own.
+
+100. **Windows redraws the Mac's SF Symbols as vectors and draws the design system itself (Windows
+    only).** SF Symbols exist only on Apple platforms, and the Mac uses seven of them in six places
+    under `Sources/movez/UI`: `chevron.up.chevron.down` (the select field, 9 pt semibold),
+    `chevron.right` (the dropdown's "more" row, 9 pt semibold, and the closed debug disclosure,
+    8 pt semibold), `chevron.down` (the open debug disclosure, 8 pt semibold), `plus` and `minus`
+    (the custom-length stepper, 10 pt bold), `magnifyingglass` (the library search, 11 pt
+    semibold) and `xmark` (removing a fullscreen exception, 10 pt bold). `Movez.App/DesignSystem/
+    Symbols.cs` draws each as a round-capped stroke at SF Symbols' proportions for its point size,
+    thickened with its weight, so it reads the same at the sizes used; no symbol font is shipped.
+    The rest of `UI/DesignSystem/` is ported the same way: the tokens, type scale, mode glyphs,
+    badge words, disc, strip and rep-meter rules live in `Movez.Core` under their Swift names (a
+    test reads `Tokens.swift` and finds every token there with its value), and the WPF controls
+    only paint them. WPF has no letter spacing and cannot draw the variable font, so `MovezText`
+    lays text out itself from five static Manrope faces cut at build time, tracking each character
+    from its kerned position, in Ideal formatting with grayscale antialiasing and layout rounding,
+    since macOS has no subpixel antialiasing. `Movez.exe --snapshot` renders a surface offscreen at
+    192 DPI, twice its point size as the Mac's snapshots are, and skips with a line any surface
+    whose view is not built yet; `Movez.exe --font-check` proves from the published exe that every
+    style resolves to Manrope at its weight with no faked bold. Swift's static
+    `ModeBadge.text(for:label:inCapitals:)` is `ModeBadge.TextFor` and `RepMeterLook.fillHeight(for:)`
+    is `FillHeightFor`, because C# cannot give a member and a method one name.

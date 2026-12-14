@@ -11,9 +11,10 @@ namespace Movez.Core.App;
 /// <item><c>--overlay-hygiene</c> opens the break overlay on every screen and reports window state.</item>
 /// <item><c>--panel-hygiene</c> shows each floating panel and reports activation state.</item>
 /// </list>
-/// Windows adds two: <c>--data-dir &lt;folder&gt;</c>, which keeps the state, history and settings
-/// in that folder instead of <c>%APPDATA%\Movez</c>, and <c>--ci-probe</c>, which records the
-/// desktop Windows CI runs on.
+/// Windows adds three: <c>--data-dir &lt;folder&gt;</c>, which keeps the state, history and settings
+/// in that folder instead of <c>%APPDATA%\Movez</c>, <c>--ci-probe</c>, which records the
+/// desktop Windows CI runs on, and <c>--font-check</c>, which reports the face every text style
+/// resolves to (with <c>--out</c>, also into that folder's <c>font-check.txt</c>).
 /// </remarks>
 public sealed class LaunchArguments
 {
@@ -54,6 +55,9 @@ public sealed class LaunchArguments
                 case "--ci-probe":
                     CiProbe = true;
                     break;
+                case "--font-check":
+                    FontCheck = true;
+                    break;
                 default:
                     break;
             }
@@ -78,6 +82,8 @@ public sealed class LaunchArguments
     public string? DataDir { get; }
 
     public bool CiProbe { get; }
+
+    public bool FontCheck { get; }
 
     /// <summary>True when the process was launched to do one job and exit rather than to sit in the tray.</summary>
     public bool IsHeadless => Smoke || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe;

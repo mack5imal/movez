@@ -1,0 +1,325 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Media;
+using Movez.Core.UI.DesignSystem;
+
+namespace Movez.App.DesignSystem;
+
+/// <summary>One stretch of a <see cref="MovezText"/> in its own style and colour.</summary>
+public sealed record TextSpan(string Text, MovezTextStyle Style, MovezColor Color);
+
+/// <summary>
+/// Text in one of the house styles, in one of the house colours. The port of Swift's
+/// <c>MovezText</c> and its <c>movezType</c> modifier.
+/// </summary>
+/// <remarks>
+/// A WPF <c>TextBlock</c> has no letter spacing, and the handoff tracks its eyebrows, names and
+/// numerals, so this element lays its text out itself with <see cref="FormattedText"/>, which
+/// shapes and kerns as DirectWrite does. Untracked text is drawn as one formatted block, wrapped to
+/// the width it is given, with the style's line box (<see cref="MovezFonts.LineBox"/>). Tracked
+/// text is wrapped by words and each line is drawn a character at a time, each character placed
+/// where the kerned line puts it plus the tracking so far, which is what Core Text's tracking does.
+/// Text is formatted in Ideal mode so glyph positions match the Mac's unhinted layout; the
+/// renderer sets grayscale antialiasing on the root, since macOS has no subpixel antialiasing.
+/// </remarks>
+public sealed class MovezText : FrameworkElement
+{
+    private const double Unbounded = 1_000_000;
+
+    private readonly List<TextSpan> spans;
+    private List<string> trackedLines = [];
+    private FormattedText? block;
+    private double scale = 1;
+
+    // The width the last measure asked for, before layout rounding took a fraction of a pixel off it.
+    private double measuredWidth;
+
+    /// <summary>
+    /// How far short of its measured width the text may be arranged and still lay out at that
+    /// width. Layout rounding can take up to half a pixel off a desired size; without this a line
+    /// that fitted when measured would wrap or truncate when arranged, which SwiftUI never does.
+    /// </summary>
+    private const double RoundingTolerance = 1;
+
+    public MovezText(
+        string content,
+        MovezTextStyle style,
+        MovezColor? color = null,
+        TextAlignment alignment = TextAlignment.Left,
+        int? lineLimit = null,
+        double minimumScaleFactor = 1)
+        : this([new TextSpan(style.Uppercase ? content.ToUpperInvariant() : content, style, color ?? Tokens.Text)],
+               alignment, lineLimit, minimumScaleFactor)
+    {
+    }
+
+    /// <summary>Several spans set as one paragraph, as Swift concatenates <c>Text</c> values.</summary>
+    public MovezText(IReadOnlyList<TextSpan> spans, TextAlignment alignment = TextAlignment.Left, int? lineLimit = null,
+        double minimumScaleFactor = 1)
+    {
+        ArgumentNullException.ThrowIfNull(spans);
+        this.spans = [.. spans];
+        Alignment = alignment;
+        LineLimit = lineLimit;
+        MinimumScaleFactor = minimumScaleFactor;
+        SnapsToDevicePixels = false;
+        // Text hugs its words, as SwiftUI's does; a frame around it decides where it sits.
+        HorizontalAlignment = HorizontalAlignment.Left;
+        VerticalAlignment = VerticalAlignment.Top;
+    }
+
+    /// <summary>The words as drawn, uppercased already when the style asks for capitals.</summary>
+    public string Content => string.Concat(spans.Select(span => span.Text));
+
+    /// <summary>The first span's style, which sets the line box for the paragraph.</summary>
+    public MovezTextStyle TextStyle => spans[0].Style;
+
+    public TextAlignment Alignment { get; }
+
+    /// <summary>Null lets the text wrap onto as many lines as it needs.</summary>
+    public int? LineLimit { get; }
+
+    /// <summary>
+    /// Below 1, text too long for its lines shrinks towards this fraction of its size instead of
+    /// being cut off with an ellipsis.
+    /// </summary>
+    public double MinimumScaleFactor { get; }
+
+    public bool Underline { get; init; }
+
+    /// <summary>A strikethrough in this colour, as a finished strip block draws its name.</summary>
+    public MovezColor? Strikethrough { get; init; }
+
+    private bool Tracked => spans.Count == 1 && TextStyle.Tracking != 0;
+
+    private MovezTextStyle ScaledStyle => TextStyle with { Size = TextStyle.Size * scale };
+
+    /// <summary>The distance from the element's top to the first line's baseline.</summary>
+    public double FirstBaseline
+    {
+        get
+        {
+            var style = ScaledStyle;
+            var typeface = MovezFonts.Typeface(style);
+            return typeface.TryGetGlyphTypeface(out var glyphs)
+                ? glyphs.Baseline * style.Size
+                : style.Size * MovezFonts.NaturalLineRatio * 0.8;
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var width = double.IsInfinity(availableSize.Width) ? Unbounded : Math.Max(0, availableSize.Width);
+        scale = 1;
+        var size = Layout(width);
+        if (MinimumScaleFactor < 1 && LineLimit is { } limit)
+        {
+            // Shrink in hundredths until the text fits its lines, as SwiftUI's minimumScaleFactor does.
+            while (scale > MinimumScaleFactor && LineCount(width) > limit)
+            {
+                scale = Math.Max(MinimumScaleFactor, scale - 0.01);
+                size = Layout(width);
+            }
+        }
+        measuredWidth = size.Width;
+        return size;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var width = finalSize.Width < measuredWidth && measuredWidth - finalSize.Width <= RoundingTolerance
+            ? measuredWidth
+            : finalSize.Width;
+        Layout(width);
+        return finalSize;
+    }
+
+    private int LineCount(double width)
+    {
+        if (Tracked)
+        {
+            return WrapTracked(width).Count;
+        }
+        var probe = Format(width, limitLines: false);
+        return (int)Math.Round(probe.Height / MovezFonts.LineBox(ScaledStyle));
+    }
+
+    private Size Layout(double width)
+    {
+        var style = ScaledStyle;
+        if (Tracked)
+        {
+            block = null;
+            trackedLines = WrapTracked(width);
+            if (LineLimit is { } limit && trackedLines.Count > limit)
+            {
+                trackedLines = [.. trackedLines.Take(limit)];
+            }
+            var widest = trackedLines.Count == 0 ? 0 : trackedLines.Max(TrackedWidth);
+            return new Size(Math.Min(widest, width), Math.Max(1, trackedLines.Count) * MovezFonts.LineBox(style));
+        }
+
+        block = Format(width, limitLines: true);
+        var lines = Math.Max(1, (int)Math.Round(block.Height / MovezFonts.LineBox(style)));
+        // SwiftUI adds the line spacing between lines, never after the last one.
+        var height = lines * (MovezFonts.LineBox(style) - MovezFonts.LineSpacing(style)) + (lines - 1) * MovezFonts.LineSpacing(style);
+        var blockWidth = width >= Unbounded ? block.WidthIncludingTrailingWhitespace : Math.Min(width, block.WidthIncludingTrailingWhitespace);
+        return new Size(Math.Ceiling(blockWidth * 100) / 100, height);
+    }
+
+    private FormattedText Format(double width, bool limitLines)
+    {
+        var first = spans[0];
+        var style = ScaledStyle;
+        var text = new FormattedText(
+            Content,
+            CultureInfo.InvariantCulture,
+            FlowDirection.LeftToRight,
+            MovezFonts.Typeface(style),
+            style.Size,
+            TokenBrushes.Brush(first.Color),
+            null,
+            TextFormattingMode.Ideal,
+            PixelsPerDip)
+        {
+            LineHeight = MovezFonts.LineBox(style),
+            TextAlignment = Alignment,
+        };
+        if (width < Unbounded)
+        {
+            text.MaxTextWidth = Math.Max(1, width);
+        }
+        if (limitLines && LineLimit is { } limit)
+        {
+            text.MaxLineCount = limit;
+            text.Trimming = TextTrimming.CharacterEllipsis;
+        }
+
+        var start = 0;
+        foreach (var span in spans)
+        {
+            if (span.Text.Length > 0)
+            {
+                text.SetFontWeight(MovezFonts.Weight(span.Style.Weight), start, span.Text.Length);
+                text.SetFontSize(span.Style.Size * scale, start, span.Text.Length);
+                text.SetForegroundBrush(TokenBrushes.Brush(span.Color), start, span.Text.Length);
+            }
+            start += span.Text.Length;
+        }
+        if (Underline)
+        {
+            text.SetTextDecorations(TextDecorations.Underline);
+        }
+        if (Strikethrough is { } strike)
+        {
+            var decoration = new TextDecoration(TextDecorationLocation.Strikethrough, new Pen(TokenBrushes.Brush(strike), 1), 0,
+                TextDecorationUnit.FontRecommended, TextDecorationUnit.Pixel);
+            text.SetTextDecorations(new TextDecorationCollection([decoration]));
+        }
+        return text;
+    }
+
+    private double PixelsPerDip => VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
+    /// <summary>A line set without tracking, for its kerned character positions.</summary>
+    private FormattedText Plain(string line) => new(
+        line,
+        CultureInfo.InvariantCulture,
+        FlowDirection.LeftToRight,
+        MovezFonts.Typeface(ScaledStyle),
+        ScaledStyle.Size,
+        TokenBrushes.Brush(spans[0].Color),
+        null,
+        TextFormattingMode.Ideal,
+        PixelsPerDip);
+
+    /// <summary>Core Text adds the tracking after every character, the last one included.</summary>
+    private double TrackedWidth(string line) =>
+        Plain(line).WidthIncludingTrailingWhitespace + line.Length * ScaledStyle.Tracking;
+
+    /// <summary>Greedy word wrap, measuring each candidate line with its tracking.</summary>
+    private List<string> WrapTracked(double width)
+    {
+        var lines = new List<string>();
+        foreach (var paragraph in Content.Split('\n'))
+        {
+            var current = "";
+            foreach (var word in paragraph.Split(' '))
+            {
+                var candidate = current.Length == 0 ? word : current + " " + word;
+                if (current.Length > 0 && TrackedWidth(candidate) > width)
+                {
+                    lines.Add(current);
+                    current = word;
+                }
+                else
+                {
+                    current = candidate;
+                }
+            }
+            lines.Add(current);
+        }
+        return lines;
+    }
+
+    /// <summary>Text that overhangs its frame is drawn whole, as SwiftUI draws it.</summary>
+    protected override Geometry? GetLayoutClip(Size layoutSlotSize) => null;
+
+    protected override void OnRender(DrawingContext drawingContext)
+    {
+        ArgumentNullException.ThrowIfNull(drawingContext);
+        if (block is not null)
+        {
+            var x = Alignment switch
+            {
+                // A block wider than the element (MaxTextWidth unset) is placed by its own width.
+                TextAlignment.Center when block.MaxTextWidth == 0 => (ActualWidth - block.WidthIncludingTrailingWhitespace) / 2,
+                TextAlignment.Right when block.MaxTextWidth == 0 => ActualWidth - block.WidthIncludingTrailingWhitespace,
+                _ => 0,
+            };
+            if (block.MaxTextWidth > 0 && Math.Abs(block.MaxTextWidth - ActualWidth) > RoundingTolerance && ActualWidth > 0)
+            {
+                block.MaxTextWidth = ActualWidth;
+            }
+            drawingContext.DrawText(block, new Point(x, 0));
+            return;
+        }
+
+        var style = ScaledStyle;
+        var lineBox = MovezFonts.LineBox(style);
+        var brush = TokenBrushes.Brush(spans[0].Color);
+        for (var row = 0; row < trackedLines.Count; row++)
+        {
+            var line = trackedLines[row];
+            var plain = Plain(line);
+            var lineWidth = TrackedWidth(line);
+            var originX = Alignment switch
+            {
+                TextAlignment.Center => (ActualWidth - lineWidth) / 2,
+                TextAlignment.Right => ActualWidth - lineWidth,
+                _ => 0,
+            };
+            var y = row * lineBox;
+            for (var index = 0; index < line.Length; index++)
+            {
+                var character = line[index].ToString();
+                if (character == " ")
+                {
+                    continue;
+                }
+                var bounds = plain.BuildHighlightGeometry(new Point(0, 0), index, 1)?.Bounds ?? Rect.Empty;
+                var left = bounds.IsEmpty ? 0 : bounds.Left;
+                var glyph = new FormattedText(character, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    MovezFonts.Typeface(style), style.Size, brush, null, TextFormattingMode.Ideal, PixelsPerDip);
+                drawingContext.DrawText(glyph, new Point(originX + left + index * style.Tracking, y));
+            }
+            if (Underline || Strikethrough is not null)
+            {
+                var baseline = y + FirstBaseline;
+                var lineY = Underline ? baseline + style.Size * 0.1 : baseline - style.Size * 0.3;
+                var pen = new Pen(Strikethrough is { } strike ? TokenBrushes.Brush(strike) : brush, 1);
+                drawingContext.DrawLine(pen, new Point(originX, lineY), new Point(originX + lineWidth, lineY));
+            }
+        }
+    }
+}

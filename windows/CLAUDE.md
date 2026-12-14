@@ -47,6 +47,9 @@ without touching HEAD, the index or any local branch. It exits 0 when `restore`,
 `windows-11-arm`; every other step's outcome is in `build/windows-ci/latest/summary.json`. A later
 check plugs in by adding `windows/scripts/ci/<step>.ps1` for its placeholder step (`render`,
 `compare`, `overlay-hygiene`, `panel-hygiene`, `signals`, `smoke`), which is skipped until then.
+The `render` step (`scripts/ci/render.ps1`) runs `Movez.exe --font-check` from the published exe
+and `Movez.exe --snapshot all --out win-snapshots`, uploaded as the `win-snapshots` artifact beside
+the Mac's `mac-snapshots`; surfaces whose WPF view is not built yet are skipped with a line.
 `Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
 WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
 classic Notepad is present and the render tier is 2.

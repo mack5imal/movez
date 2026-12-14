@@ -217,6 +217,15 @@ jobs:
           path: build/windows-results/
           if-no-files-found: warn
 
+      # The render step's pictures, for ci-wait.sh to set beside the Mac's mac-snapshots.
+      - name: upload-win-snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-snapshots
+          path: win-snapshots/
+          if-no-files-found: warn
+
       - name: upload-movez-win-x64
         if: always()
         uses: actions/upload-artifact@v4
