@@ -884,3 +884,18 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     replay both files in UTC. Two values are deliberately not written out: the shared libraries
     and the health and safety notice are `"<shared:TypeName>"`, since both apps load the same
     repo file, and closures and framework objects are `"<opaque:TypeName>"`.
+
+92. **The Windows loader decodes the libraries by Swift's rules and words only its decoding
+    errors its own way (Windows only).** `windows/src/Movez.Core/Library/` decodes both libraries
+    by hand over `System.Text.Json`, property by property in the order Swift's synthesized
+    `Codable` initializers decode them, with Swift's strictness: a missing required key, a null, a
+    wrong type or an unknown enum raw value is refused, unknown keys are ignored, and movements
+    stay in file order. Validation runs the same checks in the same order and its messages are
+    byte-identical to the Mac's, formatted in the invariant culture. The one difference is the
+    text after "could not be decoded:", which on the Mac is Swift's own description of a
+    `DecodingError`; the Windows text names the same case and coding path in plain words, because
+    copying the Swift standard library's debug formatting would tie the port to it for a message
+    only a broken install ever shows. Day keys use an explicit `GregorianCalendar` and the
+    invariant culture in local time, so a Thai or German Windows install seeds every break exactly
+    as the Mac does, and dates are `DateTimeOffset` with a `TimeZoneInfo` where Swift passes a
+    `Calendar`, whose only other setting, the Gregorian calendar, is fixed.
