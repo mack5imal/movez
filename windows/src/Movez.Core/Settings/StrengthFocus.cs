@@ -56,3 +56,23 @@ public static class StrengthEquipmentDisplay
         _ => throw new ArgumentOutOfRangeException(nameof(equipment), equipment, null),
     };
 }
+
+/// <summary>What the first-switch setup asks for, saved together when the user confirms it.</summary>
+public sealed record StrengthSetupChoices
+{
+    /// <summary>May be empty: a bodyweight-only setup is allowed (the spec overrides the design here).</summary>
+    public IReadOnlySet<StrengthEquipment> Equipment { get; set; } = new HashSet<StrengthEquipment>();
+
+    public bool SolidWallNearby { get; set; } = true;
+
+    public int BreaksPerDay { get; set; } = SettingsStore.StrengthBreaksDefault;
+
+    public int DifficultyCap { get; set; } = SettingsStore.StrengthDifficultyDefault;
+
+    /// <summary>Swift compares the equipment as a set, so this does too.</summary>
+    public bool Equals(StrengthSetupChoices? other) =>
+        other is not null && Equipment.SetEquals(other.Equipment) && SolidWallNearby == other.SolidWallNearby
+        && BreaksPerDay == other.BreaksPerDay && DifficultyCap == other.DifficultyCap;
+
+    public override int GetHashCode() => HashCode.Combine(Equipment.Count, SolidWallNearby, BreaksPerDay, DifficultyCap);
+}
