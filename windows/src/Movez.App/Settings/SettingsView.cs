@@ -31,6 +31,12 @@ public sealed class SettingsScreen : Border
     private readonly ViewMemory memory = new();
     private bool rebuildQueued;
 
+    /// <summary>A change other than the debug inspector's is waiting, so the next redraw must be whole.</summary>
+    private bool fullRebuildPending;
+
+    /// <summary>Where the debug section's content sits in the current tree; null while it is collapsed.</summary>
+    private Border? debugHost;
+
     /// <param name="viewModel">What the window shows.</param>
     /// <param name="height">
     /// The window is a fixed 700 tall; only the debug snapshot renders it longer, so the whole
@@ -63,8 +69,18 @@ public sealed class SettingsScreen : Border
     /// A burst of changes (a sheet closing and the store it wrote republishing) is drawn once, on
     /// the next turn of the dispatcher, so a control is never replaced inside its own click.
     /// </summary>
+    /// <remarks>
+    /// The debug inspector republishes with every coordinator publish, about every two seconds
+    /// while it is open. Replacing the whole window that often would drop a scroller's drag, strand
+    /// an open select menu and re-enumerate processes under the exceptions sheet, so a burst that
+    /// is only the inspector's redraws just the debug section in place.
+    /// </remarks>
     private void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName != nameof(SettingsViewModel.Debug))
+        {
+            fullRebuildPending = true;
+        }
         if (rebuildQueued)
         {
             return;
@@ -73,8 +89,26 @@ public sealed class SettingsScreen : Border
         Dispatcher.BeginInvoke(() =>
         {
             rebuildQueued = false;
-            Rebuild();
+            var full = fullRebuildPending || debugHost is null;
+            fullRebuildPending = false;
+            if (full)
+            {
+                Rebuild();
+            }
+            else
+            {
+                RefreshDebug();
+            }
         });
+    }
+
+    /// <summary>Replaces only the debug section's content; the inspector's scroll offset is kept in <see cref="memory"/>.</summary>
+    private void RefreshDebug()
+    {
+        if (debugHost is not null)
+        {
+            debugHost.Child = SettingsView.DebugContent(viewModel, memory);
+        }
     }
 
     private void Rebuild()
@@ -85,7 +119,7 @@ public sealed class SettingsScreen : Border
         column.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         column.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var title = TitleBar("Movez settings");
-        var sections = new ScrollArea(SettingsView.Build(viewModel, memory), memory.Offset("settings"),
+        var sections = new ScrollArea(SettingsView.Build(viewModel, memory, out debugHost), memory.Offset("settings"),
             offset => memory.Remember("settings", offset));
         var footer = SettingsFooter.Build(viewModel);
         Grid.SetRow(sections, 1);
@@ -191,8 +225,13 @@ internal sealed class CentringPanel : Panel
 /// </summary>
 public static class SettingsView
 {
-    public static FrameworkElement Build(SettingsViewModel viewModel, ViewMemory memory)
+    /// <param name="debugHost">
+    /// The container the debug section's content is placed in, so the window can refresh that alone
+    /// when only the inspector changes; null when the section is collapsed.
+    /// </param>
+    public static FrameworkElement Build(SettingsViewModel viewModel, ViewMemory memory, out Border? debugHost)
     {
+        debugHost = null;
         ArgumentNullException.ThrowIfNull(viewModel);
         ArgumentNullException.ThrowIfNull(memory);
         var settings = viewModel.Settings;
@@ -211,9 +250,9 @@ public static class SettingsView
         if (settings.DebugExpanded)
         {
             parts.Add(SettingsSection.Rule());
-            parts.Add(SettingsSection.Make("Debug", viewModel.Debug is { } debug
-                ? DebugSection.Build(debug, viewModel.DebugActions, memory)
-                : DebugContainer()));
+            // A bare border adds nothing to the layout; it is only a place to swap the content.
+            debugHost = new Border { Child = DebugContent(viewModel, memory) };
+            parts.Add(SettingsSection.Make("Debug", debugHost));
         }
         foreach (var part in parts)
         {
@@ -224,6 +263,19 @@ public static class SettingsView
         var padded = Layout.Pad(stack, Layout.Insets(24, 32, 24, 32));
         padded.HorizontalAlignment = HorizontalAlignment.Stretch;
         return padded;
+    }
+
+    /// <summary>The debug section's content: the tools when there are any, otherwise the empty container.</summary>
+    public static FrameworkElement DebugContent(SettingsViewModel viewModel, ViewMemory memory)
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+        ArgumentNullException.ThrowIfNull(memory);
+        var content = viewModel.Debug is { } debug
+            ? DebugSection.Build(debug, viewModel.DebugActions, memory)
+            : DebugContainer();
+        // The section stretches its rows; the content inside the host must stretch the same way.
+        content.HorizontalAlignment = HorizontalAlignment.Stretch;
+        return content;
     }
 
     private static Grid Mode(SettingsViewModel viewModel) =>
