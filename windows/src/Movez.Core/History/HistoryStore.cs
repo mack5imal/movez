@@ -17,6 +17,12 @@ public sealed record MovementCompletion(string MovementId, DateTimeOffset At, in
 /// </remarks>
 public sealed class HistoryStore
 {
+    /// <summary>
+    /// Completions of a difficulty-2 peer that unlock a difficulty-3 movement, shared by both modes
+    /// so that they ask for the same amount of practice.
+    /// </summary>
+    public const int DifficultyUnlockThreshold = 5;
+
     private readonly List<MovementCompletion> completions = [];
     private readonly TimeZoneInfo timeZone;
 
