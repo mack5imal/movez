@@ -1,11 +1,13 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Movez.App.DesignSystem;
 using Movez.App.MenuBar;
 using Movez.Core.Debug.Fixtures;
 using Movez.Core.UI.DesignSystem;
+using Movez.Core.UI.MenuBar;
 
 namespace Movez.App.Tests.MenuBar;
 
@@ -66,6 +68,86 @@ public sealed class MenuBarViewTests
         Assert.Equal(TaskbarTheme.Dark, TaskbarThemes.FromValue(0));
         Assert.Equal(TaskbarTheme.Dark, TaskbarThemes.FromValue(null));
     }
+
+    [Fact]
+    public void testAMinuteStepTurnsTheAccentWhilePressed() => Wpf.Run(() =>
+    {
+        var view = MenuBarView.Build(SnapshotFixtures.MenuSitting());
+        var window = Host(view);
+        try
+        {
+            var step = Descendants(view).OfType<PressableCapsule>()
+                .Single(capsule => AutomationProperties.GetName(capsule) == "5 min");
+            Assert.Equal(Tokens.Text3, LabelColor(step));
+
+            Press(step, UIElement.MouseLeftButtonDownEvent);
+            Assert.True(step.IsPressed);
+            Assert.Equal(Tokens.Accent, LabelColor(step));
+
+            Press(step, UIElement.MouseLeftButtonUpEvent);
+            Assert.False(step.IsPressed);
+            Assert.Equal(Tokens.Text3, LabelColor(step));
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public void testAPausePillFillsWithTheAccentWhilePressedAndRevertsWhenCaptureIsLost() => Wpf.Run(() =>
+    {
+        var row = PillRow.Make(PauseOptionExtensions.AllCases, _ => { });
+        var window = Host(row);
+        try
+        {
+            var pill = Descendants(row).OfType<PressableCapsule>().First();
+            Assert.Equal(TokenBrushes.Brush(Tokens.AccentTintSegmented), pill.Background);
+            Assert.Equal(Tokens.Text2, LabelColor(pill));
+
+            Press(pill, UIElement.MouseLeftButtonDownEvent);
+            Assert.Equal(TokenBrushes.Brush(Tokens.Accent), pill.Background);
+            Assert.Equal(Tokens.Ink, LabelColor(pill));
+
+            // Capture taken away mid-press (another window, a modal) ends the press as a release does.
+            Assert.True(pill.IsMouseCaptured, "a press captures the mouse");
+            Mouse.Capture(null);
+            Assert.False(pill.IsPressed);
+            Assert.Equal(TokenBrushes.Brush(Tokens.AccentTintSegmented), pill.Background);
+            Assert.Equal(Tokens.Text2, LabelColor(pill));
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    /// <summary>Shows the view in a real window, since a press captures the mouse and only a shown element can.</summary>
+    private static Window Host(FrameworkElement content)
+    {
+        var window = new Window
+        {
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            Left = 0,
+            Top = 0,
+            Content = content,
+        };
+        window.Show();
+        window.Activate();
+        window.UpdateLayout();
+        return window;
+    }
+
+    private static void Press(UIElement element, RoutedEvent routedEvent) =>
+        element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+        {
+            RoutedEvent = routedEvent,
+            Source = element,
+        });
+
+    private static MovezColor LabelColor(PressableCapsule capsule) => Assert.IsType<MovezText>(capsule.Child).Spans[0].Color;
 
     /// <summary>The brightest channel of any pixel the icon actually paints.</summary>
     private static int Brightest(BitmapSource image)

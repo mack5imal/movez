@@ -98,6 +98,12 @@ public class CapsuleBorder : Border
 /// design's buttons are drawn shapes rather than system buttons, as on the Mac, where every button
 /// style draws its own label.
 /// </summary>
+/// <remarks>
+/// A button style that recolours rather than dims, as the Mac's <c>MinuteStepStyle</c> and
+/// <c>PausePillStyle</c> do with <c>configuration.isPressed</c>, listens to <see cref="PressedChanged"/>.
+/// It is raised when the press starts and again when it ends, however it ends: a release, or the
+/// mouse capture being taken away, so a pressed look is never left behind.
+/// </remarks>
 public class PressableCapsule : CapsuleBorder
 {
     private readonly double pressedOpacity;
@@ -115,13 +121,30 @@ public class PressableCapsule : CapsuleBorder
 
     public Action? Action { get; }
 
+    /// <summary>Raised with <c>true</c> when a press starts and <c>false</c> when it ends.</summary>
+    public Action<bool>? PressedChanged { get; init; }
+
+    /// <summary>Whether the capsule is being pressed, the port of SwiftUI's <c>configuration.isPressed</c>.</summary>
+    public bool IsPressed { get; private set; }
+
+    private void SetPressed(bool pressed)
+    {
+        if (IsPressed == pressed)
+        {
+            return;
+        }
+        IsPressed = pressed;
+        Opacity = pressed ? restingOpacity * pressedOpacity : restingOpacity;
+        PressedChanged?.Invoke(pressed);
+    }
+
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseLeftButtonDown(e);
         if (IsEnabled)
         {
-            Opacity = restingOpacity * pressedOpacity;
+            SetPressed(true);
             CaptureMouse();
             e.Handled = true;
         }
@@ -133,15 +156,22 @@ public class PressableCapsule : CapsuleBorder
         base.OnMouseLeftButtonUp(e);
         if (!IsMouseCaptured)
         {
+            SetPressed(false);
             return;
         }
         ReleaseMouseCapture();
-        Opacity = restingOpacity;
+        SetPressed(false);
         var inside = new Rect(RenderSize).Contains(e.GetPosition(this));
         if (inside && IsEnabled)
         {
             Action?.Invoke();
         }
         e.Handled = true;
+    }
+
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        SetPressed(false);
     }
 }

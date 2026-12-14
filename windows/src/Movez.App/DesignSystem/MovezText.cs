@@ -73,6 +73,9 @@ public sealed class MovezText : FrameworkElement
         VerticalAlignment = VerticalAlignment.Top;
     }
 
+    /// <summary>The spans as set, so a test can tell which colour a label is drawn in.</summary>
+    public IReadOnlyList<TextSpan> Spans => spans;
+
     /// <summary>The words as drawn, uppercased already when the style asks for capitals.</summary>
     public string Content => string.Concat(spans.Select(span => span.Text));
 

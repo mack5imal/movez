@@ -168,10 +168,15 @@ public static class MenuBarView
             {
                 minutes.Children.Add(new MovezText("·", MovezType.MenuSecondary, Tokens.Text3));
             }
-            var step = new PressableCapsule(() => actions.MakeDue(value), pressedOpacity: 1)
+            var label = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            // MinuteStepStyle: the number turns the accent while pressed and is Text3 at rest.
+            PressableCapsule? step = null;
+            step = new PressableCapsule(() => actions.MakeDue(value), pressedOpacity: 1)
             {
                 Background = Brushes.Transparent,
-                Child = new MovezText(value.ToString(System.Globalization.CultureInfo.InvariantCulture), MovezType.MenuSecondary, Tokens.Text3),
+                Child = new MovezText(label, MovezType.MenuSecondary, Tokens.Text3),
+                PressedChanged = pressed =>
+                    step!.Child = new MovezText(label, MovezType.MenuSecondary, pressed ? Tokens.Accent : Tokens.Text3),
             };
             AutomationProperties.SetName(step, $"{value} min");
             minutes.Children.Add(step);
@@ -243,11 +248,18 @@ public static class PillRow
         var row = StackView.H(6, StackAlignment.Center);
         foreach (var option in options)
         {
-            var pill = new PressableCapsule(() => action(option), pressedOpacity: 1)
+            // PausePillStyle: the pill fills with the accent and its label turns ink while pressed.
+            PressableCapsule? pill = null;
+            pill = new PressableCapsule(() => action(option), pressedOpacity: 1)
             {
                 Background = TokenBrushes.Brush(Tokens.AccentTintSegmented),
                 Padding = new Thickness(9, 4, 9, 4),
                 Child = new MovezText(option.Label(), MovezType.MenuSecondary, Tokens.Text2),
+                PressedChanged = pressed =>
+                {
+                    pill!.Background = TokenBrushes.Brush(pressed ? Tokens.Accent : Tokens.AccentTintSegmented);
+                    pill.Child = new MovezText(option.Label(), MovezType.MenuSecondary, pressed ? Tokens.Ink : Tokens.Text2);
+                },
             };
             AutomationProperties.SetName(pill, option.Label());
             row.Children.Add(pill);
