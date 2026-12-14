@@ -6,6 +6,8 @@ using Movez.Core.Scheduler;
 using Movez.Core.Settings;
 using Movez.Core.Strength;
 using Movez.Core.Tests.Scheduler;
+using Movez.Core.UI.Overlay;
+using Movez.Core.UI.Panels;
 
 namespace Movez.Core.Tests.App;
 
@@ -458,13 +460,79 @@ public sealed class StrengthCoordinatorTests
 
     // Absences (S23)
 
-    /// <remarks>
-    /// Swift reads each absence's toast through <c>PanelViewModel</c> and compares its title and
-    /// body between the modes, and checks the title's "Away N min" prefix.
-    /// </remarks>
-    [Fact(Skip = "PanelViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    private sealed record AbsenceOutcome(
+        IReadOnlyList<SchedulerEffect> Effects,
+        IReadOnlyList<BreakRecord> Records,
+        string ToastTitle,
+        string ToastBody)
+    {
+        public bool Equals(AbsenceOutcome? other) =>
+            other is not null
+            && Effects.SequenceEqual(other.Effects)
+            && Records.SequenceEqual(other.Records)
+            && ToastTitle == other.ToastTitle
+            && ToastBody == other.ToastBody;
+
+        public override int GetHashCode() => HashCode.Combine(ToastTitle, ToastBody);
+    }
+
+    private static AbsenceOutcome Absence(BreakMode mode, AwayBehaviour behaviour, double sitMinutes, double awayMinutes)
+    {
+        var harness = StrengthHarness(configure: settings =>
+        {
+            settings.Mode = mode;
+            settings.AwayBehaviour = behaviour;
+        });
+        harness.Run(sitMinutes * Minute);
+        harness.Sink.Clear();
+
+        var idle = 0;
+        while (idle < awayMinutes * Minute)
+        {
+            harness.Clock.Advance(2);
+            idle += 2;
+            harness.Coordinator.Inject(new SchedulerEvent.Input(idle));
+            harness.Coordinator.Inject(new SchedulerEvent.Idle(idle));
+            harness.Coordinator.Tick();
+        }
+        harness.Clock.Advance(2);
+        harness.Coordinator.Inject(new SchedulerEvent.Input(0));
+        var toast = new PanelViewModel(PanelPhase.Toast, harness.Clock, harness.Now, 15)
+        {
+            Toast = harness.Coordinator.ToastInfo,
+        };
+        harness.Run(30);
+
+        var effects = harness.Sink.Effects.Select(effect => effect is SchedulerEffect.ShowHeadsUp headsUp
+            ? new SchedulerEffect.ShowHeadsUp(headsUp.Info with { BreakKind = null, BreakMinutes = null })
+            : effect).ToList();
+        return new AbsenceOutcome(effects, harness.Coordinator.History.Data.BreakRecords.ToList(), toast.Title, toast.Body);
+    }
+
+    [Fact]
     public void testAbsencesHaveTheSameEffectsInBothModes()
     {
+        var scenarios = new[]
+        {
+            (Name: "40 min spanning the due time", Sit: 35.0, Away: 40.0),
+            (Name: "10 min before the due time", Sit: 30.0, Away: 10.0),
+        };
+        foreach (var behaviour in RawValues.AllCases<AwayBehaviour>())
+        {
+            foreach (var scenario in scenarios)
+            {
+                var movement = Absence(BreakMode.Movement, behaviour, scenario.Sit, scenario.Away);
+                var strength = Absence(BreakMode.Strength, behaviour, scenario.Sit, scenario.Away);
+                var label = $"{RawValues.Of(behaviour)} · {scenario.Name}";
+                Assert.True(movement == strength, label);
+                var expected = behaviour == AwayBehaviour.Reset ? BreakResult.AwayReset : BreakResult.AwayPaused;
+                Assert.True(movement.Records.Select(record => record.Outcome).SequenceEqual([expected]), label);
+                Assert.True(
+                    movement.ToastTitle.StartsWith($"Away {(int)scenario.Away} min", StringComparison.Ordinal),
+                    $"{label}: {movement.ToastTitle}");
+                Assert.True(movement.Effects.Count(effect => effect is SchedulerEffect.ShowToast) == 1, label);
+            }
+        }
     }
 
     // The scheduler's planned length
@@ -529,9 +597,55 @@ public sealed class StrengthCoordinatorTests
     /// <c>onWorkCompleted</c> and <c>onFinished</c> callbacks and its replay on a rebuild, which
     /// is what this test holds to.
     /// </remarks>
-    [Fact(Skip = "StrengthOverlayViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    [Fact]
     public void testAResumedStrengthBreakRecordsEachPartOnceInOrder()
     {
+        var harness = StrengthHarness();
+        Assert.True(harness.Run(state => state.IsHeadsUp()));
+        harness.Coordinator.StartNow();
+        var session = harness.Coordinator.CurrentBreak;
+        Assert.NotNull(session);
+        var strengthBreak = session.Planned.StrengthBreak;
+        Assert.NotNull(strengthBreak);
+        var breakId = session.Planned.Id;
+
+        StrengthOverlayViewModel Overlay(BreakSession forSession) => new(strengthBreak, forSession.StartedAt, harness.Clock)
+        {
+            OnWorkCompleted = index => harness.Coordinator.RecordOverlayPart(index),
+            OnFinished = (completed, total, elapsed) => harness.Coordinator.FinishOverlayBreak(completed, total, elapsed),
+        };
+        List<string> Recorded() =>
+            harness.Coordinator.History.Data.Completions.Where(completion => completion.RoutineId == breakId)
+                .Select(completion => completion.MovementId).ToList();
+
+        var first = Overlay(session);
+        while ((harness.Coordinator.CurrentBreak?.CompletedBlocks ?? 0) < 2)
+        {
+            harness.Clock.Advance(1);
+            first.Tick();
+        }
+        harness.Coordinator.Inject(new SchedulerEvent.Sleep());
+        Assert.NotNull(harness.Coordinator.InterruptedSession);
+
+        harness.Clock.Advance(60);
+        harness.Coordinator.Inject(new SchedulerEvent.Wake(60));
+        harness.Run(90);
+        var resumed = harness.Coordinator.CurrentBreak;
+        Assert.True(resumed is not null, "the break resumes");
+        Assert.Equal(breakId, resumed.Planned.Id);
+        Assert.Equal(2, resumed.CompletedBlocks);
+
+        var second = Overlay(resumed);
+        second.Tick();
+        Assert.Equal(session.Planned.Parts.Take(2).Select(part => part.MovementId).ToList(), Recorded());
+        while (harness.Coordinator.CurrentBreak is not null && !second.IsClosed)
+        {
+            harness.Clock.Advance(1);
+            second.Tick();
+        }
+
+        // Each part once, in order, with no extra cool-down records.
+        Assert.Equal(session.Planned.Parts.Select(part => part.MovementId).ToList(), Recorded());
     }
 
     // Cross-mode used-today, strength first (S8, S18)

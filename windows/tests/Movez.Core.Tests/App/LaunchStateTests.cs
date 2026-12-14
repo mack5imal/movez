@@ -7,6 +7,7 @@ using Movez.Core.Settings;
 using Movez.Core.Tests.Routine;
 using Movez.Core.Tests.Scheduler;
 using Movez.Core.Tests.Settings;
+using Movez.Core.UI.Panels;
 
 namespace Movez.Core.Tests.App;
 
@@ -459,8 +460,18 @@ public sealed class LaunchStateTests
 
     // Long calls
 
-    [Fact(Skip = "PanelViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    [Fact]
     public void testAMicrophoneHeldForThreeHoursReadsInHours()
     {
+        var deferred = new PanelViewModel.DeferredInfo(3 * 3600 + 12 * 60, SuppressionReason.Microphone);
+        var model = new PanelViewModel(
+            PanelPhase.HeadsUp,
+            new ManualClock(SchedulerHarness.MondayMorning),
+            SchedulerHarness.MondayMorning,
+            60)
+        {
+            Deferred = deferred,
+        };
+        Assert.Equal("Sitting for 3 h 12 m · break waited for your call", model.DeferredBadge);
     }
 }

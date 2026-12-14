@@ -1,8 +1,11 @@
 using Movez.Core.App;
 using Movez.Core.Scheduler;
+using Movez.Core.Routine;
 using Movez.Core.Signals;
 using Movez.Core.Tests.App;
+using Movez.Core.Tests.Routine;
 using Movez.Core.Tests.Signals;
+using Movez.Core.UI.Overlay;
 
 namespace Movez.Core.Tests.Scheduler;
 
@@ -138,9 +141,19 @@ public sealed class EdgeCaseTests
             "a micro-break ten minutes from a full break is not worth having");
     }
 
-    [Fact(Skip = "OverlayViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    [Fact]
     public void testTheOverlayCountdownNeverGoesBackwardsAcrossAScaleChange()
     {
+        var clock = new SystemClock();
+        var routine = RoutineTestSupport.Builder.Build(new RoutineContext());
+        var viewModel = new OverlayViewModel(routine, clock.Now, clock);
+
+        var first = viewModel.BreakRemaining;
+        clock.TimeScale = 60;
+        Thread.Sleep(TimeSpan.FromSeconds(0.05));
+        var second = viewModel.BreakRemaining;
+        Assert.True(second <= first);
+        Assert.True(second >= 0);
     }
 
     // Doing nothing while there is nothing to do

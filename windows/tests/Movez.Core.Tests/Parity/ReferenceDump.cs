@@ -1,7 +1,10 @@
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
+using Movez.Core.Modes;
 using Movez.Core.Scheduler;
+using Movez.Core.Settings;
+using Movez.Core.Strength;
 
 namespace Movez.Core.Tests.Parity;
 
@@ -49,6 +52,27 @@ public sealed class ReferenceDump
         [typeof(TimeZoneInfo)] = "TimeZone",
     };
 
+    /// <summary>
+    /// Closures as the Mac writes them, <c>"&lt;opaque:Type&gt;"</c> with Swift's spelling of the
+    /// function type, keyed by the C# delegate type that ports it.
+    /// </summary>
+    private static readonly Dictionary<Type, string> ClosureTypes = new()
+    {
+        [typeof(Action)] = "() -> ()",
+        [typeof(Func<SettingsStore, bool>)] = "@MainActor (SettingsStore) -> Bool",
+    };
+
+    /// <summary>
+    /// Swift enums with associated values that the port keeps as a struct of a case and its
+    /// payload, so that they stay cheap value types: each is written as the Swift enum it ports.
+    /// </summary>
+    private static readonly Dictionary<Type, Func<object, ReferenceJson>> SwiftEnums = new()
+    {
+        [typeof(StrengthSessionTimeline.Kind)] = value => SegmentKind((StrengthSessionTimeline.Kind)value),
+        [typeof(RepPacerLevel)] = value => PacerLevel((RepPacerLevel)value),
+        [typeof(HeadsUpAnnouncement)] = value => Announcement((HeadsUpAnnouncement)value),
+    };
+
     private readonly DateTimeOffset? anchor;
 
     /// <param name="anchor">
@@ -91,6 +115,16 @@ public sealed class ReferenceDump
         if (OpaqueTypes.TryGetValue(type, out var opaque))
         {
             return ReferenceJson.Literal($"<opaque:{opaque}>");
+        }
+        if (value is Delegate)
+        {
+            return ReferenceJson.Literal(ClosureTypes.TryGetValue(type, out var closure)
+                ? $"<opaque:{closure}>"
+                : throw new InvalidOperationException($"no Swift closure type for {type}; add a row to ClosureTypes"));
+        }
+        if (SwiftEnums.TryGetValue(type, out var swiftEnum))
+        {
+            return swiftEnum(value);
         }
         if (value is IDictionary dictionary)
         {
@@ -207,6 +241,12 @@ public sealed class ReferenceDump
             var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
             foreach (var field in fields)
             {
+                // A field-like event's backing field is the C# spelling of ObservableObject's
+                // publisher, which Mirror does not show either.
+                if (type.GetEvent(field.Name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) is not null)
+                {
+                    continue;
+                }
                 var member = MemberName(field.Name);
                 var label = Labels.TryGetValue((type, member), out var renamed) ? renamed : Label(member);
                 output.Add(KeyValuePair.Create(label, Json(field.GetValue(value))));
@@ -214,6 +254,36 @@ public sealed class ReferenceDump
         }
         return output;
     }
+
+    private static ReferenceJson SwiftCase(string name, params (string Label, ReferenceJson Value)[] payload) =>
+        payload.Length == 0
+            ? ReferenceJson.Literal(name)
+            : ReferenceJson.Map(("case", ReferenceJson.Literal(name)), ("values", ReferenceJson.Map(payload)));
+
+    /// <summary><c>leadIn</c>, <c>warmUp</c>, <c>set(Int)</c>, <c>rest(beforeSet:)</c>, <c>coolDown</c>, <c>block(Int)</c>.</summary>
+    private static ReferenceJson SegmentKind(StrengthSessionTimeline.Kind kind)
+    {
+        var number = ReferenceJson.Number(kind.Number);
+        return kind.Value switch
+        {
+            StrengthSessionTimeline.Kind.KindCase.Set => SwiftCase("set", ("_0", number)),
+            StrengthSessionTimeline.Kind.KindCase.Rest => SwiftCase("rest", ("beforeSet", number)),
+            StrengthSessionTimeline.Kind.KindCase.Block => SwiftCase("block", ("_0", number)),
+            var other => SwiftCase(Label(other.ToString())),
+        };
+    }
+
+    /// <summary><c>smooth(Double)</c> or <c>stepped(filled:)</c>.</summary>
+    private static ReferenceJson PacerLevel(RepPacerLevel level) => level.IsStepped
+        ? SwiftCase("stepped", ("filled", ReferenceJson.Number(level.Filled)))
+        : SwiftCase("smooth", ("_0", SwiftDouble(level.Fill)));
+
+    /// <summary><c>movement</c>, <c>strength(loaded:)</c> or <c>endRange</c>.</summary>
+    private static ReferenceJson Announcement(HeadsUpAnnouncement announcement) => announcement.Kind switch
+    {
+        HeadsUpAnnouncement.AnnouncementKind.Strength => SwiftCase("strength", ("loaded", ReferenceJson.Flag(announcement.Loaded))),
+        var other => SwiftCase(Label(other.ToString())),
+    };
 
     /// <summary>An auto-property's backing field <c>&lt;Name&gt;k__BackingField</c> is the property <c>Name</c>.</summary>
     private static string MemberName(string fieldName)

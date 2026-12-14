@@ -1,5 +1,6 @@
 using System.Globalization;
 using Movez.Core.Library;
+using Movez.Core.Scheduler;
 
 namespace Movez.Core.Strength;
 
@@ -269,9 +270,12 @@ public sealed record StrengthSessionTimeline
 
     public int TotalSeconds => Segments.Aggregate(0, (total, segment) => total + segment.Seconds);
 
-    /// <summary>The session's own seconds: they stand still while paused.</summary>
+    /// <summary>
+    /// The session's own seconds: they stand still while paused. Taken as Swift takes an interval
+    /// (<see cref="SwiftDate"/>), so a fractional elapsed time is the Mac's to the last digit.
+    /// </summary>
     public double Elapsed(DateTimeOffset now) =>
-        Math.Max(0, ((PausedAt ?? now) - StartedAt).TotalSeconds - PausedTotal);
+        Math.Max(0, SwiftDate.Interval(PausedAt ?? now, StartedAt) - PausedTotal);
 
     public double SegmentElapsed(DateTimeOffset now) => Math.Max(0, Elapsed(now) - SegmentStart);
 
@@ -383,7 +387,7 @@ public sealed record StrengthSessionTimeline
         {
             return;
         }
-        PausedTotal += (now - pausedAt).TotalSeconds;
+        PausedTotal += SwiftDate.Interval(now, pausedAt);
         PausedAt = null;
     }
 

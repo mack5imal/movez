@@ -968,3 +968,17 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     `plannedBreak(modeId:at:)` is `PlannedBreakFor`, because C# will not let a method share its
     return type's name. Tests that need a view model the port has not reached yet are kept under
     their Swift names and skipped until the UI phase that ports the view model.
+
+98. **The Windows overlay and panel view models take time intervals the way Swift does.** The
+    view models are plain classes in `Movez.Core/UI/` (`OverlayViewModel`,
+    `StrengthOverlayViewModel`, `PanelViewModel`, with their state records), so every value the
+    overlay and the panels draw is pinned by the core tests before any WPF exists, and
+    `ScreenStateReplayTests` rebuilds the 38 overlay, heads-up, micro-break and toast states from
+    `Movez.Core/Debug/Fixtures/` and compares them with `screen-states.json` value for value. A
+    Swift `Date` is a double of seconds since 2001, so a clock advanced by 19.4 s reads
+    19.4000000357… s later, where a `DateTimeOffset`'s ticks give exactly 19.4; the rep meter's
+    fill then differed in the ninth digit. `SwiftDate.Interval` takes an interval as Swift does,
+    by subtracting the two dates' seconds since 2001 as doubles, and the strength session timeline
+    and the view models measure elapsed time through it. Swift's `handleKey(_:)` takes macOS key
+    codes, so key handling is left to the Windows overlay window, which presses the disc for the
+    same keys.
