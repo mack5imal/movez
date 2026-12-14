@@ -163,6 +163,6 @@ enum StrengthDraw {
 
     /// The recency multiplier, one serving yesterday leaving a third of the weight.
     static func recencyWeight(_ movement: StrengthMovement, recency: [String: Double]) -> Double {
-        Recency.multiplier(score: recency[movement.id] ?? 0)
+        Recency.multiplier(score: recency[movement.id] ?? 0, penalty: Recency.strengthModePenalty)
     }
 }

@@ -830,3 +830,14 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     seed lands on, never the odds. The golden picks fixture was re-recorded for this change,
     the one deliberate change to Movement mode it records. The strength library keeps its
     `block_seconds`: a timed strength dose runs for it.
+89. **Movement mode weighs recency harder: one serving yesterday leaves a sixth of the weight,
+    not a third.** `Recency.movementPenalty` is 5 where both modes used 2. Asked for to space
+    repeats out: a simulation of the owner's days (about 2.3 full breaks and five micro-break
+    movements a day), whose current setting reproduced their real history to within a point, put
+    a full-break movement also served the day before at 5% rather than 8%, and one served in the
+    last two days at 12% rather than 18%. A penalty of 10 or more was turned down because small
+    pools such as circulation's nineteen begin to read as a fixed rotation. Recency only spaces
+    repeats; it does not change how often each movement comes round over weeks, which is set by
+    the pool sizes of the break's five positions. Strength mode keeps 2
+    (`Recency.strengthModePenalty`), so its picks and `scripts/simulate_strength.py` are
+    unchanged. The golden picks fixture was re-recorded for it.

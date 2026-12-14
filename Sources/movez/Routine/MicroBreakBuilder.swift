@@ -96,7 +96,7 @@ struct MicroBreakBuilder {
         guard !options.isEmpty else { return nil }
         let sorted = options.sorted { $0.id < $1.id }
         let recency = families.scores(context.recency)
-        let weights = sorted.map { Recency.multiplier(score: recency[$0.familyKey] ?? 0) }
+        let weights = sorted.map { Recency.multiplier(score: recency[$0.familyKey] ?? 0, penalty: Recency.movementPenalty) }
         guard let index = rng.weightedIndex(in: weights) else { return sorted.first }
         return sorted[index]
     }

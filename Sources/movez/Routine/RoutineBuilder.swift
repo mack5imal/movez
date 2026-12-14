@@ -141,7 +141,7 @@ struct RoutineBuilder {
     private func weight(for movement: Movement, context: RoutineContext, recency: [String: Double]) -> Double {
         var weight = 1.0
         if !Set(movement.regions).isDisjoint(with: context.focus.boostedRegions) { weight *= 3 }
-        return weight * Recency.multiplier(score: recency[movement.familyKey] ?? 0)
+        return weight * Recency.multiplier(score: recency[movement.familyKey] ?? 0, penalty: Recency.movementPenalty)
     }
 }
 

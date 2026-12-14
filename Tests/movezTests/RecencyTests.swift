@@ -15,10 +15,15 @@ final class RecencyTests: XCTestCase {
     }
 
     func testTheMultiplierFallsWithTheScoreAndNeverReachesZero() {
-        XCTAssertEqual(Recency.multiplier(score: 0), 1, accuracy: 0.001)
-        XCTAssertEqual(Recency.multiplier(score: 1), 1.0 / 3.0, accuracy: 0.001, "once yesterday")
-        XCTAssertLessThan(Recency.multiplier(score: 3), Recency.multiplier(score: 1))
-        XCTAssertGreaterThan(Recency.multiplier(score: 50), 0, "a pool that has all been served still has to serve")
+        for penalty in [Recency.movementPenalty, Recency.strengthModePenalty] {
+            XCTAssertEqual(Recency.multiplier(score: 0, penalty: penalty), 1, accuracy: 0.001)
+            XCTAssertLessThan(Recency.multiplier(score: 3, penalty: penalty), Recency.multiplier(score: 1, penalty: penalty))
+            XCTAssertGreaterThan(Recency.multiplier(score: 50, penalty: penalty), 0, "a pool that has all been served still has to serve")
+        }
+        let movement = Recency.multiplier(score: 1, penalty: Recency.movementPenalty)
+        let strength = Recency.multiplier(score: 1, penalty: Recency.strengthModePenalty)
+        XCTAssertEqual(movement, 1.0 / 6.0, accuracy: 0.001, "once yesterday, Movement mode")
+        XCTAssertEqual(strength, 1.0 / 3.0, accuracy: 0.001, "once yesterday, Strength mode")
     }
 
     func testScoresAreReadOutOfHistoryByCalendarDay() {
@@ -55,6 +60,9 @@ final class RecencyTests: XCTestCase {
 
         let score = history.recencyScores(before: today)["CIR-01"] ?? 0
         XCTAssertEqual(score, 1 + 2.0 / 3.0, accuracy: 0.001)
-        XCTAssertLessThan(Recency.multiplier(score: score), Recency.multiplier(score: 1))
+        XCTAssertLessThan(
+            Recency.multiplier(score: score, penalty: Recency.movementPenalty),
+            Recency.multiplier(score: 1, penalty: Recency.movementPenalty)
+        )
     }
 }

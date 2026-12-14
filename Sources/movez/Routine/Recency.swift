@@ -20,12 +20,19 @@ enum Recency {
         return Double(horizonDays - daysAgo + 1) / Double(horizonDays)
     }
 
-    /// How hard the accumulated score bites. One serving yesterday leaves a third of the weight.
-    static let strength = 2.0
+    /// How hard the accumulated score bites in Movement mode. One serving yesterday leaves a
+    /// sixth of the weight. It was 2, a third, until a stronger penalty was asked for to space
+    /// repeats out (DECISIONS 89): a simulation of the owner's days put it at a movement served
+    /// yesterday coming back 5% of the time rather than 8%, while the draw stays unpredictable.
+    static let movementPenalty = 5.0
 
-    /// The multiplier for a movement with the given score. Never zero: a small pool that has all
-    /// been served recently still has to produce a routine.
-    static func multiplier(score: Double) -> Double {
-        1 / (1 + strength * max(0, score))
+    /// Strength mode's penalty, left at 2 when Movement mode's rose. `scripts/simulate_strength.py`
+    /// mirrors it, so the two change together.
+    static let strengthModePenalty = 2.0
+
+    /// The multiplier for a movement with the given score under a mode's penalty. Never zero: a
+    /// small pool that has all been served recently still has to produce a routine.
+    static func multiplier(score: Double, penalty: Double) -> Double {
+        1 / (1 + penalty * max(0, score))
     }
 }
