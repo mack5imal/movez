@@ -10,7 +10,11 @@ namespace Movez.Core.Signals;
 /// make coffee (DECISIONS 108). It reports the tick of the last input as a 32-bit
 /// <c>GetTickCount</c> value, which wraps every 49.7 days, while <c>GetTickCount64</c> never does.
 /// The two are compared in 32-bit modular arithmetic, so a PC that has been up for seven weeks does
-/// not suddenly read as idle for weeks, or as negative idle, when the counter wraps.
+/// not suddenly read as idle for weeks, or as negative idle, when the counter wraps. The difference
+/// is read as signed, because the last input's tick can lead the <c>GetTickCount64</c> read made
+/// after it by a few milliseconds; unsigned, that would wrap to 49.7 days of idle and turn an active
+/// user into a long absence. A tick ahead of now reads as no idle, as the Mac clamps with
+/// <c>max(0, …)</c>.
 /// </remarks>
 public sealed class IdleMonitor : IIdleSource
 {
@@ -33,7 +37,7 @@ public sealed class IdleMonitor : IIdleSource
     /// <summary>The seconds from the last input's tick to now, across a wrap of the 32-bit counter.</summary>
     public static double IdleSeconds(uint lastInputTick, ulong now)
     {
-        var elapsed = unchecked((uint)now - lastInputTick);
-        return elapsed / 1000.0;
+        var elapsed = unchecked((int)((uint)now - lastInputTick));
+        return Math.Max(0, elapsed) / 1000.0;
     }
 }

@@ -36,6 +36,17 @@ public sealed class WindowsIdleTests
         Assert.Equal(60, IdleMonitor.IdleSeconds(0, now));
     }
 
+    /// <summary>
+    /// The last input's tick can lead the tick read made after it; that reads as no idle, not as
+    /// 49.7 days of it, on either side of the wrap.
+    /// </summary>
+    [Fact]
+    public void testATickAheadOfNowIsNoIdle()
+    {
+        Assert.Equal(0, IdleMonitor.IdleSeconds(5_001, 5_000));
+        Assert.Equal(0, IdleMonitor.IdleSeconds(5, (1UL << 32) + 2));
+    }
+
     [Fact]
     public void testAFailedReadIsNoIdle()
     {
