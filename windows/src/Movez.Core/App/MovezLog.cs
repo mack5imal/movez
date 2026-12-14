@@ -14,4 +14,7 @@ public static class MovezLog
 
     /// <summary>A scheduler transition, so an overnight sleep bug can be read back days later.</summary>
     public static void SchedulerNotice(string message) => Trace.TraceInformation($"scheduler: {message}");
+
+    /// <summary>A signal reader that could not read, or a file of its that would not load.</summary>
+    public static void SignalsError(string message) => Trace.TraceError($"signals: {message}");
 }

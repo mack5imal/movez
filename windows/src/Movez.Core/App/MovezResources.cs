@@ -14,6 +14,9 @@ public static class MovezResources
     public const string StrengthLibrary = "strength-library-v1.json";
     public const string HealthAndSafety = "HEALTH_AND_SAFETY.md";
 
+    /// <summary>The Windows screen-capture signatures, which live under windows/ since only this app reads them.</summary>
+    public const string CaptureSignatures = "capture-signatures.windows.json";
+
     /// <summary>The assembly that carries the resources, from any context, including tests.</summary>
     public static Assembly Assembly { get; } = typeof(MovezResources).Assembly;
 

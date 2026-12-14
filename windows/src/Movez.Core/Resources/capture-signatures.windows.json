@@ -1,0 +1,35 @@
+{
+  "note": "Windows exposes no API that tells one app that another is capturing the screen, so this is a heuristic, as on the Mac. It is deliberately conservative: a false positive silently postpones a break, which is worse than missing one share. Names are process image names, matched without regard to case; bundleIds holds the app's own process, which must be running before its helper is looked for. Zoom runs all day but starts its CptHost.exe share host for a share, so it is gated on that. OBS Studio is a recorder, so it counts while it runs. Teams and Snipping Tool record inside processes that run all day and no share-only process has been confirmed on a real PC, so they are listed with \"enabled\": false until one is.",
+  "signatures": [
+    {
+      "name": "Zoom screen share",
+      "bundleIds": ["Zoom.exe"],
+      "processNames": ["CptHost.exe"],
+      "requireProcessName": true,
+      "enabled": true
+    },
+    {
+      "name": "OBS Studio",
+      "bundleIds": ["obs64.exe"],
+      "processNames": [],
+      "requireProcessName": false,
+      "enabled": true
+    },
+    {
+      "name": "Microsoft Teams screen share",
+      "bundleIds": ["ms-teams.exe", "Teams.exe"],
+      "processNames": [],
+      "requireProcessName": true,
+      "enabled": false,
+      "disabledReason": "Teams shares from inside its own processes, which run all day; no process that exists only while a share is live has been confirmed on a real PC."
+    },
+    {
+      "name": "Snipping Tool recording",
+      "bundleIds": ["SnippingTool.exe"],
+      "processNames": [],
+      "requireProcessName": false,
+      "enabled": false,
+      "disabledReason": "Snipping Tool records inside the same process it takes screenshots in, which can stay running; its presence says nothing about whether a recording is live."
+    }
+  ]
+}

@@ -24,4 +24,11 @@
     <EmbeddedResource Include="$(MovezRepoRoot)strength-library-v1.json" LogicalName="strength-library-v1.json" Link="Resources/strength-library-v1.json" />
     <EmbeddedResource Include="$(MovezRepoRoot)HEALTH_AND_SAFETY.md" LogicalName="HEALTH_AND_SAFETY.md" Link="Resources/HEALTH_AND_SAFETY.md" />
   </ItemGroup>
+
+  <!-- The Windows screen-capture signatures: Windows process names, so they are this app's own file
+       rather than a shared one (DECISIONS 111). -->
+  <ItemGroup>
+    <None Remove="Resources/capture-signatures.windows.json" />
+    <EmbeddedResource Include="Resources/capture-signatures.windows.json" LogicalName="capture-signatures.windows.json" />
+  </ItemGroup>
 </Project>

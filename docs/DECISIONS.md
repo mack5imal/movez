@@ -1116,3 +1116,59 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     without git falls back to 1, which `testTheAppVersionIsPreReleaseSemverAndTheBuildNumberIsStamped`
     refuses. The version is read from the Movez assembly rather than the entry assembly, so the
     footer test reads the same values under a test host.
+
+108. **Idle on Windows is `GetLastInputInfo` against `GetTickCount64` (Windows only).** It needs no
+    rights, as `CGEventSource` needs no Accessibility permission on the Mac. `GetLastInputInfo`
+    reports the last input as a 32-bit `GetTickCount` value, which wraps every 49.7 days, so
+    `IdleMonitor.IdleSeconds` subtracts in 32-bit modular arithmetic: a PC up for seven weeks does
+    not suddenly read as idle for weeks, or as negative idle, at the wrap. A failed read is no idle,
+    as on the Mac, since being wrong that way only keeps the countdown running.
+
+109. **Sleep, wake, lock and unlock come from a message-only window (Windows only).** A message-only
+    window receives no broadcasts, so it registers for each message it needs:
+    `RegisterSuspendResumeNotification` (`PBT_APMSUSPEND` is `.sleep`, `PBT_APMRESUMEAUTOMATIC` is
+    `.wake`), `RegisterPowerSettingNotification` for `GUID_CONSOLE_DISPLAY_STATE` (the display going
+    off is `.sleep` and coming back on is `.wake`, the Mac's screens sleeping and waking; Modern
+    Standby turns the display off rather than suspending) and `WTSRegisterSessionNotification` (lock
+    is `.lock`, unlock is `.unlock`). `PBT_APMRESUMESUSPEND` is ignored because it follows the
+    automatic resume whenever the user wakes the PC and would report the same wake twice. A display
+    that comes on is a wake only after it was off, because registering makes Windows send the
+    current state at once and coming back from dimmed is only a nudge of the mouse. The gap a wake or
+    an unlock reports is measured from the last poll, as `PowerMonitor.swift` measures it.
+
+110. **The microphone is the privacy consent store OR'd with Core Audio's capture sessions (Windows
+    only).** Windows keeps, per user, when each app last started and stopped using the microphone
+    under `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone`:
+    packaged apps as subkeys of their own, desktop apps under `NonPackaged` keyed by their exe path.
+    An entry with `LastUsedTimeStart > 0` and `LastUsedTimeStop == 0` is a recording that has not
+    ended. **This layout is undocumented**: it is what Settings' "currently in use" is drawn from, but
+    Microsoft could change it, it has been reported to miss some Teams calls, a browser call is
+    recorded against the browser's exe rather than the site, and an app killed mid-call may leave its
+    stop at zero until it next uses the microphone. So the reader is narrow (a missing or oddly typed
+    value is not in use) and Core Audio is OR'd in: a session in `AudioSessionStateActive` on any
+    active capture endpoint is a process recording, which is the Mac's per-process answer, so the
+    Mac's decision (`MicrophoneMonitor.isInUse(processes:ownPID:devices:)`, Movez's own process left
+    out) is kept and fed with sessions. The COM interop is a handful of hand-written interfaces rather
+    than NAudio. Windows has no device-wide "running somewhere" property that can be read without
+    capturing, so the device fallback is empty there. The reader takes its registry path as a
+    parameter: the CI tests point it at `HKCU\Software\Movez.Tests\ConsentStore\microphone` through a
+    writer that refuses any other path, and never write the real store. A real Teams, Zoom and Meet
+    call on Windows 10 and 11 is still to be checked by hand.
+
+111. **Screen capture uses a Windows signatures file of process image names (Windows only).**
+    `windows/src/Movez.Core/Resources/capture-signatures.windows.json` keeps the Mac file's schema and
+    its conservative note. Windows has no bundle ids, so `bundleIds` holds the app's own process
+    (`Zoom.exe`) and the reader matches both lists against one set of running image names, without
+    regard to case. Zoom is gated on its `CptHost.exe` share host and OBS Studio (`obs64.exe`) counts
+    while it runs; Teams and Snipping Tool are listed but disabled, because both record inside
+    processes that run all day and no share-only process has been confirmed on a real PC. The Mac's
+    matching rules, clipped names included, are ported unchanged, and the port's tests run the Mac's
+    own assertions against the Mac's file as well as the Windows file's.
+
+112. **Fullscreen is the shell's notification state first, then the foreground window's bounds
+    (Windows only).** `SHQueryUserNotificationState` returning `QUNS_BUSY`,
+    `QUNS_RUNNING_D3D_FULL_SCREEN` or `QUNS_PRESENTATION_MODE` is the shell's own test for holding back
+    its notifications, and counts as fullscreen. When it says no, the Mac's bounds rule is applied to
+    the foreground window against its monitor (the desktop's own windows left out), for a borderless
+    window the shell does not count. The app a reading names, and the exceptions list matches, is the
+    foreground window's process name, compared without case; Movez never counts against itself.

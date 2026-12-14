@@ -8,6 +8,7 @@ namespace Movez.App;
 /// The entry point. For now the app starts, shows nothing and exits; later phases grow it into the
 /// tray app. <c>--smoke</c> mirrors the Mac binary's headless check: it proves the exe launches and
 /// that the shared resources were embedded, then exits 0 without creating any window.
+/// <c>--probe-signals</c> prints what each Windows signal reader sees (see <see cref="Signals.WindowsSignals.Probe"/>).
 /// <c>--ci-probe</c> records the desktop Windows CI runs on (see <see cref="Debug.CiProbe"/>).
 /// <c>--snapshot</c> renders surfaces offscreen (see <see cref="Debug.SnapshotRenderer"/>) and
 /// <c>--font-check</c> reports the face each text style resolves to (see <see cref="Debug.FontCheck"/>).
@@ -21,6 +22,11 @@ internal static class Program
         if (arguments.Smoke)
         {
             return Smoke();
+        }
+
+        if (arguments.ProbeSignals)
+        {
+            return Signals.WindowsSignals.Probe(Console.Out);
         }
 
         if (arguments.CiProbe)

@@ -60,6 +60,10 @@ at SSIM ≥ the bar in `Movez.Core/Imaging/Ssim.cs` (S5 defines the metric exact
 or the bar). The `windows` job waits for `mac-snapshots` for that reason. Snapshots paint their
 tokens in Generic RGB, the space the Mac's snapshots are stored in (DECISIONS 101); text calibration
 is recorded in `parity/calibration.md`.
+The `signals` step (`scripts/ci/signals.ps1`) runs `Movez.App.Tests.Signals`, which write fake
+consent-store records only under `HKCU\Software\Movez.Tests` and start a renamed fake recorder, and
+prints their narration and `Movez.exe --probe-signals`. The signal decisions live in
+`Movez.Core/Signals` and run on the Mac; `Movez.App/Signals` only asks Windows (DECISIONS 108–112).
 `Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
 WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
 classic Notepad is present and the render tier is 2.
