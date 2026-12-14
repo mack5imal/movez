@@ -385,7 +385,9 @@ public sealed partial class AppCoordinator : IModeBuildingCoordinator, INotifyPr
 
     /// <summary>
     /// A state file that will not parse is not worth crashing over (the day simply starts fresh),
-    /// but it is worth saying so somewhere a developer can find it.
+    /// but it is worth saying so somewhere a developer can find it. Valid JSON of the wrong shape
+    /// surfaces as InvalidOperationException or FormatException from System.Text.Json.Nodes, so
+    /// those start fresh too, as Swift's restore does for every error.
     /// </summary>
     public static SchedulerSnapshot? Restore(ISnapshotStore? store)
     {
@@ -397,7 +399,7 @@ public sealed partial class AppCoordinator : IModeBuildingCoordinator, INotifyPr
         {
             return store.Load();
         }
-        catch (Exception error) when (error is PersistenceException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        catch (Exception error) when (error is PersistenceException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException or FormatException)
         {
             MovezLog.StoreError($"state could not be read, starting fresh: {error.Message}");
             return null;

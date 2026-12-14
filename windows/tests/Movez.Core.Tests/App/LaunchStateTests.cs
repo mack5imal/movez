@@ -317,6 +317,33 @@ public sealed class LaunchStateTests
         Assert.Equal("sitting", coordinator.Scheduler.State.Name);
     }
 
+    /// <summary>
+    /// A Windows-only addition with no Swift twin. Valid JSON of the wrong shape makes
+    /// System.Text.Json.Nodes throw InvalidOperationException rather than JsonException, and Swift's
+    /// restore catches every error, so a file like that must start the day fresh too.
+    /// </summary>
+    [Fact]
+    public void testAWronglyShapedStateFileStartsFreshInsteadOfCrashing()
+    {
+        foreach (var contents in new[] { "[]", "{ \"state\": \"sitting\" }" })
+        {
+            using var directory = LaunchStateSupport.TemporaryDirectory();
+            var path = directory.File("state.json");
+            File.WriteAllText(path, contents);
+            var store = new FileSnapshotStore(path);
+
+            Assert.True(AppCoordinator.Restore(store) is null, $"a state file of {contents} starts fresh");
+
+            var coordinator = new AppCoordinator(
+                RoutineTestSupport.Library,
+                LaunchStateSupport.Settings(),
+                new HistoryStore(),
+                new ManualClock(SchedulerHarness.MondayMorning),
+                snapshotStore: store);
+            Assert.Equal("sitting", coordinator.Scheduler.State.Name);
+        }
+    }
+
     [Fact]
     public void testACorruptHistoryFileCostsTheRecordAndNothingElse()
     {
