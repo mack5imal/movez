@@ -6,10 +6,47 @@ app this one ports.
 
 ## Status
 
-The port has not started. The stack (language, UI framework, packaging, test runner) is chosen in
-the port plan. Once chosen, record it here, add a Commands section like the Mac one (build, test,
-lint, run, and how to run a single test), and log the choice in `docs/DECISIONS.md` as a
-"(Windows only)" entry.
+In progress. The stack is C# on .NET 10 with WPF (DECISIONS 90), built, tested and published from
+the Mac with the .NET 10 SDK in `$HOME/.dotnet`; only the WPF tests and the app itself need Windows.
+
+```
+windows/Movez.sln
+windows/src/Movez.Core/          net10.0: everything platform-neutral, folders mirroring Sources/movez/
+windows/src/Movez.App/           net10.0-windows WPF shell, assembly Movez, produces Movez.exe
+windows/tests/Movez.Core.Tests/  net10.0 xUnit, runs on the Mac
+windows/tests/Movez.App.Tests/   net10.0-windows xUnit, builds on the Mac, runs only on Windows
+windows/scripts/                 every command below
+windows/parity/                  swift-test-map.json and other parity records
+```
+
+Both libraries and `HEALTH_AND_SAFETY.md` are embedded into `Movez.Core` from the repo root and
+read through `MovezResources` (the port of `MovezBundle`). WPF cannot draw variable fonts, so the
+App's build cuts static Manrope 400–800 instances into `src/Movez.App/obj/fonts/`; they are never
+committed. `Movez.ico` is drawn by `scripts/gen-icon.py`.
+
+## Commands
+
+```sh
+bash windows/scripts/install-dotnet.sh   # .NET 10 SDK into $HOME/.dotnet (no sudo; skips if present)
+bash windows/scripts/build.sh            # build the whole solution, warnings as errors
+bash windows/scripts/test-core.sh        # run Movez.Core.Tests on this machine
+bash windows/scripts/publish.sh          # self-contained single-file Movez.exe for win-x64 and win-arm64 in windows/dist/, then check-pe.py on each
+bash windows/scripts/gen-fonts.sh        # cut the Manrope instances (the build runs it when they are missing or stale)
+python3 -I windows/scripts/check-pe.py <exe> <x64|arm64>       # machine, GUI subsystem, version resource
+python3 -I windows/scripts/check-test-map.py [--only A.swift]  # every Swift test mapped to its C# port
+python3 -I windows/scripts/gen-icon.py windows/src/Movez.App/Movez.ico
+python3 -I -m unittest discover -s windows/scripts/tests       # the scripts' own tests
+```
+
+Run a single test, or a class, by passing an xUnit filter to `test-core.sh`:
+
+```sh
+bash windows/scripts/test-core.sh 'FullyQualifiedName~LibraryTests'
+bash windows/scripts/test-core.sh 'FullyQualifiedName=Movez.Core.Tests.LibraryTests.testEveryMovementSaysWhatItRequires'
+```
+
+Never run `dotnet test` on the whole solution on the Mac: the WPF test project cannot run there.
+Every script finds the SDK at `$HOME/.dotnet/dotnet`.
 
 ## The goal: the same app, exactly
 

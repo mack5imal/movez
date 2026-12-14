@@ -1,0 +1,33 @@
+<Project>
+  <!--
+    Settings every project in the Windows solution shares. The port is built and its core tests run
+    on the Mac, so EnableWindowsTargeting lets the WPF projects restore and compile off Windows
+    (NETSDK1100 otherwise). Warnings are errors from the start, so the solution never accumulates a
+    backlog that a later phase has to wade through.
+  -->
+  <PropertyGroup>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Day keys and number formats are pinned to the invariant culture in code; ICU stays on so
+         the Gregorian calendar and local time zone behave the same on every Windows install. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildThisFileDirectory)=/movez/windows/</PathMap>
+
+    <!-- One version for both apps' user-facing builds; it follows the Mac's MARKETING_VERSION. -->
+    <Version>0.6.0</Version>
+    <Product>Movez</Product>
+    <Company>Movez</Company>
+    <Copyright>Movez</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+
+    <!-- The repo root, where both libraries, the fonts, the chimes and the notice live. Projects
+         reference shared assets from here instead of copying them into windows/. -->
+    <MovezRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))/</MovezRepoRoot>
+  </PropertyGroup>
+</Project>

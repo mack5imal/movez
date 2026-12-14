@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The WPF shell: tray icon, overlay, panels and settings, and the Windows signal readers. It is
+    built and published from the Mac (EnableWindowsTargeting in Directory.Build.props) but only runs
+    on Windows. Everything that decides what or when lives in Movez.Core instead.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Movez.App</RootNamespace>
+    <AssemblyName>Movez</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Movez.ico</ApplicationIcon>
+    <AssemblyTitle>Movez</AssemblyTitle>
+    <StartupObject>Movez.App.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Movez.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Movez.Core/Movez.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Fonts. WPF cannot draw a variable font (it would render every weight at Manrope's ExtraLight
+    default), so gen-fonts.sh cuts five static instances from the Mac's Manrope[wght].ttf into
+    obj/fonts/ before the build. They are build outputs, never committed, and the variable font is
+    never shipped to WPF. DECISIONS records why.
+  -->
+  <PropertyGroup>
+    <MovezFontSource>$(MovezRepoRoot)Sources/movez/Resources/Fonts/Manrope[wght].ttf</MovezFontSource>
+    <MovezFontDir>$(MSBuildProjectDirectory)/obj/fonts/</MovezFontDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MovezFont Include="Regular;Medium;SemiBold;Bold;ExtraBold" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="$(MovezFontDir)Manrope-Regular.ttf" Link="Fonts/Manrope-Regular.ttf" />
+    <Resource Include="$(MovezFontDir)Manrope-Medium.ttf" Link="Fonts/Manrope-Medium.ttf" />
+    <Resource Include="$(MovezFontDir)Manrope-SemiBold.ttf" Link="Fonts/Manrope-SemiBold.ttf" />
+    <Resource Include="$(MovezFontDir)Manrope-Bold.ttf" Link="Fonts/Manrope-Bold.ttf" />
+    <Resource Include="$(MovezFontDir)Manrope-ExtraBold.ttf" Link="Fonts/Manrope-ExtraBold.ttf" />
+  </ItemGroup>
+
+  <!-- Inputs/Outputs make the target incremental: it runs only when an instance is missing or
+       older than the variable font it is cut from. -->
+  <Target Name="MovezGenerateFonts"
+          BeforeTargets="BeforeBuild"
+          Inputs="$(MovezFontSource)"
+          Outputs="@(MovezFont->'$(MovezFontDir)Manrope-%(Identity).ttf')">
+    <Exec Command="bash &quot;$(MovezRepoRoot)windows/scripts/gen-fonts.sh&quot;" />
+  </Target>
+</Project>

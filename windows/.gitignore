@@ -1,0 +1,10 @@
+# .NET build outputs, including the Manrope instances gen-fonts.sh cuts into obj/fonts/.
+bin/
+obj/
+# Published exes from publish.sh.
+dist/
+# The Python venv gen-fonts.sh keeps fontTools in.
+.venv/
+*.user
+.vs/
+TestResults/

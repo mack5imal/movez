@@ -841,3 +841,23 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     the pool sizes of the break's five positions. Strength mode keeps 2
     (`Recency.strengthModePenalty`), so its picks and `scripts/simulate_strength.py` are
     unchanged. The golden picks fixture was re-recorded for it.
+
+## Windows port, December 2026
+
+90. **The Windows app is C# on .NET 10 with WPF (Windows only).** It lives in `windows/` as
+    `Movez.sln`: `Movez.Core` (plain `net10.0`) holds everything that decides what or when, and
+    `Movez.App` (`net10.0-windows`, WPF) is the shell that produces `Movez.exe`. The deciding
+    reason is that all of it builds from the Mac: with `EnableWindowsTargeting` the .NET 10 SDK
+    compiles the WPF projects and publishes self-contained single-file exes for x64 and Arm64 PCs,
+    with the GUI subsystem, version and icon resources set correctly, so a Windows machine is only
+    needed to run them. The core tests run on the Mac, next to the Swift reference and its
+    fixtures, which is where parity is checked; only the WPF tests wait for Windows CI. C# also
+    makes the faithful port straightforward: `unchecked` unsigned 64-bit arithmetic wraps like
+    Swift's `&*` and `&+`, and stable sorts and invariant-culture formatting are in the standard
+    library. WPF was picked over WinUI 3 because WinUI needs Windows to build its XAML and to
+    package, and over Tauri because a Rust core would not share the C# test runner the Mac can
+    use. WPF cannot draw variable fonts, so the build cuts five static Manrope weights (400 to
+    800) from the Mac's `Manrope[wght].ttf` with fontTools into `obj/`, never committing them; both
+    libraries and the health and safety notice are embedded from the repo root, never copied.
+    Builds, tests and publishing go through `windows/scripts/` (`windows/CLAUDE.md` lists them),
+    and ReadyToRun is off because it cannot target Windows from a Mac.

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Everything platform-neutral: library loading, the builders, the scheduler and the coordinator's
+    decisions. It targets plain net10.0 so its tests run on the Mac, next to the Swift reference.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Movez.Core</RootNamespace>
+    <AssemblyName>Movez.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Movez.Core.Tests" />
+    <InternalsVisibleTo Include="Movez" />
+    <InternalsVisibleTo Include="Movez.App.Tests" />
+  </ItemGroup>
+
+  <!--
+    The shared sources of truth are embedded from the repo root, as project.yml bundles them for the
+    Mac, so both apps always read the same bytes. The logical names are what MovezResources looks up.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(MovezRepoRoot)movement-library-v4.json" LogicalName="movement-library-v4.json" Link="Resources/movement-library-v4.json" />
+    <EmbeddedResource Include="$(MovezRepoRoot)strength-library-v1.json" LogicalName="strength-library-v1.json" Link="Resources/strength-library-v1.json" />
+    <EmbeddedResource Include="$(MovezRepoRoot)HEALTH_AND_SAFETY.md" LogicalName="HEALTH_AND_SAFETY.md" Link="Resources/HEALTH_AND_SAFETY.md" />
+  </ItemGroup>
+</Project>

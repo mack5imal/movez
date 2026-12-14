@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Cuts the five static Manrope weights WPF needs from the Mac's variable Manrope[wght].ttf.
+#
+# WPF cannot draw variable fonts: given the variable file it renders every weight from the default
+# ExtraLight outlines and fakes bold, so the Windows screens would never match the Mac. The static
+# instances are build outputs under the App's obj/ (Movez.App.csproj runs this before each build
+# when they are missing or stale) and are never committed, so the Mac font stays the only source.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+source_font="$root/Sources/movez/Resources/Fonts/Manrope[wght].ttf"
+out="$root/windows/src/Movez.App/obj/fonts"
+venv="$root/windows/.venv"
+
+# The venv keeps fontTools out of the system Python. Windows CI runners name the interpreter
+# `python` and put venv executables under Scripts/ rather than bin/.
+python=python3
+command -v "$python" >/dev/null 2>&1 || python=python
+if [ ! -d "$venv" ]; then
+  "$python" -m venv "$venv"
+fi
+if [ -x "$venv/bin/python" ]; then
+  venv_python="$venv/bin/python"
+else
+  venv_python="$venv/Scripts/python.exe"
+fi
+if ! "$venv_python" -c 'import fontTools' >/dev/null 2>&1; then
+  "$venv_python" -m pip install --quiet --disable-pip-version-check 'fonttools==4.*'
+fi
+
+mkdir -p "$out"
+for pair in 400:Regular 500:Medium 600:SemiBold 700:Bold 800:ExtraBold; do
+  weight="${pair%%:*}"
+  name="${pair##*:}"
+  "$venv_python" -m fontTools.varLib.instancer "$source_font" "wght=$weight" \
+    --update-name-table --quiet -o "$out/Manrope-$name.ttf"
+done
+echo "gen-fonts: wrote Manrope 400-800 to $out"
