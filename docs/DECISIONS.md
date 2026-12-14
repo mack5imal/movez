@@ -905,7 +905,10 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     its snapshot, a record struct read and written by reference, so a snapshot read out of it is a
     copy as it is on the Mac. Swift's `Calendar` becomes `SchedulerCalendar`: Gregorian, in a time
     zone, and by default `AutoupdatingCurrent`, which reads the machine's zone each time it is asked,
-    so working hours follow a PC that changes time zone (74). .NET cannot change a process's local
+    so working hours follow a PC that changes time zone (74). .NET caches the local zone for the
+    life of the process, so `SchedulerCalendar.CurrentTimeZoneChanged()` clears that cache, and the
+    app calls it when Windows reports a time or zone change (`WM_TIMECHANGE`); until then the old
+    zone would stand until a relaunch. .NET cannot change a process's local
     zone, so tests stand in for `NSTimeZone.default` with a zone override scoped to the calling
     flow. Wall-clock times the clocks skip or repeat resolve as Foundation resolves them: the first
     moment after the jump, and the first of the two. The snapshot is saved as `state.json` in

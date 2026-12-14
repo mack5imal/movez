@@ -7,7 +7,12 @@ namespace Movez.Core.Scheduler;
 /// <remarks>
 /// <see cref="AutoupdatingCurrent"/> is Swift's <c>Calendar.autoupdatingCurrent</c>: it reads the
 /// machine's zone each time it is asked rather than when it was built, so a config made before the
-/// PC moved time zones judges "9 to 6" in the new zone (DECISIONS 74). .NET cannot change the
+/// PC moved time zones judges "9 to 6" in the new zone (DECISIONS 74). .NET caches
+/// <see cref="TimeZoneInfo.Local"/> for the life of the process, so the new zone is read only once
+/// <see cref="CurrentTimeZoneChanged"/> has been called; the Windows app must call it whenever
+/// Windows reports a time or zone change (<c>WM_TIMECHANGE</c> or <c>SystemEvents.TimeChanged</c>),
+/// which the coordinator and signals wire up, so the change applies at once rather than on the
+/// next launch. .NET cannot change the
 /// process's local zone, so <see cref="OverrideCurrentTimeZone"/> stands in for setting
 /// <c>NSTimeZone.default</c> in tests; it is scoped to the calling flow, so tests running in
 /// parallel never see each other's zone.
@@ -35,6 +40,14 @@ public sealed class SchedulerCalendar : IEquatable<SchedulerCalendar>
 
     /// <summary>The zone this calendar reads wall-clock times in, right now.</summary>
     public TimeZoneInfo TimeZone => fixedZone ?? CurrentZoneOverride.Value ?? TimeZoneInfo.Local;
+
+    /// <summary>
+    /// Tells every calendar that follows the machine, and everything else that reads
+    /// <see cref="TimeZoneInfo.Local"/> (day keys, history and the strength day planner), that
+    /// Windows changed the time zone. .NET would otherwise keep answering with the zone the process
+    /// started in until it was relaunched, against DECISIONS 74's "at once".
+    /// </summary>
+    public static void CurrentTimeZoneChanged() => TimeZoneInfo.ClearCachedData();
 
     /// <summary>
     /// Makes <see cref="AutoupdatingCurrent"/> read <paramref name="zone"/> until the returned
