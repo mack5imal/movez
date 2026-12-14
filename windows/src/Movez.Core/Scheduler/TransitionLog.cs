@@ -12,8 +12,15 @@ public sealed record Transition(DateTimeOffset At, SchedulerState From, Schedule
         $"{(At - DateTimeOffset.UnixEpoch).TotalSeconds:R}-{From.Name}-{To.Name}");
 
     /// <summary>"09:55:00  sitting → pending_full  (full break due)", in the machine's local time.</summary>
-    public string Line() =>
-        $"{TimeZoneInfo.ConvertTime(At, TimeZoneInfo.Local).ToString("HH:mm:ss", CultureInfo.InvariantCulture)}  {From.Name} → {To.Name}  ({Reason})";
+    public string Line() => $"{TimeText(At)}  {From.Name} → {To.Name}  ({Reason})";
+
+    /// <summary>
+    /// "09:55:00": Swift's <c>TransitionLog.timeFormatter</c>, in the machine's current zone as
+    /// <see cref="SchedulerCalendar.AutoupdatingCurrent"/> reads it, so a test that pins the zone
+    /// pins this too.
+    /// </summary>
+    public static string TimeText(DateTimeOffset date) =>
+        TimeZoneInfo.ConvertTime(date, SchedulerCalendar.AutoupdatingCurrent.TimeZone).ToString("HH:mm:ss", CultureInfo.InvariantCulture);
 }
 
 /// <summary>

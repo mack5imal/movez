@@ -1,10 +1,14 @@
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
+using Movez.Core.Library;
 using Movez.Core.Modes;
+using Movez.Core.Notice;
 using Movez.Core.Scheduler;
 using Movez.Core.Settings;
+using Movez.Core.Signals;
 using Movez.Core.Strength;
+using Movez.Core.UI;
 
 namespace Movez.Core.Tests.Parity;
 
@@ -50,6 +54,22 @@ public sealed class ReferenceDump
     {
         [typeof(SchedulerCalendar)] = "Calendar",
         [typeof(TimeZoneInfo)] = "TimeZone",
+        // The settings store's backend ports UserDefaults, and a subscription ports Combine's
+        // AnyCancellable: the Mac writes both as framework objects.
+        [typeof(InMemorySettingsBackend)] = "NSUserDefaults",
+        [typeof(JsonFileSettingsBackend)] = "NSUserDefaults",
+        [typeof(Cancellable)] = "AnyCancellable",
+    };
+
+    /// <summary>
+    /// The files both apps load from the repository root, written as <c>"&lt;shared:Name&gt;"</c>
+    /// as the Mac writes them rather than field by field.
+    /// </summary>
+    private static readonly Dictionary<Type, string> SharedTypes = new()
+    {
+        [typeof(MovementLibrary)] = "MovementLibrary",
+        [typeof(StrengthLibrary)] = "StrengthLibrary",
+        [typeof(HealthNotice)] = "HealthNotice",
     };
 
     /// <summary>
@@ -60,6 +80,10 @@ public sealed class ReferenceDump
     {
         [typeof(Action)] = "() -> ()",
         [typeof(Func<SettingsStore, bool>)] = "@MainActor (SettingsStore) -> Bool",
+        [typeof(Func<DateTimeOffset>)] = "() -> Date",
+        [typeof(Action<ModeSwitchAction>)] = "(ModeSwitchAction) -> ()",
+        [typeof(Action<double>)] = "(Double) -> ()",
+        [typeof(Action<SignalInjector>)] = "(SignalInjector) -> ()",
     };
 
     /// <summary>
@@ -115,6 +139,10 @@ public sealed class ReferenceDump
         if (OpaqueTypes.TryGetValue(type, out var opaque))
         {
             return ReferenceJson.Literal($"<opaque:{opaque}>");
+        }
+        if (SharedTypes.TryGetValue(type, out var shared))
+        {
+            return ReferenceJson.Literal($"<shared:{shared}>");
         }
         if (value is Delegate)
         {

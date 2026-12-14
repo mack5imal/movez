@@ -1,25 +1,28 @@
 using System.Globalization;
 using System.Text.Json;
 using Movez.Core.Debug.Fixtures;
+using Movez.Core.Library;
 using Movez.Core.Modes;
 using Movez.Core.Scheduler;
 using Movez.Core.Tests.Parity;
 using Movez.Core.Tests.Routine;
+using Movez.Core.UI.MenuBar;
+using Movez.Core.UI.Notice;
 using Movez.Core.UI.Panels;
+using Movez.Core.UI.Settings;
 
 namespace Movez.Core.Tests.Debug;
 
 /// <summary>
-/// Rebuilds the state behind every snapshot surface the Windows app can draw so far and compares it
-/// with what the Mac app recorded in <c>Tests/movezTests/Fixtures/screen-states.json</c>
+/// Rebuilds the state behind every one of the 66 snapshot surfaces and compares it with what the
+/// Mac app recorded in <c>Tests/movezTests/Fixtures/screen-states.json</c>
 /// (<c>WindowsReferenceScreenStates</c>, DECISIONS 91), value for value.
 /// </summary>
 /// <remarks>
 /// The fixture holds wall-clock strings the Mac built in UTC, so the fixtures are built in UTC too,
 /// whatever this machine's zone. It is read from where the Mac app keeps it and never written from
-/// here: when the two disagree, the port is wrong. Surfaces whose view models are not ported yet
-/// (the menu, the mode sheets, Settings, the notice and the gallery) are compared by name, family
-/// and size only, until the phase that ports them adds them to <see cref="State"/>.
+/// here: when the two disagree, the port is wrong. The one value left out of the comparison is in
+/// <see cref="ExpectedDifferences"/>.
 /// </remarks>
 [Trait("Category", "Fixture")]
 public sealed class ScreenStateReplayTests
@@ -27,10 +30,19 @@ public sealed class ScreenStateReplayTests
     public static string FixturePath => Path.Combine(
         RoutineTestSupport.RepoRoot, "Tests", "movezTests", "Fixtures", "screen-states.json");
 
-    /// <summary>The families whose state this port rebuilds: the overlays and the floating panels.</summary>
-    private static readonly HashSet<SnapshotFamily> PortedFamilies =
+    /// <summary>
+    /// The values the Windows states leave out by design, each named, with the families it applies
+    /// to and the key it is recorded under. There is exactly one: the Focus filter row (SPEC S11,
+    /// DECISIONS 94). Windows has no Focus filter, so its settings model has no row for one; a Mac
+    /// state that held one would be left out here and nowhere else. The Mac keeps its Focus filter
+    /// in the system's Focus settings rather than in Movez's Settings, so today's fixture holds no
+    /// such value and the entry removes nothing; the test prints how many it removed. The Settings
+    /// "Focus" row that both apps do have is the movement focus (DECISIONS 34), and it is compared
+    /// like everything else.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Name, SnapshotFamily Family, string Key)> ExpectedDifferences =
     [
-        SnapshotFamily.Overlay, SnapshotFamily.StrengthOverlay, SnapshotFamily.Panel, SnapshotFamily.Micro, SnapshotFamily.StrengthPanel,
+        ("Focus filter row", SnapshotFamily.Settings, "focusFilter"),
     ];
 
     private readonly ReferenceDump dump = new();
@@ -44,18 +56,33 @@ public sealed class ScreenStateReplayTests
         var recorded = fixture["surfaces"]!;
 
         var compared = new List<string>();
-        foreach (var surface in SnapshotSurfaceExtensions.AllCases.Where(surface => PortedFamilies.Contains(surface.Family())))
+        var excluded = ExpectedDifferences.ToDictionary(difference => difference.Name, _ => 0, StringComparer.Ordinal);
+        foreach (var surface in SnapshotSurfaceExtensions.AllCases)
         {
             var key = surface.RawValue();
             var expected = recorded[key];
             Assert.True(expected is not null, $"{key} is not in the fixture");
-            var difference = ReferenceJson.FirstDifference(expected!["state"]!, State(surface), key);
+            var expectedState = expected!["state"]!;
+            var actualState = State(surface);
+            foreach (var (name, family, field) in ExpectedDifferences.Where(difference => difference.Family == surface.Family()))
+            {
+                var removed = 0;
+                expectedState = Without(expectedState, field, ref removed);
+                actualState = Without(actualState, field, ref removed);
+                excluded[name] += removed;
+            }
+            var difference = ReferenceJson.FirstDifference(expectedState, actualState, key);
             Assert.True(difference is null, difference);
             compared.Add(key);
         }
-        Assert.Equal(38, compared.Count);
+        Assert.Equal(66, compared.Count);
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"screen states: {compared.Count} surfaces compared"));
         Console.WriteLine($"screen states surfaces: {string.Join(", ", compared)}");
+        foreach (var (name, family, field) in ExpectedDifferences)
+        {
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"screen states excluded: {name} ({family}, key \"{field}\") — {excluded[name]} values left out"));
+        }
     }
 
     /// <summary>
@@ -84,35 +111,126 @@ public sealed class ScreenStateReplayTests
     }
 
     /// <summary>
-    /// Nothing a ported surface draws from is written as opaque except closures, and no state holds
-    /// a machine path.
+    /// Nothing a surface draws from is written as opaque except closures and the framework objects
+    /// the Mac writes as opaque too (a settings backend, a subscription), and no state holds a
+    /// machine path.
     /// </summary>
     [Fact]
     public void testNoSurfaceStateHidesBehindAnOpaqueValue()
     {
         using var zone = SchedulerCalendar.OverrideCurrentTimeZone(TimeZoneInfo.Utc);
-        foreach (var surface in SnapshotSurfaceExtensions.AllCases.Where(surface => PortedFamilies.Contains(surface.Family())))
+        foreach (var surface in SnapshotSurfaceExtensions.AllCases)
         {
             var text = State(surface).CompactText;
             var opaque = text.Split("\"<opaque:").Skip(1).Select(rest => rest[..rest.IndexOf(">\"", StringComparison.Ordinal)]);
-            Assert.All(opaque, type => Assert.Contains("->", type, StringComparison.Ordinal));
+            Assert.All(opaque, type => Assert.True(
+                type.Contains("->", StringComparison.Ordinal) || FrameworkOpaques.Contains(type), $"{surface.RawValue()}: <opaque:{type}>"));
             Assert.DoesNotContain("\"/Users/", text, StringComparison.Ordinal);
             Assert.DoesNotContain(":\\\\", text, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>The framework objects the Mac's settings and notice states write as opaque.</summary>
+    private static readonly HashSet<string> FrameworkOpaques = new(StringComparer.Ordinal) { "NSUserDefaults", "AnyCancellable" };
+
+    /// <summary>The value with every object field named <paramref name="key"/> taken out, at any depth.</summary>
+    private static ReferenceJson Without(ReferenceJson value, string key, ref int removed)
+    {
+        switch (value.Kind)
+        {
+            case ReferenceJson.JsonKind.Map:
+                var fields = new List<KeyValuePair<string, ReferenceJson>>();
+                foreach (var field in value.Fields)
+                {
+                    if (field.Key == key)
+                    {
+                        removed += 1;
+                        continue;
+                    }
+                    fields.Add(KeyValuePair.Create(field.Key, Without(field.Value, key, ref removed)));
+                }
+                return ReferenceJson.Map(fields);
+            case ReferenceJson.JsonKind.List:
+                var items = new List<ReferenceJson>();
+                foreach (var item in value.Items)
+                {
+                    items.Add(Without(item, key, ref removed));
+                }
+                return ReferenceJson.List(items);
+            default:
+                return value;
         }
     }
 
     // What each surface is drawn from
 
     /// <summary>
-    /// The state the surface's renderer draws: the overlay state for an overlay, and the panel
-    /// snapshot's inputs (the view model and its placement) for a panel.
+    /// The state the surface's renderer draws: the overlay state for an overlay; the snapshot
+    /// wrapper's inputs for a panel (the view model and its placement) or the menu (the menu's state
+    /// and whether a notice is pending); the settings or notice view model for a window; and the
+    /// view's own inputs for the mode sheets and the gallery.
     /// </summary>
     public ReferenceJson State(SnapshotSurface surface) => surface.Family() switch
     {
+        SnapshotFamily.Gallery => dump.Json(new GalleryInputs()),
         SnapshotFamily.Overlay => dump.Json(OverlayState(surface)),
         SnapshotFamily.StrengthOverlay => dump.Json(StrengthOverlayState(surface)),
         SnapshotFamily.Panel or SnapshotFamily.Micro or SnapshotFamily.StrengthPanel => PanelInputs(surface),
-        _ => throw new InvalidOperationException($"{surface.RawValue()}'s state is not ported yet"),
+        SnapshotFamily.Menu => MenuInputs(surface),
+        SnapshotFamily.ModeSheet => ModeSheetInputs(surface),
+        SnapshotFamily.Settings => dump.Json(SettingsViewModel(surface)),
+        SnapshotFamily.Notice => dump.Json(NoticeViewModel(surface)),
+        _ => throw new InvalidOperationException($"{surface.RawValue()} has no family"),
+    };
+
+    private ReferenceJson MenuInputs(SnapshotSurface surface)
+    {
+        MenuBarState? state = surface switch
+        {
+            SnapshotSurface.MenuSitting => SnapshotFixtures.MenuSitting(),
+            SnapshotSurface.MenuPaused => SnapshotFixtures.MenuPaused(),
+            SnapshotSurface.MenuOffHours or SnapshotSurface.MenuNotice => SnapshotFixtures.MenuOffHours(),
+            SnapshotSurface.MenuAway => SnapshotFixtures.MenuAway(),
+            SnapshotSurface.MenuStrength => SnapshotFixtures.MenuStrength(),
+            SnapshotSurface.MenuStrengthPaused => SnapshotFixtures.MenuStrengthPaused(),
+            SnapshotSurface.MenuStrengthOffHours => SnapshotFixtures.MenuStrengthOffHours(),
+            SnapshotSurface.MenuStrengthAway => SnapshotFixtures.MenuStrengthAway(),
+            _ => null,
+        };
+        return state is null ? ReferenceJson.Null : dump.Json(new MenuSnapshot(state, surface == SnapshotSurface.MenuNotice));
+    }
+
+    private ReferenceJson ModeSheetInputs(SnapshotSurface surface) => surface switch
+    {
+        SnapshotSurface.MenuIcon => dump.Json(new MenuIconStrip()),
+        SnapshotSurface.MenuIconStrength => dump.Json(new MenuIconStrip(SnapshotFixtures.StrengthMode)),
+        SnapshotSurface.MenuIcons => dump.Json(new MenuIconSheet(MenuBarMode.Sitting)),
+        SnapshotSurface.MenuIconsPaused => dump.Json(new MenuIconSheet(MenuBarMode.Paused)),
+        SnapshotSurface.MenuIconsOffHours => dump.Json(new MenuIconSheet(MenuBarMode.OffHours)),
+        SnapshotSurface.ModeBadges => dump.Json(new ModeBadgeSheet()),
+        _ => ReferenceJson.Null,
+    };
+
+    private static SettingsViewModel? SettingsViewModel(SnapshotSurface surface) => surface switch
+    {
+        SnapshotSurface.Settings => SnapshotFixtures.SettingsViewModel(),
+        SnapshotSurface.SettingsHours => SnapshotFixtures.SettingsViewModel(Movez.Core.UI.Settings.SettingsViewModel.Sheet.WorkingHours),
+        SnapshotSurface.SettingsLibrary => SnapshotFixtures.SettingsViewModel(Movez.Core.UI.Settings.SettingsViewModel.Sheet.Library, search: "hip"),
+        SnapshotSurface.SettingsExceptions => SnapshotFixtures.SettingsViewModel(Movez.Core.UI.Settings.SettingsViewModel.Sheet.Exceptions),
+        SnapshotSurface.SettingsCustom => SnapshotFixtures.SettingsViewModel(preset: PresetId.Custom),
+        SnapshotSurface.SettingsStrength => SnapshotFixtures.StrengthSettingsViewModel(),
+        SnapshotSurface.SettingsStrengthLibrary => SnapshotFixtures.StrengthSettingsViewModel(Movez.Core.UI.Settings.SettingsViewModel.Sheet.ModeLibrary),
+        SnapshotSurface.SettingsStrengthSetup => SnapshotFixtures.StrengthSetupViewModel(),
+        SnapshotSurface.Debug => SnapshotFixtures.DebugSettingsViewModel(),
+        _ => null,
+    };
+
+    private static NoticeViewModel? NoticeViewModel(SnapshotSurface surface) => surface switch
+    {
+        SnapshotSurface.Notice => SnapshotFixtures.NoticeViewModel(Movez.Core.UI.Notice.NoticeViewModel.NoticeMode.Accept),
+        SnapshotSurface.NoticeEnd => SnapshotFixtures.NoticeViewModel(Movez.Core.UI.Notice.NoticeViewModel.NoticeMode.Accept, reachedEnd: true),
+        SnapshotSurface.NoticeRead => SnapshotFixtures.NoticeViewModel(Movez.Core.UI.Notice.NoticeViewModel.NoticeMode.Read),
+        _ => null,
     };
 
     private static Movez.Core.UI.Overlay.OverlayState? OverlayState(SnapshotSurface surface) => surface switch

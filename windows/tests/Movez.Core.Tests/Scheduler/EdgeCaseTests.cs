@@ -1,4 +1,5 @@
 using Movez.Core.App;
+using Movez.Core.Library;
 using Movez.Core.Scheduler;
 using Movez.Core.Routine;
 using Movez.Core.Signals;
@@ -6,6 +7,7 @@ using Movez.Core.Tests.App;
 using Movez.Core.Tests.Routine;
 using Movez.Core.Tests.Signals;
 using Movez.Core.UI.Overlay;
+using Movez.Core.UI.Settings;
 
 namespace Movez.Core.Tests.Scheduler;
 
@@ -38,30 +40,62 @@ internal static class DebugFireExtensions
 /// once.
 /// </summary>
 /// <remarks>
-/// Three tests are skipped until the UI phase ports the view models they drive:
-/// <c>SettingsViewModel</c> for the custom preset and the working-hours editor, and
-/// <c>OverlayViewModel</c> for the countdown across a scale change. The menu's "rest of day" is
-/// <c>MenuBarViewModel.pause</c>, which is the coordinator's pause with no length, and the debug
-/// panel's buttons go through <see cref="DebugFireExtensions.Fire"/>.
+/// The menu's "rest of day" is <c>MenuBarViewModel.pause</c>, which is the coordinator's pause with
+/// no length, and the debug panel's buttons go through <see cref="DebugFireExtensions.Fire"/>.
 /// </remarks>
 public sealed class EdgeCaseTests
 {
+    private static SettingsViewModel SettingsViewModel(CoordinatorHarness harness)
+    {
+        var coordinator = harness.Coordinator;
+        return new SettingsViewModel(
+            harness.Settings,
+            RoutineTestSupport.Library,
+            launchAtLogin: new FakeLaunchAtLogin(),
+            onChange: coordinator.SettingsChanged);
+    }
+
     /// <summary>Swift's <c>EdgeCaseTests.date(month:day:hour:minute:)</c>: a local time in 2026.</summary>
     private static DateTimeOffset Date(int month, int day, int hour, int minute = 0) =>
         SchedulerHarness.LocalTime(new DateTime(2026, month, day, hour, minute, 0, DateTimeKind.Unspecified));
 
     // The ends of the custom range
 
-    [Fact(Skip = "SettingsViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    [Fact]
     public void testTheCustomPresetAtBothEnds()
     {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        var settings = SettingsViewModel(harness);
+        settings.SetPreset(PresetId.Custom);
+
+        settings.SetCustomMinutes(15);
+        Assert.Equal(15 * 60, harness.Settings.SchedulerConfig.SitSeconds);
+        Assert.False(harness.Settings.MicroToggleAvailable, "a fifteen-minute bout needs no micro-break");
+
+        settings.SetCustomMinutes(120);
+        Assert.Equal(120 * 60, harness.Settings.SchedulerConfig.SitSeconds);
+        Assert.True(harness.Settings.MicroToggleAvailable);
     }
 
     // Working hours
 
-    [Fact(Skip = "SettingsViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    [Fact]
     public void testWorkingHoursCannotCrossMidnight()
     {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        var settings = SettingsViewModel(harness);
+        var before = harness.Settings.WorkingHours;
+
+        settings.BeginEditingHours();
+        settings.HoursDraft = WorkingHours.Standard;
+        var draft = settings.HoursDraft;
+        draft.SetDay(1, draft.Days[1] with { StartMinutes = 23 * 60 });
+        draft.SetDay(1, draft.Days[1] with { EndMinutes = 6 * 60 });
+        settings.HoursDraft = draft;
+        settings.ApplyHours();
+
+        Assert.Equal("End must be after start (Mon)", settings.HoursError);
+        Assert.True(harness.Settings.WorkingHours == before, "nothing is written until it is valid");
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using Movez.Core.Scheduler;
 using Movez.Core.Tests.App;
+using Movez.Core.UI.MenuBar;
 
 namespace Movez.Core.Tests.Scheduler;
 
@@ -38,8 +39,12 @@ public sealed class LongestBoutTests
     }
 
     /// <summary>The menu counts the bout in progress, so it is right between skips as well.</summary>
-    [Fact(Skip = "MenuBarViewModel is not ported yet; the UI phase that ports it ports this test.")]
+    [Fact]
     public void testTheMenuIncludesTheBoutInProgress()
     {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        harness.Run(seconds: 30 * 60);
+        var menu = new MenuBarViewModel(harness.Coordinator);
+        Assert.Equal("Longest sitting bout 30 m", menu.State.LongestBout);
     }
 }

@@ -982,3 +982,20 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     and the view models measure elapsed time through it. Swift's `handleKey(_:)` takes macOS key
     codes, so key handling is left to the Windows overlay window, which presses the disc for the
     same keys.
+
+99. **The Windows menu, Settings, debug and notice view models are the Mac's, and the screen-state
+    replay covers all 66 surfaces (Windows only).** `MenuBarViewModel`, `SettingsViewModel`,
+    `DebugViewModel` and `NoticeViewModel` live in `Movez.Core/UI/` with their state records and
+    keep Swift's fields, in Swift's order, so `ScreenStateReplayTests` compares every menu,
+    mode-sheet, Settings, debug, notice and gallery state with `screen-states.json` as well as the
+    overlays and panels (98). The Mac rebuilds these models on `objectWillChange` at the next turn
+    of the run loop; here they follow the coordinator's `PropertyChanged` through a `dispatch`
+    hook that the app points at its dispatcher and the tests leave inline. The replay leaves out
+    one named value, the Focus filter row (94), and nothing else; the Mac's Settings has no such
+    row (its Focus filter is set up in the system's Focus settings), so the entry removes nothing
+    today and the test prints that count. The Settings row labelled "Focus" is the movement focus
+    (34), which both apps have and the replay compares. The palette and `Contrast` moved into the
+    core with the screen-reader words (`TimerDisc`, `SequenceStrip`, `RepMeter`,
+    `ModeSegmentedControl`), so the accessibility tests run on any machine. The notice date reads
+    "26 Oct 2026" in the invariant culture whatever the PC's, where the Mac follows the user's
+    locale; the menu's shortcut labels keep the Mac's glyphs until the Windows menu draws its own.

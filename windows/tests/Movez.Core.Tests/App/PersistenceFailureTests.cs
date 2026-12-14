@@ -3,6 +3,7 @@ using Movez.Core.App;
 using Movez.Core.History;
 using Movez.Core.Scheduler;
 using Movez.Core.Tests.Scheduler;
+using Movez.Core.UI.MenuBar;
 
 namespace Movez.Core.Tests.App;
 
@@ -55,9 +56,13 @@ public sealed class PersistenceFailureTests : IDisposable
         Assert.Null(stores.Problem);
     }
 
-    [Fact(Skip = "Needs CoordinatorHarness and MenuBarViewModel, which the coordinator and menu phases port.")]
+    [Fact]
     public void testTheMenuShowsAStoreProblem()
     {
+        var harness = new CoordinatorHarness(workingHours: WorkingHours.AlwaysOn);
+        harness.Coordinator.StorageProblem = "Movez cannot save.";
+        var menu = new MenuBarViewModel(harness.Coordinator);
+        Assert.Equal("Movez cannot save.", menu.State.StorageWarning);
     }
 
     // A failed save leaves nothing behind
