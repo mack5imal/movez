@@ -943,3 +943,14 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     install a guard before the first test runs that makes resolving the real `%APPDATA%` throw. The
     menu's "cannot save" sentence names AppData where the Mac's names Application Support. The real
     chime player waits for the app; `IChimes` keeps the Mac's chime names and its Sounds gate.
+
+96. **Windows polls the signals on a timer it is handed, ticking on the thread that started it
+    (Windows only).** The Mac's aggregator owns a `DispatchSourceTimer` on the main queue. The
+    Windows core cannot name WPF, so `SignalAggregator` takes an `IRepeatingTimers`; the default
+    posts each tick back to the synchronization context that started the timer, which on the UI
+    thread is the dispatcher, so a poll runs where the Mac's does. A tick already queued when the
+    timer is stopped is dropped, as a cancelled `DispatchSourceTimer` never fires again, so a paused
+    or off-hours movez reads no source at all. The cadence, the 0.25 s floor at the debug time
+    scale, the real-time tick-gap rule, the minute's microphone sustain and the debug holds are the
+    Mac's unchanged. `FullscreenReading.BundleId` keeps its Swift name and holds whatever
+    identifies the app in the exceptions list on Windows; the readers themselves come later.
