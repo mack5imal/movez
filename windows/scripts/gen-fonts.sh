@@ -31,8 +31,11 @@ if [ -x "$venv/bin/python" ]; then
 else
   venv_python="$venv/Scripts/python.exe"
 fi
-if ! "$venv_python" -c 'import fontTools' >/dev/null 2>&1; then
-  "$venv_python" -m pip install --quiet --disable-pip-version-check 'fonttools==4.*'
+# fontTools is pinned to one exact version because its output is embedded in Movez.exe, so an
+# unreviewed release must never reach the build. A venv holding any other version is reinstalled.
+fonttools_version=4.69.1
+if ! "$venv_python" -c "import fontTools, sys; sys.exit(fontTools.version != '$fonttools_version')" >/dev/null 2>&1; then
+  "$venv_python" -m pip install --quiet --disable-pip-version-check "fonttools==$fonttools_version"
 fi
 
 mkdir -p "$out"

@@ -122,11 +122,12 @@ jobs:
           python-version: '3.12'
 
       # The App's build runs gen-fonts.sh through MSBuild's Exec, which uses cmd.exe. Git's bash is
-      # put first on PATH so `bash` cannot resolve to the WSL launcher in System32.
+      # put first on PATH so `bash` cannot resolve to the WSL launcher in System32. fontTools is
+      # pinned to the version gen-fonts.sh pins, because its output is embedded in Movez.exe.
       - name: prepare-tools
         id: prepare-tools
         run: |
-          pip install fonttools
+          pip install fonttools==4.69.1
           Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\Git\bin'
           New-Item -ItemType Directory -Force -Path build/windows-results | Out-Null
 
@@ -294,10 +295,12 @@ jobs:
         with:
           python-version: '3.12'
 
+      # fontTools is pinned to the version gen-fonts.sh pins, because its output is embedded in
+      # Movez.exe.
       - name: prepare-tools
         id: prepare-tools
         run: |
-          pip install fonttools
+          pip install fonttools==4.69.1
           Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\Git\bin'
           New-Item -ItemType Directory -Force -Path build/windows-results | Out-Null
 
