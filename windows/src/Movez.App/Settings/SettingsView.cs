@@ -111,8 +111,13 @@ public sealed class SettingsScreen : Border
         }
     }
 
+    /// <summary>
+    /// Replaces the whole screen. Keyboard focus is put back on the equivalent control afterwards, as
+    /// the scroll offset is, so a change made from the keyboard does not send the next Tab back to the top.
+    /// </summary>
     private void Rebuild()
     {
+        var focus = KeyboardAccess.RememberFocus(Child);
         var root = new Grid();
         var column = new Grid();
         column.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -140,6 +145,7 @@ public sealed class SettingsScreen : Border
             memory.Forget("strength-library");
         }
         Child = root;
+        KeyboardAccess.RestoreFocus(root, focus);
     }
 
     private FrameworkElement SheetContent(SettingsViewModel.Sheet sheet)

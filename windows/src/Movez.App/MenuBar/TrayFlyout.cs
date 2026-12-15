@@ -69,9 +69,14 @@ public sealed class TrayFlyout : PlacedWindow
         }
     }
 
-    /// <summary>Rebuilds the content and places the window to fit it.</summary>
+    /// <summary>
+    /// Rebuilds the content and places the window to fit it. A keyboard user's place is kept: the
+    /// content is rebuilt on every coordinator tick while the flyout is open, and the focused row
+    /// would otherwise go with it.
+    /// </summary>
     public void Rebuild()
     {
+        var focus = DesignSystem.KeyboardAccess.RememberFocus(Content as DependencyObject);
         var content = build(Dismiss);
         content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var size = content.DesiredSize;
@@ -80,5 +85,6 @@ public sealed class TrayFlyout : PlacedWindow
         {
             Place(frame);
         }
+        DesignSystem.KeyboardAccess.RestoreFocus(content, focus);
     }
 }

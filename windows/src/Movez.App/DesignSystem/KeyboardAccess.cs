@@ -54,6 +54,84 @@ public static class KeyboardAccess
         return string.Join(" ", words);
     }
 
+    /// <summary>
+    /// Where keyboard focus sits inside <paramref name="root"/>, so it can be put back after the
+    /// content is replaced; null when focus is elsewhere.
+    /// </summary>
+    /// <remarks>
+    /// The flyout and Settings rebuild their content whenever what they show changes, as a SwiftUI
+    /// body is re-evaluated. The focused control goes with the old content, so without this every
+    /// rebuild (the flyout's runs every two seconds) would drop the keyboard user back to the start.
+    /// </remarks>
+    public static FocusPosition? RememberFocus(DependencyObject? root)
+    {
+        if (root is not Visual visual || Keyboard.FocusedElement is not Visual focused || !visual.IsAncestorOf(focused))
+        {
+            return null;
+        }
+        var stops = TabStops(root);
+        var index = stops.FindIndex(stop => ReferenceEquals(stop, focused) || stop.IsAncestorOf(focused));
+        return new FocusPosition(index, index >= 0 ? NameOf(stops[index]) : null);
+    }
+
+    /// <summary>
+    /// Puts keyboard focus back on the control in <paramref name="root"/> that matches
+    /// <paramref name="position"/>: the one with the same name nearest the old place in tab order,
+    /// else the one at the same place, else the first.
+    /// </summary>
+    public static void RestoreFocus(DependencyObject root, FocusPosition? position)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        if (position is not { } remembered)
+        {
+            return;
+        }
+        // The new content has not been laid out yet, and an element is not visible, so cannot take
+        // focus, until it has.
+        (root as UIElement)?.UpdateLayout();
+        var stops = TabStops(root);
+        if (stops.Count == 0)
+        {
+            return;
+        }
+        var target = string.IsNullOrEmpty(remembered.Name)
+            ? null
+            : stops.Select((stop, index) => (stop, index))
+                .Where(entry => NameOf(entry.stop) == remembered.Name)
+                .OrderBy(entry => Math.Abs(entry.index - remembered.Index))
+                .Select(entry => entry.stop)
+                .FirstOrDefault();
+        target ??= remembered.Index >= 0 ? stops[Math.Min(remembered.Index, stops.Count - 1)] : stops[0];
+        _ = Keyboard.Focus(target);
+    }
+
+    /// <summary>The controls under <paramref name="root"/> that Tab stops at, in visual order.</summary>
+    private static List<UIElement> TabStops(DependencyObject root)
+    {
+        var stops = new List<UIElement>();
+        CollectStops(root, stops);
+        return stops;
+    }
+
+    private static void CollectStops(DependencyObject node, List<UIElement> stops)
+    {
+        if (node is UIElement element && element.Focusable && element.IsVisible && element.IsEnabled
+            && KeyboardNavigation.GetIsTabStop(element))
+        {
+            stops.Add(element);
+        }
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
+        {
+            CollectStops(VisualTreeHelper.GetChild(node, index), stops);
+        }
+    }
+
+    private static string NameOf(UIElement element)
+    {
+        var name = AutomationProperties.GetName(element);
+        return string.IsNullOrEmpty(name) ? SpokenText(element) : name;
+    }
+
     private static void Collect(DependencyObject node, List<string> words)
     {
         if (node is MovezText text && !string.IsNullOrWhiteSpace(text.Content))
@@ -67,6 +145,9 @@ public static class KeyboardAccess
         }
     }
 }
+
+/// <summary>Where keyboard focus was among a content's tab stops: its place in tab order and its name.</summary>
+public readonly record struct FocusPosition(int Index, string? Name);
 
 /// <summary>A drawn button as UI Automation sees it: a button that can be invoked, named by its label.</summary>
 public sealed class PressableAutomationPeer : FrameworkElementAutomationPeer, IInvokeProvider
