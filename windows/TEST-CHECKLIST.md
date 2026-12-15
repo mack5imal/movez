@@ -3,10 +3,19 @@
 Windows-only checks that stayed red in CI after two fix-and-rerun iterations. Each entry names the
 check, the run, the failing output and what was tried. Remove an entry when the check goes green.
 
-The port's final CI run, https://github.com/mack5imal/movez/actions/runs/49442142110, passed every
-step but `compare` (`compare: 62/66 pass, 0 missing`), and the four screens below are the four it
-failed: `overlay-strength-relaxed` SSIM 0.9264, `notice` 0.9428, `notice-end` 0.9407,
-`notice-read` 0.9434, against a bar of 0.95.
+The port's final CI run, https://github.com/mack5imal/movez/actions/runs/49445819372, passed every
+step but two:
+
+- download-mac-snapshots and compare — https://github.com/mack5imal/movez/actions/runs/49445819372 —
+  GitHub gave the `mac-snapshots` job no macOS runner ("The job was not acquired by Runner of type
+  hosted even after multiple attempts"), so the `windows` job had no Mac snapshots to download and
+  nothing to compare against. This is runner capacity, not the app. Its Windows renders, compared on
+  the Mac against the Mac snapshots of the run before it (49443977561; `Sources/` unchanged), give
+  `compare: 62/66 pass, 0 missing`, failing only the four screens below.
+
+The four screens are: `overlay-strength-relaxed` SSIM 0.9264, `notice` 0.9428, `notice-end` 0.9407
+and `notice-read` 0.9434, against a bar of 0.95. They are the same four, with the same scores, as in
+run https://github.com/mack5imal/movez/actions/runs/49442142110, whose own `compare` step ran.
 
 - compare: overlay-strength-relaxed — https://github.com/mack5imal/movez/actions/runs/49315449896 — `overlay-strength-relaxed: fail 2880x1800 SSIM 0.9205 (bar 0.95), mean |RGB| 5.47` / heatmap `build/windows-ci/latest/compare/heatmaps/overlay-strength-relaxed.png` (the `compare` artifact) / the instruction under the per-side rep set overflows the card and is shrunk on both platforms, but the Mac's sets five lines at about 0.84 scale and Windows' six at 0.82, so the whole body sits 7 pt higher — tried: (1) offering the instruction only the height left in the card and shrinking it (run 49313360468: 0.8901 → 0.9299); (2) choosing the largest scale in hundredths that fits instead of the minimum (run 49315449896: 0.9205). The two text engines break this paragraph at different words at the shrunk size; the other 19 overlay screens, including the other shrunk instructions (cool-down 0.960, long dose 0.962), pass.
 - compare: notice — https://github.com/mack5imal/movez/actions/runs/49387921612 — `notice: fail (ssim 0.9422, mean |rgb| 5.18, 1440x1520)` / `compare: 62/66 pass, 0 missing` / heatmap `build/windows-ci/latest/compare/heatmaps/notice.png` (the `compare` artifact) — tried: (1) setting each wrapped line's baseline on the next whole point down, as Core Text does, after a flat one-spacing gap had overshot the overlays (run 49378176268: 0.8859 → run 49387921612: 0.9422); (2) dimming the disabled agree button's label inside its faded capsule (run 49391262306: 0.9428, no gain). Per-line cross-correlation now finds every line at the Mac's height and every 160 px run of words within 1 px of the Mac's; what is left is glyph rasterisation over the densest text of the 66 screens (about 60 lines of 13 pt body), plus the scroller's knob, which the Mac sizes from its lazy stack's estimated height (98 pt here against 117 pt from the real one).

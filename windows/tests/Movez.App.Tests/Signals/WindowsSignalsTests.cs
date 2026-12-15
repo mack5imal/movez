@@ -277,6 +277,26 @@ public sealed partial class WindowsSignalsTests : IDisposable
             recorder.Kill(entireProcessTree: true);
         }
         recorder.WaitForExit(10_000);
+
+        // A killed process can stay in the system's process list for a moment after it reports
+        // exited (CI run 49443977561 read captured=True straight after the kill), so wait until
+        // Windows stops listing it; the reader's own answer is still asserted unchanged.
+        var name = Path.GetFileNameWithoutExtension(RecorderName);
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < deadline && Listed(name))
+        {
+            Thread.Sleep(100);
+        }
+    }
+
+    private static bool Listed(string name)
+    {
+        var processes = Process.GetProcessesByName(name);
+        foreach (var process in processes)
+        {
+            process.Dispose();
+        }
+        return processes.Length > 0;
     }
 
     private static long FileTime(DateTimeOffset at) => at.ToFileTime();
