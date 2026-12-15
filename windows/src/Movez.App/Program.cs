@@ -12,6 +12,10 @@ namespace Movez.App;
 /// <c>--ci-probe</c> records the desktop Windows CI runs on (see <see cref="Debug.CiProbe"/>).
 /// <c>--snapshot</c> renders surfaces offscreen (see <see cref="Debug.SnapshotRenderer"/>) and
 /// <c>--font-check</c> reports the face each text style resolves to (see <see cref="Debug.FontCheck"/>).
+/// <c>--overlay-hygiene</c> and <c>--panel-hygiene</c> check the break overlay and the floating
+/// panels on a real desktop (see <see cref="Debug.OverlayHygiene"/> and <see cref="Debug.PanelHygiene"/>),
+/// typing at the window <c>--hygiene-target</c> opens in a second process, which the CI step starts
+/// and names with <c>--target-log</c>.
 /// </summary>
 internal static class Program
 {
@@ -38,6 +42,23 @@ internal static class Program
         {
             _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             return RunFontCheck(arguments.Out);
+        }
+
+        if (arguments.HygieneTarget)
+        {
+            return Debug.HygieneTarget.Run(arguments.Out);
+        }
+
+        if (arguments.OverlayHygiene)
+        {
+            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            return Debug.OverlayHygiene.Run(arguments.Out, arguments.TargetLog, Console.Out);
+        }
+
+        if (arguments.PanelHygiene)
+        {
+            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            return Debug.PanelHygiene.Run(arguments.Out, arguments.TargetLog, Console.Out);
         }
 
         if (arguments.Snapshot is { } surface)

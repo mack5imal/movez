@@ -1172,3 +1172,48 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     the foreground window against its monitor (the desktop's own windows left out), for a borderless
     window the shell does not count. The app a reading names, and the exceptions list matches, is the
     foreground window's process name, compared without case; Movez never counts against itself.
+
+113. **The overlay asks for the foreground, and a keyboard hook holds every key whether or not it
+    gets it (Windows only).** Windows never promises a background app the foreground, so the
+    overlay's focus path is a sequence: a dummy keystroke of an unassigned key through `SendInput`
+    (so the app sent the last input event, the trick Chromium and Signal use), then
+    `SetForegroundWindow`, `Activate()` and `Keyboard.Focus` on the window of the display the
+    pointer is on, confirmed by the window's `Activated` event rather than by
+    `GetForegroundWindow` straight after the call, and tried once more if no answer comes. The
+    outcome is logged either way. What keeps a break from typing into the app underneath is a
+    `WH_KEYBOARD_LL` hook installed before the windows appear and removed when the break ends: it
+    swallows every key event unless an overlay window is the foreground window, in which case the
+    window swallows it itself, and it still acts on →, Return and Space, so the break's keys work
+    the same whichever way they arrive. Ctrl+Shift+Esc is let through so Task Manager is always
+    reachable; Ctrl+Alt+Del and Win+L are the operating system's and no hook sees them. The hook is
+    removed on every exit path: the break ending, the controller being disposed, the dispatcher
+    shutting down, an unhandled exception and process exit. `AttachThreadInput`, the other
+    well-known way to the foreground, is banned: it ties the app's input queue to the foreground
+    app's and is known to hang both, and the hook makes it unnecessary. The display is held awake
+    with `SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)` on the UI thread for the
+    break and released with `ES_CONTINUOUS` whenever it ends; a configured screen saver can still
+    start. `Movez.exe --overlay-hygiene` is the evidence: it types 20 keys at a window in a second
+    process behind the overlay and fails if one arrives.
+
+114. **The Windows overlay covers the whole of every display, taskbar included (Windows only).**
+    One borderless topmost tool window per display, each pinned in physical pixels to its display's
+    bounds (a window takes the DPI of the display it is on, so one window per display is also what
+    keeps a mixed-DPI desk sharp), and rebuilt when `WM_DISPLAYCHANGE` or `DisplaySettingsChanged`
+    says the displays changed. The Mac's dim stops below the menu bar so the movez icon and its
+    countdown stay in view (DECISIONS 87); the taskbar is not left uncovered on Windows, because a
+    click on it would bring another app over the break, and the tray flyout cannot be used during a
+    break on the Mac either. The way out of a break is still the overlay's own buttons. Alt+F4 does
+    not close an overlay window, and the blur behind the Mac's dim is not drawn: the window is a
+    transparent layered window under the same dim colour.
+
+115. **The floating panels are non-activating tool windows (Windows only).** The heads-up, the
+    micro-break and the toast share a `NonActivatingWindow`: `ShowActivated = false`, topmost,
+    `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`, and `MA_NOACTIVATE` in answer to `WM_MOUSEACTIVATE`, so
+    showing a panel and clicking its buttons both leave the app the user is typing into in front.
+    They are placed as the Mac places them, on the display the pointer is on: the heads-up and the
+    micro-break top-centre of the working area and the toast top-right, 12 and 20 device-independent
+    pixels in, multiplied by that display's scale and rounded half away from zero as the Mac's
+    `.rounded()` does (`PanelPlacement`). The window carries the Mac's 44-pixel shadow margin around
+    the shell. `Movez.exe --panel-hygiene` is the evidence: with a window in a second process in
+    front, it shows each panel (and a toast over a break) and fails if the foreground moves, if a
+    panel is activated, if a panel is out of place, or if a click on its button does not arrive.

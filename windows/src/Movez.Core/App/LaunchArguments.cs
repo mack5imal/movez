@@ -11,10 +11,13 @@ namespace Movez.Core.App;
 /// <item><c>--overlay-hygiene</c> opens the break overlay on every screen and reports window state.</item>
 /// <item><c>--panel-hygiene</c> shows each floating panel and reports activation state.</item>
 /// </list>
-/// Windows adds three: <c>--data-dir &lt;folder&gt;</c>, which keeps the state, history and settings
+/// Windows adds four: <c>--data-dir &lt;folder&gt;</c>, which keeps the state, history and settings
 /// in that folder instead of <c>%APPDATA%\Movez</c>, <c>--ci-probe</c>, which records the
-/// desktop Windows CI runs on, and <c>--font-check</c>, which reports the face every text style
-/// resolves to (with <c>--out</c>, also into that folder's <c>font-check.txt</c>).
+/// desktop Windows CI runs on, <c>--font-check</c>, which reports the face every text style
+/// resolves to (with <c>--out</c>, also into that folder's <c>font-check.txt</c>), and
+/// <c>--hygiene-target --out &lt;file&gt;</c>, the window the two hygiene harnesses type at, which
+/// records every key it receives into that file; the two harnesses find it with
+/// <c>--target-log &lt;file&gt;</c>.
 /// </remarks>
 public sealed class LaunchArguments
 {
@@ -58,6 +61,16 @@ public sealed class LaunchArguments
                 case "--font-check":
                     FontCheck = true;
                     break;
+                case "--hygiene-target":
+                    HygieneTarget = true;
+                    break;
+                case "--target-log":
+                    TargetLog = next;
+                    if (next is not null)
+                    {
+                        index++;
+                    }
+                    break;
                 default:
                     break;
             }
@@ -85,6 +98,15 @@ public sealed class LaunchArguments
 
     public bool FontCheck { get; }
 
+    /// <summary>
+    /// The hygiene harnesses' stand-in for the app the user is typing into: a window in a process of
+    /// its own that records every key it receives into <see cref="Out"/>.
+    /// </summary>
+    public bool HygieneTarget { get; }
+
+    /// <summary>The file a running <c>--hygiene-target</c> writes, which <c>--overlay-hygiene</c> and <c>--panel-hygiene</c> type at.</summary>
+    public string? TargetLog { get; }
+
     /// <summary>True when the process was launched to do one job and exit rather than to sit in the tray.</summary>
-    public bool IsHeadless => Smoke || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe || FontCheck;
+    public bool IsHeadless => Smoke || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe || FontCheck || HygieneTarget;
 }

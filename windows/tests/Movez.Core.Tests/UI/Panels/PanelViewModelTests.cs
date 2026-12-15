@@ -4,14 +4,15 @@ using Movez.Core.Scheduler;
 using Movez.Core.Tests.Routine;
 using Movez.Core.Tests.Scheduler;
 using Movez.Core.UI.DesignSystem;
+using Movez.Core.UI;
 using Movez.Core.UI.Panels;
 
 namespace Movez.Core.Tests.UI;
 
 /// <summary>
 /// The heads-up, the micro-break count-in and the away toast: their words, their countdowns and
-/// what each button asks the app to do. Swift's placement tests (<c>PanelWindowController</c>'s
-/// frames and active screen) belong to the window phase.
+/// what each button asks the app to do, and where the panels sit (Swift's
+/// <c>PanelWindowController</c> placement, ported as <see cref="PanelPlacement"/>).
 /// </summary>
 public sealed class PanelViewModelTests
 {
@@ -347,23 +348,47 @@ public sealed class PanelViewModelTests
         Assert.Equal(1, dismissed);
     }
 
+    // Placement
+
+    /// <summary>
+    /// A 1440×900 display with a 25 px bar along the top and a 70 px taskbar along the bottom: the
+    /// Mac test's <c>visibleFrame</c> in Windows' y-down coordinates.
+    /// </summary>
+    private static readonly ScreenRect Visible = new(0, 25, 1440, 805);
+
     /// <summary>Panels sit top-centre, twelve points under the top of the visible frame.</summary>
-    [Fact(Skip = "The placement maths belongs to PanelWindowController, which phase 22 (overlay and panel windows) ports with this test.")]
+    [Fact]
     public void testPanelsSitTopCentreUnderTheMenuBar()
     {
+        var frame = PanelPlacement.PanelFrame(new MovezSize(400, 140), Visible);
+        Assert.InRange(Math.Abs(frame.MidX - Visible.MidX), 0, 1);
+        Assert.InRange(Math.Abs(frame.MinY - (Visible.MinY + PanelPlacement.TopInset)), 0, 1);
+        Assert.Equal(12, PanelPlacement.TopInset);
     }
 
     /// <summary>Top-right, level with the panels under the menu bar and twenty points in from the edge.</summary>
-    [Fact(Skip = "The placement maths belongs to PanelWindowController, which phase 22 (overlay and panel windows) ports with this test.")]
+    [Fact]
     public void testTheToastSitsInTheTopRightCorner()
     {
+        var frame = PanelPlacement.ToastFrame(new MovezSize(380, 64), Visible);
+        Assert.InRange(Math.Abs(Visible.MaxX - frame.MaxX - 20), 0, 1);
+        Assert.InRange(Math.Abs(frame.MinY - Visible.MinY - PanelPlacement.TopInset), 0, 1);
+    }
+
+    [Fact]
+    public void testTheShellFrameIsTheWindowFrameWithoutItsShadowMargin()
+    {
+        var shell = new ScreenRect(100, 200, 400, 140);
+        var window = PanelPlacement.WindowFrame(shell);
+        Assert.Equal(shell, window.InsetBy(PanelPlacement.ShadowMargin, PanelPlacement.ShadowMargin));
     }
 
     /// <summary>
     /// With no display attached there is no active screen, and asking for one must not crash.
     /// </summary>
-    [Fact(Skip = "The placement maths belongs to PanelWindowController, which phase 22 (overlay and panel windows) ports with this test.")]
+    [Fact]
     public void testNoDisplayMeansNoActiveScreen()
     {
+        Assert.Null(PanelPlacement.ActiveScreen([], null, new ScreenPoint(0, 0)));
     }
 }

@@ -416,7 +416,7 @@
   "PanelViewModelTests/testTheDiscDrainsOverTheHeadsUpMinute": "Movez.Core.Tests.UI.PanelViewModelTests.testTheDiscDrainsOverTheHeadsUpMinute",
   "PanelViewModelTests/testTheHairlineShrinksOverFifteenSeconds": "Movez.Core.Tests.UI.PanelViewModelTests.testTheHairlineShrinksOverFifteenSeconds",
   "PanelViewModelTests/testTheMinuteEndsExactlyOnce": "Movez.Core.Tests.UI.PanelViewModelTests.testTheMinuteEndsExactlyOnce",
-  "PanelViewModelTests/testTheShellFrameIsTheWindowFrameWithoutItsShadowMargin": "n/a: AppKit borderless-panel shadow margin (PanelWindowController.windowFrame(forShell:)); Windows panels have no such margin",
+  "PanelViewModelTests/testTheShellFrameIsTheWindowFrameWithoutItsShadowMargin": "Movez.Core.Tests.UI.PanelViewModelTests.testTheShellFrameIsTheWindowFrameWithoutItsShadowMargin",
   "PanelViewModelTests/testTheToastDismissesItselfWhenItRunsOut": "Movez.Core.Tests.UI.PanelViewModelTests.testTheToastDismissesItselfWhenItRunsOut",
   "PanelViewModelTests/testTheToastSitsInTheTopRightCorner": "Movez.Core.Tests.UI.PanelViewModelTests.testTheToastSitsInTheTopRightCorner",
   "PanelViewModelTests/testToastCopyForBothBehaviours": "Movez.Core.Tests.UI.PanelViewModelTests.testToastCopyForBothBehaviours",

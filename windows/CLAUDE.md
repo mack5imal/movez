@@ -64,6 +64,13 @@ The `signals` step (`scripts/ci/signals.ps1`) runs `Movez.App.Tests.Signals`, wh
 consent-store records only under `HKCU\Software\Movez.Tests` and start a renamed fake recorder, and
 prints their narration and `Movez.exe --probe-signals`. The signal decisions live in
 `Movez.Core/Signals` and run on the Mac; `Movez.App/Signals` only asks Windows (DECISIONS 108–112).
+The `overlay-hygiene` and `panel-hygiene` steps (`scripts/ci/overlay-hygiene.ps1`,
+`scripts/ci/panel-hygiene.ps1`) run `Movez.exe --overlay-hygiene` and `--panel-hygiene`, which type
+and click at a window in a second process (`Movez.exe --hygiene-target`) behind the overlay and the
+panels; their reports are in `windows-results/hygiene/`. The overlay's placement and the panels' are
+the core's `OverlayPlacement` and `PanelPlacement`, tested on the Mac; the windows, the focus path
+and the keyboard hook are in `Movez.App/Overlay`, `Movez.App/Panels` and `Movez.App/Desktop`
+(DECISIONS 113–115).
 `Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
 WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
 classic Notepad is present and the render tier is 2.
