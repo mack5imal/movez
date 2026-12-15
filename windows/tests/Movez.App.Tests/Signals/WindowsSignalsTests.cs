@@ -22,6 +22,7 @@ namespace Movez.App.Tests.Signals;
 /// <c>HKCU\Software\Movez.Tests</c>, and the tree is deleted again when each test ends. The fake
 /// recorder is a copy of a small system exe renamed to a name only these tests' signature lists.
 /// </remarks>
+[Collection(TestRegistry.Collection)]
 public sealed partial class WindowsSignalsTests : IDisposable
 {
     private const string FakeApp = TestRegistry.Microphone + @"\NonPackaged\C:#fake#app.exe";

@@ -3,8 +3,9 @@ using Movez.Core.App;
 namespace Movez.Core.Tests.App;
 
 /// <summary>
-/// The command-line switches the build is exercised through. Swift's other smoke tests check the
-/// app bundle's fonts, chimes and library; on Windows those are the resource tests.
+/// The command-line switches the build is exercised through, and the library the core embeds.
+/// Swift's font and chime checks are in the app's tests (<c>Movez.App.Tests.App.SmokeTests</c>),
+/// since the fonts and the chimes are embedded in the app rather than the core.
 /// </summary>
 public sealed class SmokeTests
 {
@@ -18,6 +19,31 @@ public sealed class SmokeTests
         Assert.True(arguments.IsHeadless);
         Assert.True(new LaunchArguments(["movez", "--smoke"]).Smoke);
         Assert.False(new LaunchArguments(["movez"]).IsHeadless);
+    }
+
+    [Fact]
+    public void testMovementLibraryIsBundled()
+    {
+        var size = MovezResources.ReadBytes(MovezResources.MovementLibrary).Length;
+        Assert.True(size > 50_000, $"movement-library-v4.json is only {size} bytes");
+    }
+
+    /// <summary>
+    /// The scripted smoke session's two halves are one-job runs too, and the session's first half
+    /// keeps its data folder.
+    /// </summary>
+    [Fact]
+    public void testSmokeSessionArgumentParsing()
+    {
+        var session = new LaunchArguments(["movez", "--smoke", "--data-dir", @"C:\scratch\smoke"]);
+        Assert.True(session.Smoke);
+        Assert.False(session.SmokeRelaunch);
+        Assert.Equal(@"C:\scratch\smoke", session.DataDir);
+
+        var relaunch = new LaunchArguments(["movez", "--smoke-relaunch", "--data-dir", @"C:\scratch\smoke", "--out", "smoke.log"]);
+        Assert.True(relaunch.SmokeRelaunch);
+        Assert.True(relaunch.IsHeadless);
+        Assert.Equal("smoke.log", relaunch.Out);
     }
 
     /// <summary>

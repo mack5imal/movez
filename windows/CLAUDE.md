@@ -71,6 +71,13 @@ panels; their reports are in `windows-results/hygiene/`. The overlay's placement
 the core's `OverlayPlacement` and `PanelPlacement`, tested on the Mac; the windows, the focus path
 and the keyboard hook are in `Movez.App/Overlay`, `Movez.App/Panels` and `Movez.App/Desktop`
 (DECISIONS 113–115).
+The `smoke` step (`scripts/ci/smoke.ps1`) runs the tray app end to end in a scratch data folder:
+`Movez.exe --smoke --data-dir <dir>` accepts the notice, forces a break through the debug injector
+and lets the overlay finish it on a 30x clock; `--smoke-relaunch` checks the history record and the
+resumed state, then an ordinary `Movez.exe --data-dir <dir>` must hand over to it and exit. The step
+log is `windows-results/smoke/smoke.log` (DECISIONS 116–120: tray and flyout, launch at login,
+single instance, chimes, smoke). The app's startup is `Movez.App/AppShell.cs`, the port of
+`AppDelegate`.
 `Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
 WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
 classic Notepad is present and the render tier is 2.

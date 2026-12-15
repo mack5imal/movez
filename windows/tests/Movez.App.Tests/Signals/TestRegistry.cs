@@ -12,6 +12,12 @@ internal static class TestRegistry
 {
     public const string Root = @"Software\Movez.Tests";
 
+    /// <summary>
+    /// The xUnit collection every class that writes here joins, so one class's clean-up never
+    /// deletes the tree under another class's running test.
+    /// </summary>
+    public const string Collection = "Movez.Tests registry";
+
     /// <summary>The test's stand-in for <see cref="ConsentStore.MicrophonePath"/>.</summary>
     public const string Microphone = Root + @"\ConsentStore\microphone";
 

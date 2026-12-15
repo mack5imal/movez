@@ -5,9 +5,12 @@ using Movez.Core.App;
 namespace Movez.App;
 
 /// <summary>
-/// The entry point. For now the app starts, shows nothing and exits; later phases grow it into the
-/// tray app. <c>--smoke</c> mirrors the Mac binary's headless check: it proves the exe launches and
-/// that the shared resources were embedded, then exits 0 without creating any window.
+/// The entry point. With no switches it is the tray app (see <see cref="AppShell"/>): one per data
+/// folder, so a second launch asks the running one to open its flyout and exits (see
+/// <see cref="SingleInstance"/>). <c>--smoke</c> mirrors the Mac binary's headless check: it proves
+/// the exe launches and that the shared resources were embedded, then exits 0 without creating any
+/// window; given <c>--data-dir</c>, it and <c>--smoke-relaunch</c> are the two halves of the
+/// scripted session Windows CI runs (see <see cref="Debug.Smoke"/>).
 /// <c>--probe-signals</c> prints what each Windows signal reader sees (see <see cref="Signals.WindowsSignals.Probe"/>).
 /// <c>--ci-probe</c> records the desktop Windows CI runs on (see <see cref="Debug.CiProbe"/>).
 /// <c>--snapshot</c> renders surfaces offscreen (see <see cref="Debug.SnapshotRenderer"/>) and
@@ -23,6 +26,11 @@ internal static class Program
     internal static int Main(string[] args)
     {
         var arguments = new LaunchArguments(args);
+        if (arguments.SmokeRelaunch || (arguments.Smoke && arguments.DataDir is not null))
+        {
+            return Debug.Smoke.Run(arguments);
+        }
+
         if (arguments.Smoke)
         {
             return Smoke();
@@ -68,8 +76,33 @@ internal static class Program
             return Debug.SnapshotRenderer.RunCli(surface, arguments.Out, Console.Out, Console.Error);
         }
 
+        return RunTrayApp(arguments);
+    }
+
+    /// <summary>
+    /// The app itself. The data folder is claimed before anything else, so a second launch exits
+    /// before it has made a tray icon or opened a file.
+    /// </summary>
+    private static int RunTrayApp(LaunchArguments arguments)
+    {
+        using var instance = SingleInstance.Acquire(arguments.DataDir);
+        if (instance is null)
+        {
+            Console.Out.WriteLine("Movez is already running for this data folder, so it was asked to open its menu.");
+            Console.Out.Flush();
+            return 0;
+        }
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        application.Startup += (_, _) => application.Shutdown(0);
+        using var shell = new AppShell(arguments);
+        application.Startup += (_, _) =>
+        {
+            if (!shell.Launch())
+            {
+                application.Shutdown(1);
+                return;
+            }
+            instance.Listen(() => application.Dispatcher.BeginInvoke(shell.OpenFlyout));
+        };
         return application.Run();
     }
 

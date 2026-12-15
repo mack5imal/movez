@@ -17,7 +17,9 @@ namespace Movez.Core.App;
 /// resolves to (with <c>--out</c>, also into that folder's <c>font-check.txt</c>), and
 /// <c>--hygiene-target --out &lt;file&gt;</c>, the window the two hygiene harnesses type at, which
 /// records every key it receives into that file; the two harnesses find it with
-/// <c>--target-log &lt;file&gt;</c>.
+/// <c>--target-log &lt;file&gt;</c>. <c>--smoke --data-dir &lt;folder&gt;</c> and
+/// <c>--smoke-relaunch --data-dir &lt;folder&gt;</c> are the two halves of the scripted session
+/// Windows CI runs end to end.
 /// </remarks>
 public sealed class LaunchArguments
 {
@@ -64,6 +66,9 @@ public sealed class LaunchArguments
                 case "--hygiene-target":
                     HygieneTarget = true;
                     break;
+                case "--smoke-relaunch":
+                    SmokeRelaunch = true;
+                    break;
                 case "--target-log":
                     TargetLog = next;
                     if (next is not null)
@@ -79,7 +84,18 @@ public sealed class LaunchArguments
         DataDir = MovezPaths.DataDirArgument(arguments);
     }
 
+    /// <summary>
+    /// Without <see cref="DataDir"/>, the resource check the Mac's <c>--smoke</c> is; with it, the
+    /// first half of the scripted session (see <see cref="SmokeRelaunch"/>).
+    /// </summary>
     public bool Smoke { get; }
+
+    /// <summary>
+    /// The second half of the scripted smoke session: relaunched in the data folder the first half
+    /// left behind, it checks what was kept and then stays up as the running app until a second
+    /// launch asks it to open its flyout.
+    /// </summary>
+    public bool SmokeRelaunch { get; }
 
     public string? Snapshot { get; }
 
@@ -108,5 +124,5 @@ public sealed class LaunchArguments
     public string? TargetLog { get; }
 
     /// <summary>True when the process was launched to do one job and exit rather than to sit in the tray.</summary>
-    public bool IsHeadless => Smoke || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe || FontCheck || HygieneTarget;
+    public bool IsHeadless => Smoke || SmokeRelaunch || Snapshot is not null || ProbeSignals || OverlayHygiene || PanelHygiene || CiProbe || FontCheck || HygieneTarget;
 }

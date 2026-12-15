@@ -28,6 +28,14 @@
   </ItemGroup>
 
   <!--
+    The chimes, embedded from the Mac's resources by relative path and never copied, under the
+    names the Mac bundle uses (Chimes/<name>.wav). WindowsChimes reads them back from memory.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(MovezRepoRoot)Sources/movez/Resources/Chimes/*.wav" LogicalName="Chimes/%(Filename)%(Extension)" Link="Chimes/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!--
     Fonts. WPF cannot draw a variable font (it would render every weight at Manrope's ExtraLight
     default), so gen-fonts.sh cuts five static instances from the Mac's Manrope[wght].ttf into
     obj/fonts/ before the build. They are build outputs, never committed, and the variable font is

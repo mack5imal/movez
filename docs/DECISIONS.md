@@ -1219,3 +1219,57 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     the shell. `Movez.exe --panel-hygiene` is the evidence: with a window in a second process in
     front, it shows each panel (and a toast over a break) and fails if the foreground moves, if a
     panel is activated, if a panel is out of place, or if a click on its button does not arrive.
+
+116. **The menu-bar item is a notification-area icon with a flyout (Windows only).** The icon is a
+    thin `Shell_NotifyIcon` wrapper (`TrayIcon`), not H.NotifyIcon.Wpf: the flyout is placed from
+    `Shell_NotifyIconGetRect`, which needs the icon's identity, and with our own wrapper that
+    identity is ours (window plus id, never a GUID, which Windows ties to the path of an unsigned
+    exe). It costs no package, and the window that owns it is hidden and top-level so it hears
+    `TaskbarCreated` and adds the icon again when Explorer restarts. The picture is phase 19's
+    `MenuBarIconImage`, redrawn whenever the dropdown's state changes, in the taskbar theme's ink;
+    the countdown the Mac shows beside its icon is the tooltip ("Movez · 32m"), since a tray icon
+    has no text. A click, a right click, or Enter on the focused icon all open the same flyout,
+    because the Mac's item has one menu and no context menu. The flyout (`TrayFlyout`) is a
+    borderless topmost window holding the Mac's dropdown content, placed in physical pixels by
+    `FlyoutPlacement`: against the icon on the taskbar's side, centred on it, clamped into the
+    working area 8 device-independent pixels in, and in the taskbar's corner when the icon's
+    rectangle is unknown (the overflow area). It takes focus, so it closes on Esc and when the user
+    clicks elsewhere, as the Mac's dropdown does. While the notice waits it shows the Mac's
+    `NoticePendingMenu`. The settings and notice windows use the standard Windows frame (title bar
+    and close button) rather than the Mac's hidden title bar; each is one window, kept and hidden on
+    close, and the notice's close button still means Quit before acceptance.
+
+117. **Launch at login is a per-user `Run` value (Windows only).** Turning it on writes
+    `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Movez` = the running exe's path in quotes;
+    turning it off deletes the value. It needs no installer and no elevation, which suits a portable
+    unsigned exe. It counts as on only when the value names this exe, so a value left behind by a
+    copy that was moved shows as off and turning it on rewrites it. A refused write reaches the
+    Settings row as the Mac's refused `SMAppService` call does. The key is injected, and the tests
+    write only under `HKCU\Software\Movez.Tests`.
+
+118. **One Movez per data folder (Windows only).** The data folder is DECISIONS 95's
+    (`%APPDATA%\Movez`, or `--data-dir`), and the settings live there too, as `settings.json`
+    beside the state and the history. Before anything else the app claims a named mutex in the
+    session's `Local\` namespace whose name carries a hash of that folder (`Local\Movez.default`
+    for the real one). A second launch finds it held, sets a named event that asks the running app
+    to open its flyout, and exits before it has made a tray icon or opened a file; macOS gives the
+    Mac app this for free. Keying the name by folder lets the smoke run, and a developer's scratch
+    copy, run beside the real app without either mistaking the other for itself. The signal is a
+    kernel event, so nothing listens on the network.
+
+119. **Chimes play from memory through `SoundPlayer` (Windows only).** The Mac's five WAVs are
+    embedded from `Sources/movez/Resources/Chimes` and preloaded at launch, as the Mac preloads its
+    `AVAudioPlayer`s. `SoundPlayer` plays one sound per process at a time, so a chime cuts off the
+    one before it; the chimes are short and never meant to overlap. The Sounds setting gates them in
+    `GatedChimePlayer`, as on the Mac, and a machine with no sound device just stays quiet.
+
+120. **The smoke run is a real session on a fast clock, in two processes (Windows only).**
+    `Movez.exe --smoke --data-dir <dir>` launches the real shell, accepts the notice, fires a full
+    break through the debug injector and lets the overlay run it to the end on a clock 30 times
+    faster than the wall; `--smoke-relaunch` launches again in the same folder, checks the history
+    record and the resumed state, and waits for an ordinary second launch to hand over. The clock is
+    the smoke run's own, not the Settings time scale, because that scale sends everything to scratch
+    stores (DECISIONS 85) and what was written is the point here; the relaunch carries on from the
+    moment the first half saved, so its state is not taken for one saved in the future. The signal
+    readers stay off, because a CI runner nobody types at would read as away. The CI step starts
+    each process, since app code never starts one.
