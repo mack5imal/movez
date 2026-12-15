@@ -62,7 +62,9 @@ docs/                                    DECISIONS.md and other records, shared
 HEALTH_AND_SAFETY.md                     the notice both apps show before first use
 Sources/, Tests/, project.yml, Makefile  the Mac app
 scripts/                                 Mac tooling and the Python strength simulation
-windows/                                 the Windows app
+windows/                                 the Windows app: its guide is windows/CLAUDE.md, and
+                                         windows/TEST-CHECKLIST.md is what CI cannot prove
+.github/workflows/windows.yml            Windows CI, run only on ci/** pushes from windows/scripts/ci-wait.sh
 ```
 
 The repository is public: every push to `main` publishes. Before any push, run

@@ -65,6 +65,8 @@ public sealed class NoticeWindowController
             WindowStartupLocation = WindowStartupLocation.Manual,
             ShowInTaskbar = true,
         };
+        // Tab reaches every control, as on the Mac with keyboard navigation on (DECISIONS 121).
+        DesignSystem.KeyboardAccess.SetNavigable(made, true);
         made.Closing += OnClosing;
         return made;
     }

@@ -62,6 +62,39 @@ public sealed partial class SecurityAndCopyTests
     }
 
     /// <summary>
+    /// The app runs without elevation and keeps to its own user's part of the registry: the one
+    /// value it writes is the launch-at-login entry under <c>HKCU\...\Run</c>, and everything it
+    /// reads is under the current user too. Another hive in app code, or a write anywhere else,
+    /// would mean that had changed. The Mac has no registry; this is the port's own check.
+    /// </summary>
+    [Fact]
+    public void testTheRegistryIsOnlyWrittenUnderTheCurrentUser()
+    {
+        var otherHives = new Regex(@"Registry\.(LocalMachine|Users|ClassesRoot|CurrentConfig|PerformanceData)|RegistryHive\.|HKEY_(LOCAL_MACHINE|USERS|CLASSES_ROOT|CURRENT_CONFIG)");
+        var writes = new Regex(@"\.CreateSubKey\(|\.DeleteValue\(|\.DeleteSubKey|RegistryValueKind\.|RegSetValue|RegCreateKey");
+        var hits = new List<string>();
+
+        foreach (var (path, text) in Sources())
+        {
+            var lines = Lines(text);
+            for (var index = 0; index < lines.Length; index++)
+            {
+                var code = lines[index].Split("//")[0];
+                if (otherHives.IsMatch(code))
+                {
+                    hits.Add($"{Path.GetFileName(path)}:{index + 1} names another hive");
+                }
+                if (writes.IsMatch(code) && Path.GetFileName(path) != "RegistryLaunchAtLogin.cs")
+                {
+                    hits.Add($"{Path.GetFileName(path)}:{index + 1} writes the registry");
+                }
+            }
+        }
+
+        Assert.True(hits.Count == 0, string.Join(", ", hits));
+    }
+
+    /// <summary>
     /// The state and history files record when someone is at their desk. Where the file system has
     /// Unix modes they are written owner-only; on Windows, NTFS already keeps <c>%APPDATA%</c> to its
     /// user (DECISIONS 95), so there is no mode to check there.

@@ -39,6 +39,12 @@ public sealed class MovezToggle : FrameworkElement
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
+        Flip();
+    }
+
+    /// <summary>Turns the switch over, as a click, Space or UI Automation's Toggle does.</summary>
+    public void Flip()
+    {
         if (!IsEnabled)
         {
             return;
@@ -48,6 +54,28 @@ public sealed class MovezToggle : FrameworkElement
         InvalidateVisual();
         Changed?.Invoke(IsOn);
     }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == KeyboardAccess.NavigableProperty)
+        {
+            Focusable = (bool)e.NewValue;
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnKeyDown(e);
+        if (!e.Handled && KeyboardAccess.Presses(e.Key))
+        {
+            e.Handled = true;
+            Flip();
+        }
+    }
+
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new MovezToggleAutomationPeer(this);
 
     protected override void OnRender(DrawingContext drawingContext)
     {
@@ -153,13 +181,34 @@ public sealed class SelectField : Border
             menu.Items.Add(item);
         }
         ContextMenu = menu;
-        MouseLeftButtonUp += (_, _) =>
+        MouseLeftButtonUp += (_, _) => Open();
+        // Space, Enter or Alt+Down open the menu from the keyboard, as they open a system combo box;
+        // the menu itself then takes the arrow keys.
+        KeyDown += (_, e) =>
         {
-            menu.PlacementTarget = this;
-            menu.IsOpen = true;
+            if (KeyboardAccess.Presses(e.Key) || (e.Key == Key.System && e.SystemKey == Key.Down))
+            {
+                e.Handled = true;
+                Open();
+            }
         };
         AutomationProperties.SetName(this, string.IsNullOrEmpty(accessibilityName) ? label : accessibilityName);
         AutomationProperties.SetItemStatus(this, label);
+    }
+
+    private void Open()
+    {
+        ContextMenu.PlacementTarget = this;
+        ContextMenu.IsOpen = true;
+    }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == KeyboardAccess.NavigableProperty)
+        {
+            Focusable = (bool)e.NewValue;
+        }
     }
 
     /// <summary>The height of the menu control that carries the label on the Mac.</summary>

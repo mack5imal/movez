@@ -36,7 +36,7 @@ internal static class OverlayHygiene
     public const int Keystrokes = 20;
     public static readonly TimeSpan PresentFor = TimeSpan.FromSeconds(3);
 
-    /// <summary>The line a refused foreground adds, which <c>windows/parity/known-defects.md</c> carries when it shows.</summary>
+    /// <summary>The line a refused foreground adds, which the Known defects in <c>windows/TEST-CHECKLIST.md</c> carry when it shows.</summary>
     public const string KnownDefectLine = "known defect: the overlay did not become the foreground window; the keyboard hook held every key";
 
     public static int Run(string? outPath, string? targetLog, TextWriter output)

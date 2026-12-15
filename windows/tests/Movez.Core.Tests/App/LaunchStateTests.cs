@@ -451,13 +451,6 @@ public sealed class LaunchStateTests
         Assert.True(routine.Blocks.Count > 0, "the last resort is a repeat, never an empty break");
     }
 
-    // The font
-
-    [Fact(Skip = "The Manrope font is registered by the WPF app (Movez.App), which Movez.Core.Tests cannot load; the UI phase that ports font registration ports this test.")]
-    public void testTheFontRegistersAndResolvesToManrope()
-    {
-    }
-
     // Long calls
 
     [Fact]

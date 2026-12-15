@@ -457,11 +457,6 @@ public sealed class OverlayViewModelTests
         Assert.Empty(recorder.Played);
     }
 
-    [Fact(Skip = "The real chime player and the chimes (Sources/movez/Resources/Chimes/*.wav) belong to Movez.App, which does not ship them yet; the phase that ships the chimes ports this test.")]
-    public void testTheRealPlayerLoadsAllThreeChimes()
-    {
-    }
-
     // Reduce motion
 
     [Fact]

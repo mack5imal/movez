@@ -568,11 +568,6 @@ public sealed class AwayReturnCoordinatorTests
         Assert.Equal<Chime>([Chime.Toast], recorder.Played);
     }
 
-    [Fact(Skip = "The chimes (Sources/movez/Resources/Chimes/*.wav) are not yet embedded in Movez.Core or shipped by Movez.App, so there is no Windows counterpart of MovezBundle.resources' Chimes/toast.wav to find; the phase that ships the chimes ports this test.")]
-    public void testTheToastChimeShipsWithTheApp()
-    {
-    }
-
     /// <summary>A thirty-second lock one minute into a five-minute snooze must not end the snooze.</summary>
     [Fact]
     public void testAShortLockDuringASnoozeKeepsTheSnooze()

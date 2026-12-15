@@ -121,6 +121,15 @@ public class PressableCapsule : CapsuleBorder
 
     public Action? Action { get; }
 
+    /// <summary>Runs the action, as a click inside the capsule does: what Space, Enter and UI Automation's Invoke call.</summary>
+    public void Press()
+    {
+        if (IsEnabled)
+        {
+            Action?.Invoke();
+        }
+    }
+
     /// <summary>Raised with <c>true</c> when a press starts and <c>false</c> when it ends.</summary>
     public Action<bool>? PressedChanged { get; init; }
 
@@ -168,6 +177,28 @@ public class PressableCapsule : CapsuleBorder
         }
         e.Handled = true;
     }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == KeyboardAccess.NavigableProperty)
+        {
+            Focusable = (bool)e.NewValue;
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnKeyDown(e);
+        if (!e.Handled && KeyboardAccess.Presses(e.Key) && Action is not null)
+        {
+            e.Handled = true;
+            Press();
+        }
+    }
+
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new PressableAutomationPeer(this);
 
     protected override void OnLostMouseCapture(MouseEventArgs e)
     {

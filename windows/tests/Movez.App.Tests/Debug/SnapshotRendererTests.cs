@@ -9,7 +9,7 @@ namespace Movez.App.Tests.Debug;
 
 /// <summary>
 /// The offscreen renderer: the Mac's surface list in the Mac's order, pictures at the Mac's pixel
-/// size, and a plain line for each surface whose view is not built yet.
+/// size, and a view for every surface.
 /// </summary>
 public sealed class SnapshotRendererTests
 {
@@ -35,26 +35,21 @@ public sealed class SnapshotRendererTests
         Assert.Equal(192, bitmap.DpiX);
     });
 
+    /// <summary>
+    /// Every surface has its WPF view now, so none is skipped; an unknown name still fails with the
+    /// Mac's exit code.
+    /// </summary>
     [Fact]
-    public void testASurfaceWithoutAViewIsSkippedWithALine() => Wpf.Run(() =>
+    public void testEverySurfaceHasAViewAndAnUnknownOneFails() => Wpf.Run(() =>
     {
-        var folder = Path.Combine(Path.GetTempPath(), $"movez.tests.{Guid.NewGuid():N}");
-        try
+        foreach (var surface in SnapshotSurfaceExtensions.AllCases)
         {
-            using var output = new StringWriter();
-            using var error = new StringWriter();
-            Assert.Equal(0, SnapshotRenderer.RunCli("settings", folder, output, error));
-            Assert.Contains("skipped settings", output.ToString(), StringComparison.Ordinal);
-            Assert.False(File.Exists(Path.Combine(folder, "settings.png")));
-            Assert.Equal(2, SnapshotRenderer.RunCli("no-such-surface", folder, output, error));
+            Assert.True(SnapshotRenderer.FixtureView(surface) is not null, $"{surface.RawValue()} has no view");
         }
-        finally
-        {
-            if (Directory.Exists(folder))
-            {
-                Directory.Delete(folder, recursive: true);
-            }
-        }
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        Assert.Equal(2, SnapshotRenderer.RunCli("no-such-surface", null, output, error));
+        Assert.Contains("Unknown surface", error.ToString(), StringComparison.Ordinal);
     });
 
     /// <summary>Every token the core declares is a resource under its Swift name, for XAML to bind to.</summary>

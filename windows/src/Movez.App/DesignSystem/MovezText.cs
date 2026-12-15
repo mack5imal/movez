@@ -74,6 +74,8 @@ public sealed class MovezText : FrameworkElement
     }
 
     /// <summary>The spans as set, so a test can tell which colour a label is drawn in.</summary>
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new MovezTextAutomationPeer(this);
+
     public IReadOnlyList<TextSpan> Spans => spans;
 
     /// <summary>The words as drawn, uppercased already when the style asks for capitals.</summary>

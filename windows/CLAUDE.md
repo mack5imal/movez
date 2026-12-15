@@ -8,6 +8,10 @@ app this one ports.
 
 In progress. The stack is C# on .NET 10 with WPF (DECISIONS 90), built, tested and published from
 the Mac with the .NET 10 SDK in `$HOME/.dotnet`; only the WPF tests and the app itself need Windows.
+Every Swift test has its C# port (`parity/swift-test-map.json`), the shared fixtures pass, and the
+whole app runs end to end in Windows CI. What CI cannot prove (a real call, two monitors, display
+scaling, SmartScreen and the rest) is the numbered list in `TEST-CHECKLIST.md`, whose first section,
+Known defects, lists every CI check that is still red, with its run.
 
 ```
 windows/Movez.sln
@@ -17,7 +21,8 @@ windows/tests/Movez.Core.Tests/  net10.0 xUnit, runs on the Mac
 windows/tests/Movez.App.Tests/   net10.0-windows xUnit, builds on the Mac, runs only on Windows
 windows/tools/Movez.Compare/     net10.0 console: S5's screen comparer (SSIM against the Mac's snapshots)
 windows/scripts/                 every command below
-windows/parity/                  swift-test-map.json and other parity records
+windows/parity/                  swift-test-map.json and the text calibration record
+windows/TEST-CHECKLIST.md        known defects, how to run the exe, and the checks only a person can do
 ```
 
 Both libraries and `HEALTH_AND_SAFETY.md` are embedded into `Movez.Core` from the repo root and
@@ -36,6 +41,7 @@ bash windows/scripts/gen-fonts.sh        # cut the Manrope instances (the build 
 python3 -I windows/scripts/check-pe.py <exe> <x64|arm64>       # machine, GUI subsystem, version resource
 python3 -I windows/scripts/check-test-map.py [--only A.swift]  # every Swift test mapped to its C# port
 python3 -I windows/scripts/check-reason-strings.py               # transition reasons byte-identical to the Mac's
+python3 -I windows/scripts/check-handover.py                     # TEST-CHECKLIST.md, the Windows-only DECISIONS and this guide's Commands are in shape
 python3 -I windows/scripts/gen-icon.py windows/src/Movez.App/Movez.ico
 python3 -I -m unittest discover -s windows/scripts/tests       # the scripts' own tests
 bash windows/scripts/ci-wait.sh          # push a snapshot of the working tree to the CI branch, wait for Windows CI, results in build/windows-ci/latest/
@@ -47,12 +53,12 @@ python -I windows/scripts/ssim_reference.py [--check | --pair a.png b.png]   # s
 Windows CI (`.github/workflows/windows.yml`) runs only on pushes to `ci/**`, which `ci-wait.sh` makes
 without touching HEAD, the index or any local branch. It exits 0 when `restore`, `build`,
 `core-tests` and `app-tests-build` pass on `windows-2025` and `build` and `core-tests` on
-`windows-11-arm`; every other step's outcome is in `build/windows-ci/latest/summary.json`. A later
-check plugs in by adding `windows/scripts/ci/<step>.ps1` for its placeholder step (`render`,
-`compare`, `overlay-hygiene`, `panel-hygiene`, `signals`, `smoke`), which is skipped until then.
+`windows-11-arm`; every other step's outcome is in `build/windows-ci/latest/summary.json`. Each of
+the later steps (`render`, `compare`, `overlay-hygiene`, `panel-hygiene`, `signals`, `smoke`) is a
+script in `windows/scripts/ci/<step>.ps1`; a step whose script is missing is skipped.
 The `render` step (`scripts/ci/render.ps1`) runs `Movez.exe --font-check` from the published exe
 and `Movez.exe --snapshot all --out win-snapshots`, uploaded as the `win-snapshots` artifact beside
-the Mac's `mac-snapshots`; surfaces whose WPF view is not built yet are skipped with a line.
+the Mac's `mac-snapshots`; every one of the 66 surfaces has its WPF view.
 The `compare` step (`scripts/ci/compare.ps1`) runs `Movez.Compare` on the two folders and uploads
 `report.json`, `sheet.png` and `heatmaps/` as the `compare` artifact; it prints
 `compare: <pass>/66 pass, <missing> missing` and fails unless all 66 are present, the Mac's size and
@@ -81,6 +87,19 @@ single instance, chimes, smoke). The app's startup is `Movez.App/AppShell.cs`, t
 `Movez.exe --ci-probe` records the runner's desktop in `ci-probe.json`: on `windows-2025` it is
 WinSta0, interactive, one 1024x768 screen at 96 DPI, a probe window does take the foreground,
 classic Notepad is present and the render tier is 2.
+
+Two fixtures are written by the Mac's tests for this port (root `CLAUDE.md`, Parity):
+`scheduler-timelines.json` is replayed by `TimelineReplayTests` and `screen-states.json` by
+`ScreenStateReplayTests`. `bash windows/scripts/test-core.sh "Category=Fixture"` runs the fixture
+suites and prints a line for each (golden picks, strength picks, timelines, `screen states: 66`).
+A CI check that stays red after two fix-and-rerun iterations goes under Known defects in
+`TEST-CHECKLIST.md` with its run URL, failing output and what was tried; a Mac-runnable check
+(build, core tests, fixtures, the test map) never does.
+
+The drawn controls in `Movez.App/DesignSystem` name themselves to UI Automation and take Tab, Space
+and Enter only inside Settings, the notice and the flyout (`KeyboardAccess`, DECISIONS 121); a new
+control built on `PressableCapsule` gets both for free. A coordinator tick must stay under 64 KB of
+allocation (`TickAllocationTests`), since it runs every 2 s all day.
 
 Run a single test, or a class, by passing an xUnit filter to `test-core.sh`:
 

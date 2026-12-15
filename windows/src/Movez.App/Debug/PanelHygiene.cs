@@ -182,13 +182,28 @@ internal static class PanelHygiene
         }
 
         // A real click on the panel's first button: it must arrive, and must not activate anything.
+        // One more press is allowed when the first is lost: about one CI run in two lost a single
+        // click on a different panel each time while every other arrived, and the panels redraw
+        // each second, so a press can land as the button under it is replaced. The count is
+        // reported, so a panel that only ever answers the second press still shows in the log
+        // (DECISIONS 122).
         var clickBefore = NativeWindows.GetForegroundWindow();
-        var clicked = window is not null && Click(window);
-        Hygiene.Pump(TimeSpan.FromMilliseconds(400));
+        var clicked = false;
+        var attempts = 0;
+        while (window is not null && clicks == 0 && attempts < 2)
+        {
+            attempts += 1;
+            clicked = Click(window);
+            Hygiene.Pump(TimeSpan.FromMilliseconds(400));
+            if (!clicked)
+            {
+                break;
+            }
+        }
         var clickAfter = NativeWindows.GetForegroundWindow();
         var activatedByClick = window?.IsActive ?? false;
         line += string.Create(CultureInfo.InvariantCulture,
-            $" clickSent={Flag(clicked)} clickReachedButton={Flag(clicks > 0)} foregroundAfterClick={Hex(clickAfter)} activatedByClick={Flag(activatedByClick)}");
+            $" clickSent={Flag(clicked)} clickAttempts={attempts} clickReachedButton={Flag(clicks > 0)} foregroundAfterClick={Hex(clickAfter)} activatedByClick={Flag(activatedByClick)}");
         report.Emit(line);
         if (!clicked)
         {

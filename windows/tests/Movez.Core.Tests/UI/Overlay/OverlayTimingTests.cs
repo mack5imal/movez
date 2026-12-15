@@ -253,9 +253,4 @@ public sealed class OverlayTimingTests
         Assert.True(FitsOverlayCard.Footprint.Width * projector <= 1024);
         Assert.True(FitsOverlayCard.Footprint.Height * projector <= 743);
     }
-
-    [Fact(Skip = "NoticeScreen is the notice window's view, which the WPF notice phase ports with this test.")]
-    public void testTheNoticeFitsAShortDisplay()
-    {
-    }
 }

@@ -34,6 +34,8 @@ public sealed class TrayFlyout : PlacedWindow
         ShowActivated = true;
         Title = "Movez";
         Deactivated += (_, _) => Dismiss();
+        // Tab and the arrow keys walk the rows, as they walk the Mac's menu (DECISIONS 121).
+        DesignSystem.KeyboardAccess.SetNavigable(this, true);
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)

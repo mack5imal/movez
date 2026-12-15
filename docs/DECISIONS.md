@@ -1064,7 +1064,7 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     ("rear-foot- / elevated"). The strength card's column offers its body only the height the
     header, strip and buttons leave, as SwiftUI's stack does. One screen,
     `overlay-strength-relaxed`, still breaks its shrunk instruction at different words on the two
-    platforms and is listed in `windows/parity/known-defects.md`.
+    platforms and is listed under Known defects in `windows/TEST-CHECKLIST.md`.
 
 104. **A Windows snapshot casts its shadows upwards, as the Mac's offscreen snapshots do (Windows
     only).** The Mac's `SnapshotRenderer` caches each view into a bitmap whose context is flipped
@@ -1275,3 +1275,19 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     moment the first half saved, so its state is not taken for one saved in the future. The signal
     readers stay off, because a CI runner nobody types at would read as away. The CI step starts
     each process, since app code never starts one.
+
+121. **The drawn controls name themselves and take the keyboard in Settings, the notice and the
+    flyout (Windows only).** SwiftUI's buttons, toggles and menus are announced by VoiceOver and
+    reached with full keyboard access for free; the port draws its own, so each says what it is to
+    UI Automation (a button that can be invoked, a switch with its state, text a reader can read),
+    named by the same label the Mac gives it or by its own words. Tab, the arrow keys, Space and
+    Enter reach and press them only inside Settings, the notice and the tray flyout. The overlay
+    keeps its keys to itself and the panels never take focus, so a focusable button there would be
+    a way for a key press to land somewhere the Mac never lets it.
+
+122. **The panel hygiene check allows a second press (Windows only).** `--panel-hygiene` clicks
+    the first button of each panel and requires the click to arrive without moving the foreground.
+    On the CI runner about one run in two lost a single click on a different panel each time while
+    every other arrived, so a panel whose first press is lost is pressed once more, and the report
+    line says how many presses it took. The foreground and activation checks are unchanged and
+    apply to both presses.

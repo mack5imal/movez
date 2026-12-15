@@ -100,6 +100,34 @@ make run
 That builds a Debug copy and opens it; Movez appears in the menu bar, not the Dock. To keep a copy
 in Applications instead, see **Running a local build** under *For developers*.
 
+## Windows (in progress)
+
+A Windows port lives in [`windows/`](windows/). It is C# on .NET 10 with WPF, and it is meant to be
+the same app exactly: the same movements for the same day and seed, the same break timing, and the
+same screens. The shared fixtures in `Tests/movezTests/Fixtures` check that, and Windows CI compares
+every one of its 66 screens with the Mac's.
+
+What exists: the whole scheduler, both modes' routine builders, history and settings, the signal
+readers (idle, sleep and lock, microphone, screen sharing, fullscreen), the full-break overlay on
+every monitor, the heads-up, micro-break and away panels, Settings, the notice, and a tray icon with
+a flyout in place of the menu bar. It has been tested in CI, on GitHub's Windows runners, but not
+yet used day to day on a real PC.
+
+It builds on a Mac; only the app and its WPF tests need Windows:
+
+```sh
+bash windows/scripts/install-dotnet.sh   # the .NET 10 SDK into ~/.dotnet, no sudo
+bash windows/scripts/build.sh            # build everything, warnings as errors
+bash windows/scripts/test-core.sh        # the platform-neutral tests, on the Mac
+bash windows/scripts/publish.sh          # Movez.exe for x64 and Arm64 in windows/dist/
+```
+
+The exe is **unsigned**, so Windows SmartScreen warns on first launch ("More info", then "Run
+anyway"). Everything above about Movez being unfinished, pre-release software applies to the Windows
+port twice over. How to run it, how to remove it, and what to check by hand is in
+[windows/TEST-CHECKLIST.md](windows/TEST-CHECKLIST.md); [windows/CLAUDE.md](windows/CLAUDE.md) is
+the developer guide.
+
 ## Health, safety and license
 
 Movez suggests physical movements, including some with weights. Read
