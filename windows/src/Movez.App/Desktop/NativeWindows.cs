@@ -15,9 +15,7 @@ internal static unsafe partial class NativeWindows
 
     public const uint SwpNoSize = 0x0001;
     public const uint SwpNoMove = 0x0002;
-    public const uint SwpNoZOrder = 0x0004;
     public const uint SwpNoActivate = 0x0010;
-    public const uint SwpShowWindow = 0x0040;
     public const uint SwpNoOwnerZOrder = 0x0200;
 
     public static readonly IntPtr HwndTopmost = new(-1);
@@ -25,7 +23,6 @@ internal static unsafe partial class NativeWindows
     public const int WmWindowPosChanging = 0x0046;
     public const int WmDisplayChange = 0x007E;
     public const int WmMouseActivate = 0x0021;
-    public const int WmDpiChanged = 0x02E0;
     public const int MaNoActivate = 3;
 
     public const int WmClose = 0x0010;
@@ -37,7 +34,6 @@ internal static unsafe partial class NativeWindows
     public const int WmSysChar = 0x0106;
 
     public const int WhKeyboardLl = 13;
-    public const uint LlkhfInjected = 0x00000010;
 
     public const uint InputMouse = 0;
     public const uint InputKeyboard = 1;
@@ -156,9 +152,6 @@ internal static unsafe partial class NativeWindows
     public static partial IntPtr GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
-    public static partial uint GetWindowThreadProcessId(IntPtr window, out uint processId);
-
-    [LibraryImport("user32.dll")]
     public static partial IntPtr GetAncestor(IntPtr window, int flags);
 
     [LibraryImport("user32.dll")]
@@ -167,10 +160,6 @@ internal static unsafe partial class NativeWindows
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetWindowRect(IntPtr window, out Rect rect);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static partial bool IsWindowVisible(IntPtr window);
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -220,17 +209,6 @@ internal static unsafe partial class NativeWindows
     /// <summary>Adds <paramref name="bits"/> to the window's extended style.</summary>
     public static void AddExStyle(IntPtr window, long bits) =>
         SetWindowLongPtr(window, GwlExStyle, new IntPtr(ExStyle(window) | bits));
-
-    /// <summary>The process that owns <paramref name="window"/>, or 0 for none.</summary>
-    public static uint ProcessOf(IntPtr window)
-    {
-        if (window == IntPtr.Zero)
-        {
-            return 0;
-        }
-        _ = GetWindowThreadProcessId(window, out var processId);
-        return processId;
-    }
 
     /// <summary>Sends <paramref name="inputs"/> through <c>SendInput</c>, returning how many Windows took.</summary>
     public static uint Send(ReadOnlySpan<Input> inputs)
