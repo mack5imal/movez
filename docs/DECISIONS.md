@@ -928,7 +928,11 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     cleared"): the shared `scheduler-timelines.json` replays three such events and the reasons
     must stay byte-identical to the Mac's, so dropping them would loosen a fixture. Nothing on
     Windows sends that event, so the event, its handler and those two reasons in `Scheduler/` are
-    the only places the words appear in `windows/src` outside comments.
+    the only places the words appear in `windows/src` outside comments. The owner exempted exactly
+    these (`SchedulerEvent.FocusFilter` and the "focus filter" and "focus filter cleared" reasons in
+    `Scheduler.cs` and `Scheduler.Pause.cs`) from the port's check that no Focus code is left in
+    `windows/src`: "left out" means no setting, no Settings row and no reader, not that the
+    scheduler forgets an event the shared fixture replays. Any other match is still a failure.
 
 95. **Windows keeps its state, history and settings as atomic JSON in `%APPDATA%\Movez` (Windows
     only).** `MovezPaths` is the one place that resolves the folder: `%APPDATA%\Movez` by default,
