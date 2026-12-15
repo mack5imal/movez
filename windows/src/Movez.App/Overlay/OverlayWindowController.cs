@@ -274,11 +274,13 @@ public sealed partial class OverlayWindowController : IDisposable
     /// <summary>
     /// A display plugged in or unplugged mid-break gets its own copy of the break rather than a gap.
     /// Keyed on the session rather than on the windows: with every display gone there are no
-    /// windows, and the break must come back when a display does.
+    /// windows, and the break must come back when a display does. A break being dismissed has
+    /// stopped watching the screens, as the Mac's does in <c>dismiss</c>, so a display change during
+    /// the fade never rebuilds its windows.
     /// </summary>
     private void RebuildForScreenChange()
     {
-        if (session is null)
+        if (session is null || !watchingScreens)
         {
             return;
         }
@@ -369,6 +371,9 @@ public sealed partial class OverlayWindowController : IDisposable
         CloseWindows();
         session = null;
         placement = null;
+        // Nothing of a finished break may ask for the foreground again.
+        focus?.Cancel();
+        focus = null;
         // Give focus back to whatever the user was in.
         if (previousForeground != IntPtr.Zero)
         {

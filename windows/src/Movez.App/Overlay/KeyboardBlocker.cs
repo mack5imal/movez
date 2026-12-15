@@ -18,9 +18,13 @@ namespace Movez.App.Overlay;
 /// <see cref="KeyPressed"/>, so the keyboard works the same either way.
 /// </para>
 /// <para>
-/// Windows reserves Ctrl+Alt+Del and Win+L, which no hook can see, and Ctrl+Shift+Esc (Task
-/// Manager) is let through on purpose: a break must never be the thing between a user and a hung
-/// PC. A held key repeats; it is swallowed like every other key, but acted on once, as on the Mac.
+/// Windows reserves Ctrl+Alt+Del and Win+L, which no hook can see. The Windows keys and the Ctrl
+/// and Shift modifiers always pass, down and up, and so does Esc while Ctrl and Shift are held, so
+/// Task Manager (Ctrl+Shift+Esc) and the Start menu stay reachable: a break must never be the thing
+/// between a user and a hung PC. Modifiers alone type nothing, so letting them through leaks no
+/// text. A key that passes is neither counted in <see cref="Swallowed"/> nor raised through
+/// <see cref="KeyPressed"/>. A held key repeats; it is swallowed like every other key, but acted
+/// on once, as on the Mac.
 /// </para>
 /// <para>
 /// A low-level hook runs on the thread that installed it, which is the WPF UI thread, so the
@@ -35,6 +39,8 @@ internal sealed unsafe class KeyboardBlocker : IDisposable
     private const uint VkShift = 0x10;
     private const uint VkControl = 0x11;
     private const uint VkEscape = 0x1B;
+    private const uint VkLWin = 0x5B;
+    private const uint VkRWin = 0x5C;
     private const uint VkLShift = 0xA0;
     private const uint VkRShift = 0xA1;
     private const uint VkLControl = 0xA2;
@@ -167,7 +173,7 @@ internal sealed unsafe class KeyboardBlocker : IDisposable
             held.Remove(key.VkCode);
         }
 
-        if (overlayIsForeground() || IsTaskManagerChord(key.VkCode))
+        if (overlayIsForeground() || AlwaysPasses(key.VkCode) || IsTaskManagerChord(key.VkCode))
         {
             return false;
         }
@@ -179,6 +185,13 @@ internal sealed unsafe class KeyboardBlocker : IDisposable
         }
         return true;
     }
+
+    /// <summary>
+    /// The Windows keys and the Ctrl and Shift modifiers are never swallowed: on their own they type
+    /// nothing, and swallowing them would keep the Start menu and Ctrl+Shift+Esc out of reach.
+    /// </summary>
+    internal static bool AlwaysPasses(uint virtualKey) =>
+        virtualKey is VkLWin or VkRWin or VkShift or VkControl or VkLShift or VkRShift or VkLControl or VkRControl;
 
     private bool IsTaskManagerChord(uint virtualKey) =>
         virtualKey == VkEscape

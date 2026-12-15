@@ -1184,8 +1184,10 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     `WH_KEYBOARD_LL` hook installed before the windows appear and removed when the break ends: it
     swallows every key event unless an overlay window is the foreground window, in which case the
     window swallows it itself, and it still acts on →, Return and Space, so the break's keys work
-    the same whichever way they arrive. Ctrl+Shift+Esc is let through so Task Manager is always
-    reachable; Ctrl+Alt+Del and Win+L are the operating system's and no hook sees them. The hook is
+    the same whichever way they arrive. The Windows keys and the Ctrl and Shift modifiers always
+    pass, down and up, and so does Esc while Ctrl and Shift are held, so Task Manager
+    (Ctrl+Shift+Esc) and the Start menu stay reachable; modifiers alone type nothing, so this leaks
+    no text. Ctrl+Alt+Del and Win+L are the operating system's and no hook sees them. The hook is
     removed on every exit path: the break ending, the controller being disposed, the dispatcher
     shutting down, an unhandled exception and process exit. `AttachThreadInput`, the other
     well-known way to the foreground, is banned: it ties the app's input queue to the foreground
