@@ -1253,7 +1253,9 @@ Entries from fixing the findings in `docs/code-review-2026-11.md`.
     session's `Local\` namespace whose name carries a hash of that folder (`Local\Movez.default`
     for the real one). A second launch finds it held, sets a named event that asks the running app
     to open its flyout, and exits before it has made a tray icon or opened a file; macOS gives the
-    Mac app this for free. Keying the name by folder lets the smoke run, and a developer's scratch
+    Mac app this for free. Before it sets the event, the second launch grants foreground permission
+    to any process (`AllowSetForegroundWindow`), so the running app's flyout can take the
+    foreground and close when the user clicks away. Keying the name by folder lets the smoke run, and a developer's scratch
     copy, run beside the real app without either mistaking the other for itself. The signal is a
     kernel event, so nothing listens on the network.
 

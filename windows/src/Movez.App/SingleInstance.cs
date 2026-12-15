@@ -1,6 +1,7 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using Movez.App.MenuBar;
 
 namespace Movez.App;
 
@@ -46,6 +47,11 @@ public sealed class SingleInstance : IDisposable
         if (!createdNew)
         {
             mutex.Dispose();
+            // This launch was started by the foreground process, so it may hand that right on.
+            // Without it Windows' foreground lock refuses the running app's activation, and its
+            // flyout would show without focus, never hear Esc or close when the user clicks away.
+            // A refusal changes nothing, so the result is ignored.
+            _ = NativeTray.AllowSetForegroundWindow(NativeTray.AsfwAny);
             _ = openRequest.Set();
             openRequest.Dispose();
             return null;

@@ -83,6 +83,13 @@ internal static unsafe partial class NativeTray
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool SetForegroundWindow(IntPtr window);
 
+    /// <summary>The process id <see cref="AllowSetForegroundWindow"/> takes to mean any process.</summary>
+    public const uint AsfwAny = 0xFFFFFFFF;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool AllowSetForegroundWindow(uint processId);
+
     /// <summary>Copies <paramref name="text"/> into a fixed buffer of <paramref name="length"/> characters, truncated and terminated.</summary>
     public static void Copy(string text, char* buffer, int length)
     {
